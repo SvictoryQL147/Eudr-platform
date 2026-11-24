@@ -222,6 +222,16 @@ export interface DashboardSummary {
 }
 
 export interface EvidencePack {
+  /** Present when this is the frozen copy made at declaration. */
+  declaration?: {
+    version: number;
+    declared_at: string | null;
+    declared_by: string | null;
+    dds_reference: string | null;
+    dds_verification_number: string | null;
+    note: string;
+  };
+  waivers?: { rule_id: string; entity_id: string; reason: string; waived_by: string | null; waived_at: string }[];
   pack_version: string;
   generated_at: string;
   content_sha256: string;
@@ -286,7 +296,7 @@ export interface EvidencePack {
     is_blocked: boolean;
     computed_at: string;
     rules_engine: string;
-    findings: { rule_id: string; severity: Severity; title: string; message: string; remediation: string }[];
+    findings: { rule_id: string; severity: Severity; title: string; message: string; remediation: string; status?: string; waiver_reason?: string | null }[];
   } | null;
   deforestation_screening: {
     status: "performed" | "partial" | "not_performed";
