@@ -22,7 +22,7 @@ from app.models import core as m
 
 _SKIP_FIELDS = {"geometry", "password_hash", "session_version", "created_at", "uploaded_at", "last_login_at",
                 "extracted_fields", "extraction_confidence", "computed_at", "updated_at",
-                "done_count", "status_detail", "evidence_pack", "geojson"}
+                "done_count", "status_detail", "evidence_pack", "geojson", "track", "checks"}
 
 
 # Personal data the log records as changed, but only by its last 4 characters.
@@ -58,6 +58,8 @@ def _label(obj) -> tuple[str, str]:
         return "user", f"team member {obj.name} ({obj.email})"
     if isinstance(obj, m.Organization):
         return "organization", f"organization {obj.name}"
+    if isinstance(obj, m.BoundaryWalk):
+        return "farm", f"boundary walk ({obj.verdict.replace('_', ' ')}, {obj.overlap_ratio:.0%} overlap)"
     if isinstance(obj, m.ShipmentDeclaration):
         return "shipment", f"declaration v{obj.version} for the EU due diligence statement"
     if isinstance(obj, m.FindingWaiver):
@@ -75,7 +77,9 @@ _TRACKED = (m.Farmer, m.Farm, m.Harvest, m.CollectionEvent, m.Batch, m.Shipment,
             # removed from a shipment, and which collections went into a batch.
             m.ShipmentBatch, m.BatchInput,
             # Compliance decisions
-            m.ShipmentDeclaration, m.FindingWaiver)
+            m.ShipmentDeclaration, m.FindingWaiver,
+            # WalkProof boundary walks (logged on the farm)
+            m.BoundaryWalk)
 
 
 def _jsonable(v):
@@ -123,6 +127,8 @@ def _entity_id(obj) -> str:
         return str(obj.shipment_id)
     if isinstance(obj, m.BatchInput):
         return str(obj.batch_id)
+    if isinstance(obj, m.BoundaryWalk):
+        return str(obj.farm_id)
     return str(obj.id)
 
 
@@ -172,10 +178,11 @@ def _audit_before_flush(session: Session, flush_context, instances):
                     "shipment.batch_added" if isinstance(obj, m.ShipmentBatch) else (
                         "batch.input_added" if isinstance(obj, m.BatchInput) else (
                             "shipment.declared" if isinstance(obj, m.ShipmentDeclaration) else (
-                                "finding.waived" if isinstance(obj, m.FindingWaiver) else f"{et}.create")))))
+                                "finding.waived" if isinstance(obj, m.FindingWaiver) else (
+                                    "farm.boundary_walked" if isinstance(obj, m.BoundaryWalk) else f"{et}.create"))))))
             verb = {"assessment.run": "Ran", "screening.start": "Started",
                     "shipment.batch_added": "Added", "batch.input_added": "Recorded",
-                    "shipment.declared": "Made", "finding.waived": "Granted"}.get(action, "Created")
+                    "shipment.declared": "Made", "finding.waived": "Granted", "farm.boundary_walked": "Checked"}.get(action, "Created")
             eid = _entity_id(obj)
             events.append(_event(session, action, obj, f"{verb} {desc}", None, et, eid))
     for obj in list(session.dirty):

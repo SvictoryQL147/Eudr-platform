@@ -241,6 +241,7 @@ def build_evidence_pack(shipment: models.Shipment, db: Session) -> dict:
             else None
         ),
         "deforestation_screening": _screening_section(db, farms),
+        "boundary_walks": _walk_section(db, farms),
     }
     canonical = json.dumps({k: v for k, v in pack.items() if k != "generated_at"}, sort_keys=True, default=str)
     pack["content_sha256"] = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
@@ -292,4 +293,57 @@ def _screening_section(db: Session, farms: dict) -> dict:
             for fid, f in mapped.items()
         ],
         "note": note,
+    }
+
+
+def _walk_section(db: Session, farms: dict) -> dict:
+    """WalkProof: for each mapped plot, the latest walk of its CURRENT
+    boundary (a walk of an older boundary doesn't count). Informational:
+    it does not affect the readiness score."""
+    from app.services.deforestation import polygon_hash
+
+    mapped = {fid: f for fid, f in farms.items() if f.polygon is not None}
+    rows = (
+        db.query(models.BoundaryWalk)
+        .filter(models.BoundaryWalk.farm_id.in_(list(mapped)))
+        .order_by(models.BoundaryWalk.created_at.desc())
+        .all()
+        if mapped
+        else []
+    )
+    latest: dict[str, models.BoundaryWalk] = {}
+    for w in rows:
+        fid = str(w.farm_id)
+        f = mapped.get(fid) or mapped.get(w.farm_id)
+        if f is not None and fid not in latest and w.polygon_hash == polygon_hash(f):
+            latest[fid] = w
+    verdicts = [w.verdict for w in latest.values()]
+    return {
+        "method": (
+            "WalkProof: a field agent walked each plot's boundary with a phone recording GPS; the walk was "
+            "checked against the drawn boundary (overlap, edge coverage, closure) and for signs it was not "
+            "really walked (speed, timestamps, GPS accuracy, mock location)."
+        ),
+        "summary": {
+            "plots_mapped": len(mapped),
+            "plots_walked": len(latest),
+            "verified": verdicts.count("verified"),
+            "partial": verdicts.count("partial"),
+            "needs_review": verdicts.count("needs_review"),
+            "failed": verdicts.count("failed"),
+        },
+        "plots": [
+            {
+                "farm_id": fid,
+                "farm_name": f.name,
+                "verdict": latest[fid].verdict if fid in latest else None,
+                "walked_at": (latest[fid].started_at or latest[fid].created_at).isoformat() if fid in latest else None,
+                "overlap_ratio": latest[fid].overlap_ratio if fid in latest else None,
+                "perimeter_coverage": latest[fid].perimeter_coverage if fid in latest else None,
+                "closure_gap_m": latest[fid].closure_gap_m if fid in latest else None,
+                "walk_id": str(latest[fid].id) if fid in latest else None,
+            }
+            for fid, f in ((str(k), v) for k, v in mapped.items())
+        ],
+        "note": "Physical boundary verification is extra evidence beyond what EUDR requires; it does not change the readiness score.",
     }

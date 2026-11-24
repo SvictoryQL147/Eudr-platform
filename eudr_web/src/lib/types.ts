@@ -232,6 +232,20 @@ export interface EvidencePack {
     note: string;
   };
   waivers?: { rule_id: string; entity_id: string; reason: string; waived_by: string | null; waived_at: string }[];
+  boundary_walks?: {
+    method: string;
+    summary: { plots_mapped: number; plots_walked: number; verified: number; partial: number; needs_review: number; failed: number };
+    plots: {
+      farm_id: string;
+      farm_name: string | null;
+      verdict: WalkVerdict | null;
+      walked_at: string | null;
+      overlap_ratio: number | null;
+      perimeter_coverage: number | null;
+      closure_gap_m: number | null;
+    }[];
+    note: string;
+  };
   pack_version: string;
   generated_at: string;
   content_sha256: string;
@@ -329,4 +343,30 @@ export interface Declaration {
   withdrawn_at: string | null;
   withdrawn_by_name: string | null;
   withdrawn_reason: string | null;
+}
+
+/** WalkProof: a field agent's GPS walk of a farm's boundary. */
+export type WalkVerdict = "verified" | "partial" | "failed" | "needs_review";
+export interface BoundaryWalk {
+  id: string;
+  farm_id: string;
+  verdict: WalkVerdict;
+  summary: string;
+  source: string;
+  recorded_by_name: string | null;
+  agent_user_id: string | null;
+  started_at: string | null;
+  ended_at: string | null;
+  created_at: string;
+  point_count: number;
+  overlap_ratio: number;
+  closure_gap_m: number;
+  mean_deviation_m: number;
+  perimeter_coverage: number;
+  walked_distance_m: number;
+  duration_s: number | null;
+  median_accuracy_m: number | null;
+  checks: { id: string; label: string; status: "pass" | "warn" | "fail"; detail: string }[];
+  current_boundary: boolean;
+  track: [number, number, string | null, number | null][] | null;
 }

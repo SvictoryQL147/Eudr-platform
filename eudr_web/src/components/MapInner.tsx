@@ -15,6 +15,13 @@ export interface MapShape {
   lines?: string[];
 }
 
+export interface MapTrack {
+  id: string;
+  points: [number, number][]; // [lon, lat]
+  label?: string;
+  color?: string;
+}
+
 const TONES: Record<string, { color: string; fillColor: string }> = {
   ok: { color: "#15803d", fillColor: "#22c55e" },
   warn: { color: "#b45309", fillColor: "#f59e0b" },
@@ -85,7 +92,9 @@ export default function MapInner({
   height = 420,
   satellite,
   draftPoint,
+  tracks = [],
 }: {
+  tracks?: MapTrack[];
   shapes?: MapShape[];
   editRing?: Ring | null;
   onMapClick?: (lon: number, lat: number) => void;
@@ -105,9 +114,10 @@ export default function MapInner({
   const fitPoints = useMemo(() => {
     const pts: [number, number][] = [];
     shapes.forEach((s) => pts.push(...toLatLng(s.ring)));
+    tracks.forEach((t) => pts.push(...t.points.map(([lon, lat]) => [lat, lon] as [number, number])));
     if (pts.length === 0 && editRing && editRing.length > 0 && !onMapClick) pts.push(...toLatLng(editRing));
     return pts;
-  }, [shapes, editRing, onMapClick]);
+  }, [shapes, editRing, onMapClick, tracks]);
 
   if (!ready) return <div style={{ height }} className="rounded-xl bg-secondary" />;
 
@@ -144,6 +154,15 @@ export default function MapInner({
               </Popup>
             )}
           </Polygon>
+        ))}
+        {tracks.map((t) => (
+          <Polyline
+            key={t.id}
+            positions={t.points.map(([lon, lat]) => [lat, lon] as [number, number])}
+            pathOptions={{ color: t.color || "#1d4ed8", weight: 3, opacity: 0.9, dashArray: "1 6", lineCap: "round" }}
+          >
+            {t.label && <Tooltip sticky>{t.label}</Tooltip>}
+          </Polyline>
         ))}
         {editRing && editRing.length >= 3 && (
           <Polygon positions={toLatLng(editRing)} pathOptions={{ ...TONES.selected, weight: 2, fillOpacity: 0.2, dashArray: "6 4" }} />

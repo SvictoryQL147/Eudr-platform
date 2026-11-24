@@ -9,4 +9,4 @@ const FarmMap = dynamic(() => import("./MapInner"), {
 });
 
 export default FarmMap;
-export type { MapShape } from "./MapInner";
+export type { MapShape, MapTrack } from "./MapInner";

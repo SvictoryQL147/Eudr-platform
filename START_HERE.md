@@ -116,9 +116,19 @@ Store each file somewhere other than Neon, such as your R2/S3 bucket or Google D
 4. Enter the TRACES reference and verification numbers on the shipment.
 5. Need to change something? An admin clicks **Withdraw to amend** with a reason. The old version is kept; declaring again makes a new one.
 
+## Boundary walks (WalkProof)
+
+Extra proof that a plot's boundary was physically walked. It never changes the readiness score.
+
+1. A field agent walks the plot's edge with a GPS app recording (e.g. GPS Logger or OsmAnd on Android), all the way round, back to the start.
+2. Export the track as GPX (or GeoJSON) and upload it on the farm's page under **Boundary walk**.
+3. Ala Trace checks the walk against the drawn boundary and for signs it wasn't really walked (speed, timestamps, GPS accuracy). The result shows on the farm and in the evidence pack.
+
+A file without timestamps (a boundary traced on a computer) or with poor GPS under heavy canopy goes to "needs review" instead of passing. Redrawing a boundary means it needs walking again. The video/3D step from the separate WalkProof service can be added later for walks that need review.
+
 ## Common snags
 
-- **After this update:** run `python -m scripts.migrate` (adds update `0004`: declarations and waivers), locally and against Neon.
+- **After this update:** run `python -m scripts.migrate` (adds updates `0004` declarations and waivers, and `0005` boundary walks), locally and against Neon, and `pip install -r requirements.txt` (adds `defusedxml`).
 - **Database update 0003 printed "unique index NOT created"**: a batch is in two shipments. Remove it from one of them, then run `python -m scripts.migrate` again.
 - **Deforestation shows "only a DEMO screening result"**: demo results no longer count once screening is real. Run **Screen this plot** again with Whisp switched on.
 - **Backend won't start on Vercel: "EUDR_JWT_SECRET is missing…"**: add `EUDR_JWT_SECRET` in Vercel → Settings → Environment Variables and redeploy.

@@ -22,6 +22,7 @@ from datetime import date, datetime
 from geoalchemy2 import Geometry
 from sqlalchemy import (
     JSON,
+    Boolean,
     Date,
     DateTime,
     Enum,
@@ -461,3 +462,43 @@ class FindingWaiver(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     revoked_by_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
+
+
+# --- WalkProof: boundary walks ---------------------------------------------
+
+
+class BoundaryWalk(Base):
+    """A field agent's GPS walk of a farm's boundary, checked against the
+    boundary drawn in Ala Trace (services/walkproof.py). A walk is evidence,
+    so it is never edited or deleted (trigger in migration 0005); walking
+    again adds a new one. polygon_hash records which version of the
+    boundary it was checked against, so a later redraw shows the walk as
+    belonging to the old boundary. Shown on the farm and in the evidence
+    pack only: it never changes the readiness score."""
+
+    __tablename__ = "boundary_walks"
+
+    id: Mapped[str] = mapped_column(UUID(as_uuid=False), primary_key=True, default=_uuid)
+    organization_id: Mapped[str] = mapped_column(ForeignKey("organizations.id"), index=True)
+    farm_id: Mapped[str] = mapped_column(ForeignKey("farms.id"), index=True)
+    agent_user_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    recorded_by_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    source: Mapped[str] = mapped_column(String(32))  # gpx | geojson | app
+    started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    ended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    point_count: Mapped[int] = mapped_column(Integer)
+    track: Mapped[list] = mapped_column(JSON)  # [[lon, lat, iso_time|null, accuracy_m|null], ...]
+    polygon_hash: Mapped[str] = mapped_column(String(64))
+    verdict: Mapped[str] = mapped_column(String(32), index=True)
+    summary: Mapped[str] = mapped_column(Text)
+    overlap_ratio: Mapped[float] = mapped_column(Float)
+    closure_gap_m: Mapped[float] = mapped_column(Float)
+    mean_deviation_m: Mapped[float] = mapped_column(Float)
+    perimeter_coverage: Mapped[float] = mapped_column(Float)
+    walked_distance_m: Mapped[float] = mapped_column(Float)
+    duration_s: Mapped[float | None] = mapped_column(Float, nullable=True)
+    median_accuracy_m: Mapped[float | None] = mapped_column(Float, nullable=True)
+    mock_location: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
+    step_count: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    checks: Mapped[list] = mapped_column(JSON)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

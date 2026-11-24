@@ -15,6 +15,8 @@ import { useApi } from "@/lib/useApi";
 import { Can } from "@/lib/auth";
 import { History as HistoryIcon } from "lucide-react";
 import { RecordHistory } from "@/components/Activity";
+import { WalkProofCard } from "@/components/WalkProof";
+import type { BoundaryWalk } from "@/lib/types";
 
 const RISK_EXPLAIN = {
   low: "Satellite evidence shows no forest clearing on this plot after 2020 (or it was already farmland). Fine for EUDR.",
@@ -29,6 +31,9 @@ export default function FarmDetail({ params }: { params: { id: string } }) {
   const harvests = useApi<Harvest[]>(`/api/v1/harvests?farm_id=${params.id}`);
   const collections = useApi<CollectionEvent[]>(`/api/v1/collection-events?farm_id=${params.id}`);
   const history = useApi<ScreeningHistoryItem[]>(`/api/v1/screening/farms/${params.id}`);
+  const walks = useApi<BoundaryWalk[]>(`/api/v1/farms/${params.id}/walks`);
+  const latestWalkId = walks.data?.find((w) => w.current_boundary)?.id;
+  const walkDetail = useApi<BoundaryWalk>(latestWalkId ? `/api/v1/walks/${latestWalkId}` : null);
   const [editing, setEditing] = useState(false);
   const [addHarvest, setAddHarvest] = useState(false);
   const [addCollection, setAddCollection] = useState(false);
@@ -78,7 +83,16 @@ export default function FarmDetail({ params }: { params: { id: string } }) {
         <Card className="lg:col-span-2">
           <div className="p-4">
             {f.polygon_ring ? (
-              <FarmMap height={420} satellite shapes={[{ id: f.id, ring: f.polygon_ring, label: f.name || "Farm", tone: riskTone(f.deforestation_risk, f.polygon_is_valid) }]} />
+              <FarmMap
+                height={420}
+                satellite
+                shapes={[{ id: f.id, ring: f.polygon_ring, label: f.name || "Farm", tone: riskTone(f.deforestation_risk, f.polygon_is_valid) }]}
+                tracks={
+                  walkDetail.data?.track
+                    ? [{ id: walkDetail.data.id, points: walkDetail.data.track.map((p) => [p[0], p[1]] as [number, number]), label: "Boundary walk", color: "#fde047" }]
+                    : []
+                }
+              />
             ) : (
               <div className="rounded-xl border border-dashed border-red-300 bg-red-50/50 px-6 py-16 text-center">
                 <p className="font-medium text-red-800">This farm has no boundary yet</p>
@@ -136,6 +150,10 @@ export default function FarmDetail({ params }: { params: { id: string } }) {
             )}
           </div>
         </Card>
+      </div>
+
+      <div className="mt-6">
+        <WalkProofCard farmId={f.id} mapped={!!f.has_geolocation} walks={walks.data} onChanged={walks.reload} />
       </div>
 
       <Card className="mt-6">

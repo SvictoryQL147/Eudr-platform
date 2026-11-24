@@ -352,6 +352,45 @@ export default function EvidencePage({ params }: { params: { id: string } }) {
           )}
         </Section>
 
+        {p.boundary_walks && (
+          <Section title="7. Boundary walks (WalkProof)">
+            <p className="mb-3 text-sm text-muted-foreground">{p.boundary_walks.method}</p>
+            <KV
+              rows={[
+                ["Plots walked", `${p.boundary_walks.summary.plots_walked} of ${p.boundary_walks.summary.plots_mapped} mapped`],
+                ["Verified", String(p.boundary_walks.summary.verified)],
+                ["Partly matching", String(p.boundary_walks.summary.partial)],
+                ["Needs review / failed", `${p.boundary_walks.summary.needs_review} / ${p.boundary_walks.summary.failed}`],
+              ]}
+            />
+            <table className="mt-3 w-full text-sm">
+              <thead>
+                <tr>
+                  <th className={th}>Plot</th>
+                  <th className={th}>Result</th>
+                  <th className={th}>Walked</th>
+                  <th className={th}>Matches plot</th>
+                  <th className={th}>Edge walked</th>
+                </tr>
+              </thead>
+              <tbody>
+                {p.boundary_walks.plots.map((w) => (
+                  <tr key={w.farm_id}>
+                    <td className={td}>{w.farm_name || shortId(w.farm_id)}</td>
+                    <td className={td}>
+                      {w.verdict ? { verified: "Verified", partial: "Partly matches", needs_review: "Needs review", failed: "Failed" }[w.verdict] : "Not walked"}
+                    </td>
+                    <td className={td}>{w.walked_at ? date(w.walked_at) : "—"}</td>
+                    <td className={td + " tabular-nums"}>{w.overlap_ratio != null ? `${Math.round(w.overlap_ratio * 100)}%` : "—"}</td>
+                    <td className={td + " tabular-nums"}>{w.perimeter_coverage != null ? `${Math.round(w.perimeter_coverage * 100)}%` : "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="mt-3 text-xs text-muted-foreground">{p.boundary_walks.note}</p>
+          </Section>
+        )}
+
         <footer className="mt-10 border-t border-border pt-3 text-[11px] leading-relaxed text-muted-foreground">
           <p>
             Integrity: SHA-256 <span className="break-all font-mono">{p.content_sha256}</span>. The hash covers every field in the JSON pack except the

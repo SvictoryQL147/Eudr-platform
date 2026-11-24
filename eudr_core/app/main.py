@@ -16,6 +16,7 @@ from app.api.routes.farmers import router as farmers_router
 from app.api.routes.farms import router as farms_router
 from app.api.routes.harvests import collections_router, harvests_router
 from app.api.routes.screening import router as screening_router
+from app.api.routes.walks import router as walks_router
 from app.api.routes.shipments import router as shipments_router
 from app.config import get_settings
 from app.database import SessionLocal
@@ -97,6 +98,7 @@ for router in (
     documents_router,
     compliance_router,
     screening_router,
+    walks_router,
 ):
     app.include_router(router)
 
