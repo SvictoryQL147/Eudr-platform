@@ -124,6 +124,9 @@ def _clean_chain(client, agent_id, weight=480):
     ).json()["id"]
     ring = [[5.1100, 7.1100], [5.1120, 7.1100], [5.1120, 7.1120], [5.1100, 7.1120]]
     farm_id = client.post("/api/v1/farms", json={"farmer_id": farmer_id, "name": "Plot A", "polygon_ring": ring}).json()["id"]
+    # proof of land rights (EUDR legality rule)
+    client.post("/api/v1/documents", json={"document_type": "land_title", "linked_to_type": "farmer",
+                                           "linked_to_id": farmer_id, "object_key": "customary-agreement-ref-001"})
     client.post("/api/v1/harvests", json={"farm_id": farm_id, "harvest_date": "2026-06-01", "quantity_kg": 500})
     collection_id = client.post(
         "/api/v1/collection-events",

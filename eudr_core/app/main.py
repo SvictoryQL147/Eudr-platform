@@ -34,8 +34,13 @@ if settings.sentry_dsn:
         send_default_pii=False,  # never ship emails, cookies or bodies to Sentry
     )
 
-if settings.environment == "production" and settings.jwt_secret.startswith("dev-only"):
-    log.error("EUDR_JWT_SECRET is still the development default. Set a long random value.")
+if settings.environment == "production" and (settings.jwt_secret.startswith("dev-only") or len(settings.jwt_secret) < 32):
+    # Anyone who knows the default secret could sign in as any user. Refuse to start.
+    raise RuntimeError("EUDR_JWT_SECRET is missing, too short or still the development default. "
+                       "Set it to a long random value (40+ characters) before running in production.")
+if settings.environment == "production" and settings.email_backend == "console":
+    log.warning("EUDR_EMAIL_BACKEND is 'console': password-reset and invitation emails are NOT being sent. "
+                "Set EUDR_EMAIL_BACKEND=resend and EUDR_RESEND_API_KEY.")
 
 app = FastAPI(
     title=f"{settings.app_name} API",
@@ -46,6 +51,11 @@ app = FastAPI(
         "access_token as a Bearer header."
     ),
     version="0.3.0",
+    # In production the interactive docs are off: they'd show anyone a map of
+    # every endpoint. Set EUDR_PUBLIC_API_DOCS=true to publish them anyway.
+    docs_url=None if settings.environment == "production" and not settings.public_api_docs else "/docs",
+    redoc_url=None,
+    openapi_url=None if settings.environment == "production" and not settings.public_api_docs else "/openapi.json",
 )
 
 app.add_middleware(

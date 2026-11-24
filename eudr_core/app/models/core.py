@@ -406,3 +406,58 @@ class AuditEvent(Base):
     changes: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     ip: Mapped[str | None] = mapped_column(String(64), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), index=True)
+
+
+# --- Declarations and waivers ---------------------------------------------
+
+
+class ShipmentDeclaration(Base):
+    """A shipment declared for its EU due diligence statement (DDS).
+
+    Declaring freezes a copy of the evidence pack and the plot GeoJSON exactly
+    as they stood, and locks the shipment against edits, so what was declared
+    can always be shown later (EUDR requires keeping it for 5 years). Only the
+    TRACES reference numbers can be added afterwards. Withdrawing (to amend)
+    unlocks the shipment but keeps this row; the next declaration is a new
+    version. The database refuses to delete rows or change the frozen copy
+    (trigger in migration 0004)."""
+
+    __tablename__ = "shipment_declarations"
+
+    id: Mapped[str] = mapped_column(UUID(as_uuid=False), primary_key=True, default=_uuid)
+    organization_id: Mapped[str] = mapped_column(ForeignKey("organizations.id"), index=True)
+    shipment_id: Mapped[str] = mapped_column(ForeignKey("shipments.id"), index=True)
+    version: Mapped[int] = mapped_column(Integer)
+    declared_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    declared_by_user_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    declared_by_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    assessment_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    readiness_score: Mapped[int] = mapped_column(Integer)
+    evidence_pack: Mapped[dict] = mapped_column(JSON)
+    geojson: Mapped[dict] = mapped_column(JSON)
+    # From the EU Information System (TRACES) once the DDS is filed
+    dds_reference: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    dds_verification_number: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    withdrawn_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    withdrawn_by_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    withdrawn_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+
+class FindingWaiver(Base):
+    """A reviewer's decision that one finding (rule + record) on one shipment
+    does not apply, with the reason. Waived findings stay visible but don't
+    lower the score or block the shipment. Revoking keeps the row."""
+
+    __tablename__ = "finding_waivers"
+
+    id: Mapped[str] = mapped_column(UUID(as_uuid=False), primary_key=True, default=_uuid)
+    organization_id: Mapped[str] = mapped_column(ForeignKey("organizations.id"), index=True)
+    shipment_id: Mapped[str] = mapped_column(ForeignKey("shipments.id"), index=True)
+    rule_id: Mapped[str] = mapped_column(String(128))
+    entity_id: Mapped[str] = mapped_column(String(64))
+    reason: Mapped[str] = mapped_column(Text)
+    waived_by_user_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    waived_by_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    revoked_by_name: Mapped[str | None] = mapped_column(String(255), nullable=True)

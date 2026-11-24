@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.auth import (
@@ -89,7 +90,7 @@ def register(payload: RegisterIn, request: Request, response: Response, db: Sess
     """Creates a new organization (an exporter, aggregator or cooperative)
     and its first admin user, and signs them in."""
     _check_password_strength(payload.password, settings, payload.email)
-    if db.query(models.User).filter(models.User.email == payload.email).first():
+    if db.query(models.User).filter(func.lower(models.User.email) == payload.email).first():
         raise HTTPException(status_code=409, detail="An account with this email already exists")
     db.info["ip"] = client_ip(request)
     org = models.Organization(name=payload.organization_name.strip())
@@ -119,7 +120,7 @@ def login(payload: LoginIn, request: Request, response: Response, db: Session = 
     ip = client_ip(request)
     db.info["ip"] = ip
     check_login_allowed(db, settings, email_addr, ip)
-    user = db.query(models.User).filter(models.User.email == email_addr).first()
+    user = db.query(models.User).filter(func.lower(models.User.email) == email_addr).first()
     ok = check_password_or_dummy(payload.password, user.password_hash if user else None)
     if not ok or user is None or not user.is_active:
         record_attempt(db, email_addr, ip, "login", False)
@@ -195,7 +196,7 @@ def forgot_password(payload: ForgotPasswordIn, request: Request, db: Session = D
     if not check_reset_allowed(db, settings, email_addr, ip):
         return generic
     record_attempt(db, email_addr, ip, "reset", True)
-    user = db.query(models.User).filter(models.User.email == email_addr).first()
+    user = db.query(models.User).filter(func.lower(models.User.email) == email_addr).first()
     if user is not None and user.is_active and user.password_hash:
         raw = issue_token(db, user, "reset", RESET_TTL)
         audit.record(db, "auth.reset_requested", "Asked for a password reset link", actor=user,
@@ -221,6 +222,9 @@ def reset_password(payload: ResetPasswordIn, request: Request, db: Session = Dep
     tok.used_at = datetime.now(timezone.utc)
     user.password_hash = hash_password(payload.password)
     user.session_version = (user.session_version or 0) + 1
+    # Counts as a good sign-in for the lockout, so a reset really unlocks
+    # the account (the lockout message tells people to reset).
+    record_attempt(db, user.email, client_ip(request), "login", True)
     db.flush()
     db.info["audit_disabled"] = False
     audit.record(db, "auth.password_reset", "Reset their password with an emailed link", actor=user, entity_type="user", entity_id=str(user.id))
@@ -291,7 +295,7 @@ def invite_user(payload: InviteIn, admin: models.User = Depends(require("users.m
                 db: Session = Depends(get_db), settings: Settings = Depends(get_settings)):
     """Adds a team member and emails them a link to set their password."""
     role = _parse_role(payload.role)
-    if db.query(models.User).filter(models.User.email == payload.email).first():
+    if db.query(models.User).filter(func.lower(models.User.email) == payload.email).first():
         raise HTTPException(status_code=409, detail="An account with this email already exists")
     target = models.User(organization_id=admin.organization_id, name=payload.name.strip(), email=payload.email,
                          role=role, password_hash=None, is_active=True)
@@ -325,7 +329,7 @@ def create_user(payload: UserCreate, admin: models.User = Depends(require("users
     """Adds a record-only team member (e.g. a field agent with no login).
     For people who need to sign in, use /users/invite."""
     role = _parse_role(payload.role)
-    if db.query(models.User).filter(models.User.email == payload.email).first():
+    if db.query(models.User).filter(func.lower(models.User.email) == payload.email).first():
         raise HTTPException(status_code=409, detail="An account with this email already exists")
     if payload.password:
         _check_password_strength(payload.password, settings, payload.email)

@@ -30,6 +30,11 @@ class FarmContext:
     # | "more_info_needed", or None if never screened / boundary changed since.
     deforestation_risk: str | None = None
     screening_provider: str | None = None
+    # Total weight of EVERY collection event recorded for this farm in the
+    # organization, not just the ones in this shipment. None = unknown (the
+    # rule then falls back to this shipment's collections). Without this a
+    # farm's harvest could be collected and sold again in another shipment.
+    org_collected_kg: float | None = None
 
 
 @dataclass
@@ -89,6 +94,10 @@ class AssessmentContext:
     farmers: dict[str, FarmerContext]
     documents: list[DocumentContext]
     evaluated_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+    # Other mapped farms in the organization (NOT in this shipment) whose
+    # boundary touches a shipment farm. Lets the duplicate-plot rule catch a
+    # plot registered twice when only one copy is in the shipment.
+    neighbour_farms: dict[str, FarmContext] = field(default_factory=dict)
 
     def harvests_for_farm(self, farm_id: str) -> list[HarvestContext]:
         return [h for h in self.harvests if h.farm_id == farm_id]

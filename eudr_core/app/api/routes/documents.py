@@ -79,6 +79,11 @@ def create_document(
     (object_key). For uploading the file itself, use POST /documents/upload."""
     document_type, linked_to_type = _parse_enums(payload.document_type, payload.linked_to_type)
     _check_link(db, linked_to_type, payload.linked_to_id, user)
+    # "local:" and "s3:" keys point at files this server stores. Only uploads
+    # may create those; otherwise anyone could register a key for someone
+    # else's file and then download it through /file or /link.
+    if payload.object_key.split(":", 1)[0].strip().lower() in ("local", "s3"):
+        raise HTTPException(status_code=422, detail="Use POST /documents/upload to store a file")
     document = models.Document(
         organization_id=user.organization_id,
         document_type=document_type,
@@ -115,7 +120,8 @@ async def upload_document(
     content_type = (file.content_type or "").lower()
     if content_type not in _ALLOWED_TYPES:
         raise HTTPException(status_code=415, detail="Upload a PDF, JPG, PNG or WEBP file")
-    data = await file.read()
+    # Read at most one byte past the limit, so a huge upload can't fill memory.
+    data = await file.read(settings.max_upload_mb * 1024 * 1024 + 1)
     if len(data) == 0:
         raise HTTPException(status_code=422, detail="The file is empty")
     if len(data) > settings.max_upload_mb * 1024 * 1024:
@@ -155,6 +161,11 @@ async def upload_document(
 def _stored(document: models.Document, settings: Settings):
     found = storage_for_key(document.object_key, settings)
     if found is None:
+        raise HTTPException(status_code=404, detail="This document has no uploaded file")
+    # Uploads are always saved under "<organization_id>/". Refuse anything
+    # else, so a document row can never serve another organization's file.
+    _, key = found
+    if not key.startswith(f"{document.organization_id}/"):
         raise HTTPException(status_code=404, detail="This document has no uploaded file")
     return found
 

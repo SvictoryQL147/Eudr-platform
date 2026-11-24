@@ -13,7 +13,15 @@ export interface User {
   has_login?: boolean;
 }
 export interface Organization { id: string; name: string }
-export type Permission = "records.write" | "supply_chain.write" | "documents.write" | "compliance.run" | "users.manage" | "audit.view";
+export type Permission =
+  | "records.write"
+  | "supply_chain.write"
+  | "documents.write"
+  | "compliance.run"
+  | "compliance.review"
+  | "compliance.withdraw"
+  | "users.manage"
+  | "audit.view";
 export interface Session { access_token?: string; user: User; organization: Organization; permissions: Permission[] }
 export interface AuditEvent {
   id: string;
@@ -143,6 +151,9 @@ export interface Shipment {
   is_blocked: boolean | null;
   last_assessed_at: string | null;
   open_findings: number;
+  status?: "draft" | "declared";
+  declared_at?: string | null;
+  dds_reference?: string | null;
 }
 
 export type Severity = "critical" | "high" | "medium" | "low";
@@ -154,6 +165,11 @@ export interface Finding {
   remediation: string;
   entity_type: string;
   entity_id: string;
+  status?: "open" | "waived";
+  waivable?: boolean;
+  waiver_id?: string | null;
+  waiver_reason?: string | null;
+  waived_by?: string | null;
 }
 export interface Readiness {
   shipment_id: string;
@@ -290,4 +306,17 @@ export interface EvidencePack {
       screened_at: string | null;
     }[];
   };
+}
+
+export interface Declaration {
+  id: string;
+  version: number;
+  declared_at: string;
+  declared_by_name: string | null;
+  readiness_score: number;
+  dds_reference: string | null;
+  dds_verification_number: string | null;
+  withdrawn_at: string | null;
+  withdrawn_by_name: string | null;
+  withdrawn_reason: string | null;
 }

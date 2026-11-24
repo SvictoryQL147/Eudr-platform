@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { type ColMeta, type ColumnDef, DataTable, SortHeader } from "@/components/DataTable";
-import { Button, Card, Empty, Loading, PageHeader, StatusBadge } from "@/components/kit";
+import { Badge, Button, Card, Empty, Loading, PageHeader, StatusBadge } from "@/components/kit";
 import ShipmentForm from "@/components/ShipmentForm";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { date, kg } from "@/lib/format";
@@ -68,10 +68,14 @@ function ShipmentsInner() {
       },
       {
         id: "status",
-        accessorFn: (s) => (s.latest_score == null ? 1 : s.is_blocked ? 0 : 2),
+        accessorFn: (s) => (s.status === "declared" ? 3 : s.latest_score == null ? 1 : s.is_blocked ? 0 : 2),
         header: ({ column }) => <SortHeader column={column}>Status</SortHeader>,
-        cell: ({ row: { original: s } }) => <StatusBadge score={s.latest_score} blocked={s.is_blocked} />,
-        meta: { label: "Status", csv: (s) => (s.latest_score == null ? "not assessed" : s.is_blocked ? "blocked" : "ok") } as ColMeta<Shipment>,
+        cell: ({ row: { original: s } }) =>
+          s.status === "declared" ? <Badge tone="green">Declared</Badge> : <StatusBadge score={s.latest_score} blocked={s.is_blocked} />,
+        meta: {
+          label: "Status",
+          csv: (s) => (s.status === "declared" ? `declared${s.dds_reference ? ` (${s.dds_reference})` : ""}` : s.latest_score == null ? "not assessed" : s.is_blocked ? "blocked" : "ok"),
+        } as ColMeta<Shipment>,
       },
       { id: "checked", accessorFn: (s) => s.last_assessed_at || "", header: ({ column }) => <SortHeader column={column}>Last checked</SortHeader>, cell: ({ row: { original: s } }) => date(s.last_assessed_at), meta: { label: "Last checked", csv: (s) => s.last_assessed_at } as ColMeta<Shipment> },
     ],

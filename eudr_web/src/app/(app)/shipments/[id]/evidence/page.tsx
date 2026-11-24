@@ -40,7 +40,10 @@ export default function EvidencePage({ params }: { params: { id: string } }) {
   if (error) return <ErrorBox message={error} />;
   if (!p) return null;
   const a = p.compliance_assessment;
+  const d = p.declaration;
   const title = p.shipment.reference || shortId(p.shipment.id);
+  const openFindings = a ? a.findings.filter((f) => f.status !== "waived") : [];
+  const waivedFindings = a ? a.findings.filter((f) => f.status === "waived") : [];
 
   return (
     <>
@@ -67,10 +70,37 @@ export default function EvidencePage({ params }: { params: { id: string } }) {
             </p>
           </div>
           <div className="text-right text-xs text-muted-foreground">
-            <p>Generated {dateTime(p.generated_at)}</p>
+            <p>{d ? "Frozen at declaration" : "Generated"} {dateTime(p.generated_at)}</p>
             <p>by {APP_NAME}</p>
           </div>
         </header>
+
+        {d ? (
+          <div className="mt-5 rounded-lg border-2 border-emerald-700 px-4 py-3">
+            <p className="text-xs font-semibold uppercase tracking-widest text-emerald-800">Declared · version {d.version}</p>
+            <dl className="mt-2 grid grid-cols-1 gap-x-8 gap-y-1 text-sm sm:grid-cols-2">
+              <div className="flex justify-between gap-4">
+                <dt className="text-muted-foreground">Declared</dt>
+                <dd className="text-right font-medium">{d.declared_at ? dateTime(d.declared_at) : "—"}{d.declared_by ? ` by ${d.declared_by}` : ""}</dd>
+              </div>
+              <div className="flex justify-between gap-4">
+                <dt className="text-muted-foreground">TRACES reference number</dt>
+                <dd className="text-right font-mono font-medium">{d.dds_reference || "Not yet recorded"}</dd>
+              </div>
+              <div className="flex justify-between gap-4">
+                <dt className="text-muted-foreground">Verification number</dt>
+                <dd className="text-right font-mono font-medium">{d.dds_verification_number || "Not yet recorded"}</dd>
+              </div>
+            </dl>
+            <p className="mt-2 text-xs text-muted-foreground">
+              This is the evidence exactly as it stood when the shipment was declared. It can&apos;t be changed afterwards.
+            </p>
+          </div>
+        ) : (
+          <p className="no-print mt-4 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+            Not declared yet: this pack is built from today&apos;s data and will change if the records change. Declare the shipment to freeze it.
+          </p>
+        )}
 
         <Section title="1. Product and quantity">
           <KV
@@ -97,7 +127,7 @@ export default function EvidencePage({ params }: { params: { id: string } }) {
                   ["Method", a.rules_engine],
                 ]}
               />
-              {a.findings.length > 0 ? (
+              {openFindings.length > 0 ? (
                 <table className="mt-3 w-full text-sm">
                   <thead>
                     <tr>
@@ -107,7 +137,7 @@ export default function EvidencePage({ params }: { params: { id: string } }) {
                     </tr>
                   </thead>
                   <tbody>
-                    {a.findings.map((f, i) => (
+                    {openFindings.map((f, i) => (
                       <tr key={i}>
                         <td className={td + " capitalize"}>{f.severity}</td>
                         <td className={td}>
@@ -120,7 +150,51 @@ export default function EvidencePage({ params }: { params: { id: string } }) {
                   </tbody>
                 </table>
               ) : (
-                <p className="mt-3 text-sm font-medium text-emerald-800">All 21 traceability, data-integrity and deforestation checks passed.</p>
+                <p className="mt-3 text-sm font-medium text-emerald-800">
+                  {waivedFindings.length
+                    ? "No open findings."
+                    : "All 22 traceability, legality, data-integrity and deforestation checks passed."}
+                </p>
+              )}
+              {waivedFindings.length > 0 && (
+                <>
+                  <p className="mt-4 text-sm font-semibold text-foreground">Waived findings</p>
+                  <p className="text-xs text-muted-foreground">
+                    Reviewed and judged not to apply, with the reviewer&apos;s reason. They don&apos;t count towards the score.
+                  </p>
+                  <table className="mt-2 w-full text-sm">
+                    <thead>
+                      <tr>
+                        <th className={th}>Severity</th>
+                        <th className={th}>Finding</th>
+                        <th className={th}>Reason for waiver</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {waivedFindings.map((f, i) => {
+                        const w = p.waivers?.find((x) => x.rule_id === f.rule_id && f.message.includes(x.entity_id));
+                        return (
+                          <tr key={i}>
+                            <td className={td + " capitalize"}>{f.severity}</td>
+                            <td className={td}>
+                              <b>{f.title}</b>
+                              <div className="text-muted-foreground">{f.message.replace(UUID, (m) => shortId(m))}</div>
+                            </td>
+                            <td className={td}>
+                              {f.waiver_reason}
+                              {w?.waived_by && (
+                                <div className="text-xs text-muted-foreground">
+                                  {w.waived_by}
+                                  {w.waived_at ? `, ${date(w.waived_at)}` : ""}
+                                </div>
+                              )}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </>
               )}
             </>
           ) : (

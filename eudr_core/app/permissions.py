@@ -21,6 +21,10 @@ PERMISSIONS: dict[str, set[UserRole]] = {
     "documents.write": {A, S, R, F},
     # Run readiness checks and deforestation screening
     "compliance.run": {A, S, R},
+    # Waive a finding (with a written reason) and declare a shipment for its DDS
+    "compliance.review": {A, R},
+    # Withdraw a declaration so a shipment can be amended
+    "compliance.withdraw": {A},
     # Team management
     "users.manage": {A},
     # Full activity history for the organization

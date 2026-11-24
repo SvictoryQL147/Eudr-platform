@@ -6,14 +6,15 @@ from tests.fixtures import clean_context
 s = Settings()
 
 
-def test_exactly_twenty_one_rules_are_registered():
+def test_exactly_twenty_two_rules_are_registered():
     """20 deterministic data-quality rules from the 30-day plan, plus
-    rule 21 (farm.deforestation_risk) added with Whisp screening. This
+    rule 21 (farm.deforestation_risk) added with Whisp screening and rule 22
+    (farmer.missing_land_tenure, EUDR legality) added in November 2026. This
     test is a tripwire: if someone adds or removes a rule without meaning
     to, this fails and says so explicitly rather than the count silently
     drifting."""
-    assert len(ALL_RULES) == 21, (
-        f"Expected exactly 21 registered rules (20 data-quality + deforestation), "
+    assert len(ALL_RULES) == 22, (
+        f"Expected exactly 22 registered rules (20 data-quality + deforestation + legality), "
         f"found {len(ALL_RULES)}. Update this test deliberately if the rule set "
         f"is meant to grow."
     )

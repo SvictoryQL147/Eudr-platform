@@ -193,14 +193,14 @@ class FarmCreate(BaseModel):
     name: str | None = None
     # GeoJSON-style ring: [[lon, lat], [lon, lat], ...]. Optional — a farm
     # can be registered before it's mapped; missing_geolocation will flag it.
-    polygon_ring: list[tuple[float, float]] | None = None
+    polygon_ring: list[tuple[float, float]] | None = Field(default=None, max_length=5000)
     area_hectares: float | None = None
 
 
 class FarmUpdate(BaseModel):
     farmer_id: str | None = None
     name: str | None = None
-    polygon_ring: list[tuple[float, float]] | None = None
+    polygon_ring: list[tuple[float, float]] | None = Field(default=None, max_length=5000)
     clear_polygon: bool = False
 
 
@@ -215,7 +215,7 @@ class FarmOut(BaseModel):
 class FarmDetail(FarmOut):
     farmer_name: str | None = None
     has_geolocation: bool = False
-    polygon_ring: list[list[float]] | None = None  # [[lon, lat], ...]
+    polygon_ring: list[list[float]] | None = Field(default=None, max_length=5000)  # [[lon, lat], ...]
     centroid: list[float] | None = None  # [lon, lat]
     polygon_is_valid: bool | None = None
     harvested_kg: float = 0.0
@@ -349,6 +349,9 @@ class ShipmentOut(BaseModel):
 
 
 class ShipmentListItem(ShipmentOut):
+    status: str = "draft"  # "draft" | "declared"
+    declared_at: datetime | None = None
+    dds_reference: str | None = None
     created_at: datetime | None = None
     batch_count: int = 0
     net_mass_kg: float = 0.0
@@ -401,6 +404,11 @@ class FindingOut(BaseModel):
     remediation: str
     entity_type: str
     entity_id: str
+    status: str = "open"  # "open" | "waived"
+    waivable: bool = True
+    waiver_id: str | None = None
+    waiver_reason: str | None = None
+    waived_by: str | None = None
 
 
 class ReadinessOut(BaseModel):
@@ -417,3 +425,47 @@ class AssessmentSummary(BaseModel):
     is_blocked: bool
     computed_at: datetime
     finding_count: int
+
+
+# --- Waivers and declarations ---------------------------------------------
+
+
+class WaiverCreate(BaseModel):
+    rule_id: str = Field(min_length=1, max_length=128)
+    entity_id: str = Field(min_length=1, max_length=64)
+    reason: str = Field(min_length=20, max_length=2000)
+
+
+class WaiverOut(BaseModel):
+    id: str
+    rule_id: str
+    entity_id: str
+    reason: str
+    waived_by_name: str | None
+    created_at: datetime
+    revoked_at: datetime | None = None
+    revoked_by_name: str | None = None
+    model_config = {"from_attributes": True}
+
+
+class DeclarationUpdate(BaseModel):
+    dds_reference: str | None = Field(default=None, max_length=64)
+    dds_verification_number: str | None = Field(default=None, max_length=64)
+
+
+class DeclarationWithdraw(BaseModel):
+    reason: str = Field(min_length=10, max_length=2000)
+
+
+class DeclarationOut(BaseModel):
+    id: str
+    version: int
+    declared_at: datetime
+    declared_by_name: str | None
+    readiness_score: int
+    dds_reference: str | None = None
+    dds_verification_number: str | None = None
+    withdrawn_at: datetime | None = None
+    withdrawn_by_name: str | None = None
+    withdrawn_reason: str | None = None
+    model_config = {"from_attributes": True}

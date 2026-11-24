@@ -1,4 +1,5 @@
 from geoalchemy2.shape import to_shape
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.config import Settings
@@ -103,26 +104,25 @@ def build_context_from_db(shipment_id: str, db: Session) -> AssessmentContext:
     farmer_ids: set[str] = set()
     harvest_contexts: list[HarvestContext] = []
 
+    # Every collection recorded for these farms across the organization, so
+    # the harvest check sees kilos already sold in other shipments too.
+    org_collected: dict[str, float] = {}
+    if farm_ids:
+        rows = (
+            db.query(models.CollectionEvent.farm_id, func.coalesce(func.sum(models.CollectionEvent.weight_kg), 0.0))
+            .filter(models.CollectionEvent.farm_id.in_(list(farm_ids)))
+            .group_by(models.CollectionEvent.farm_id)
+            .all()
+        )
+        org_collected = {str(fid): float(total) for fid, total in rows}
+
     for farm_id in farm_ids:
         farm = db.get(models.Farm, farm_id)
         if farm is None:
             continue
 
-        polygon_coords = None
-        polygon_is_valid = True
-        if farm.polygon is not None:
-            shape = to_shape(farm.polygon)
-            polygon_is_valid = shape.is_valid
-            polygon_coords = [(lat, lon) for lon, lat in shape.exterior.coords]
-
-        farm_contexts[farm.id] = FarmContext(
-            id=farm.id,
-            farmer_id=farm.farmer_id,
-            has_geolocation=farm.polygon is not None,
-            polygon_coords=polygon_coords,
-            polygon_area_hectares=farm.area_hectares,
-            polygon_is_valid=polygon_is_valid,
-            **_screening_fields(farm, screenings.get(str(farm.id)), polygon_hash),
+        farm_contexts[farm.id] = _farm_context(
+            farm, screenings, polygon_hash, org_collected_kg=org_collected.get(str(farm.id), 0.0)
         )
         if farm.farmer_id:
             farmer_ids.add(farm.farmer_id)
@@ -136,6 +136,8 @@ def build_context_from_db(shipment_id: str, db: Session) -> AssessmentContext:
                     quantity_kg=harvest.quantity_kg,
                 )
             )
+
+    neighbour_contexts = _neighbour_farms(db, shipment.organization_id, farm_ids, screenings, polygon_hash)
 
     farmer_contexts: dict[str, FarmerContext] = {}
     for farmer_id in farmer_ids:
@@ -182,6 +184,7 @@ def build_context_from_db(shipment_id: str, db: Session) -> AssessmentContext:
         farms=farm_contexts,
         farmers=farmer_contexts,
         documents=document_contexts,
+        neighbour_farms=neighbour_contexts,
     )
 
 
@@ -190,3 +193,48 @@ def _screening_fields(farm, screening, polygon_hash) -> dict:
     if screening is None or farm.polygon is None or screening.polygon_hash != polygon_hash(farm):
         return {"deforestation_risk": None, "screening_provider": None}
     return {"deforestation_risk": screening.risk, "screening_provider": screening.provider}
+
+
+def _farm_context(farm, screenings, polygon_hash, org_collected_kg: float | None = None) -> FarmContext:
+    polygon_coords = None
+    polygon_is_valid = True
+    if farm.polygon is not None:
+        shape = to_shape(farm.polygon)
+        polygon_is_valid = shape.is_valid
+        polygon_coords = [(lat, lon) for lon, lat in shape.exterior.coords]
+    return FarmContext(
+        id=farm.id,
+        farmer_id=farm.farmer_id,
+        has_geolocation=farm.polygon is not None,
+        polygon_coords=polygon_coords,
+        polygon_area_hectares=farm.area_hectares,
+        polygon_is_valid=polygon_is_valid,
+        org_collected_kg=org_collected_kg,
+        **_screening_fields(farm, screenings.get(str(farm.id)), polygon_hash),
+    )
+
+
+def _neighbour_farms(db: Session, organization_id, farm_ids: set, screenings, polygon_hash) -> dict[str, FarmContext]:
+    """Mapped farms in the same organization, outside this shipment, whose
+    boundary touches one of the shipment's farms (PostGIS ST_Intersects).
+    The duplicate-plot rule decides whether the overlap is big enough."""
+    ids = [str(f) for f in farm_ids]
+    if not ids:
+        return {}
+    mine = (
+        db.query(models.Farm.polygon)
+        .filter(models.Farm.id.in_(ids), models.Farm.polygon.isnot(None))
+        .subquery()
+    )
+    rows = (
+        db.query(models.Farm)
+        .filter(
+            models.Farm.organization_id == organization_id,
+            models.Farm.polygon.isnot(None),
+            models.Farm.id.notin_(ids),
+            db.query(mine).filter(func.ST_Intersects(models.Farm.polygon, mine.c.polygon)).exists(),
+        )
+        .limit(500)
+        .all()
+    )
+    return {str(f.id): _farm_context(f, screenings, polygon_hash) for f in rows}

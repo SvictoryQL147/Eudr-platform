@@ -65,6 +65,15 @@ def create_batch(payload: BatchCreate, user: models.User = Depends(get_current_u
     """Groups weighed collections into a batch/lot. Refuses to allocate more
     of a collection event than is left on it — the same kilo can't be
     counted into two batches (a classic way phantom volume enters the chain)."""
+    # Lock the collection rows until commit, so two requests at the same
+    # moment can't both see the same "kg left" and double-allocate it.
+    ids = sorted({item.collection_event_id for item in payload.inputs})
+    if ids:
+        try:
+            db.query(models.CollectionEvent).filter(models.CollectionEvent.id.in_(ids)).with_for_update().all()
+        except Exception:
+            db.rollback()
+            raise HTTPException(status_code=404, detail="Collection event not found")
     seen: dict[str, float] = {}
     for item in payload.inputs:
         ce = get_owned_via_farm(db, models.CollectionEvent, item.collection_event_id, user, "Collection event")

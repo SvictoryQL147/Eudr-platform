@@ -1,6 +1,7 @@
 import json
 
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
 from app.permissions import writes_require
@@ -17,17 +18,39 @@ def _latest(shipment: models.Shipment):
     return max(shipment.assessments, key=lambda a: a.computed_at, default=None)
 
 
-def _list_item(s: models.Shipment) -> ShipmentListItem:
+def _live_declaration(db: Session, shipment_id) -> models.ShipmentDeclaration | None:
+    return (
+        db.query(models.ShipmentDeclaration)
+        .filter(models.ShipmentDeclaration.shipment_id == shipment_id, models.ShipmentDeclaration.withdrawn_at.is_(None))
+        .first()
+    )
+
+
+def _live_declarations(db: Session, shipment_ids: list) -> dict[str, models.ShipmentDeclaration]:
+    if not shipment_ids:
+        return {}
+    rows = (
+        db.query(models.ShipmentDeclaration)
+        .filter(models.ShipmentDeclaration.shipment_id.in_(shipment_ids), models.ShipmentDeclaration.withdrawn_at.is_(None))
+        .all()
+    )
+    return {str(d.shipment_id): d for d in rows}
+
+
+def _list_item(s: models.Shipment, declaration: models.ShipmentDeclaration | None = None) -> ShipmentListItem:
     latest = _latest(s)
     return ShipmentListItem(
         **ShipmentOut.model_validate(s).model_dump(),
+        status="declared" if declaration else "draft",
+        declared_at=declaration.declared_at if declaration else None,
+        dds_reference=declaration.dds_reference if declaration else None,
         created_at=s.created_at,
         batch_count=len(s.batch_links),
         net_mass_kg=round(sum(l.batch.output_kg for l in s.batch_links if l.batch), 3),
         latest_score=latest.readiness_score if latest else None,
         is_blocked=latest.is_blocked if latest else None,
         last_assessed_at=latest.computed_at if latest else None,
-        open_findings=len(latest.findings) if latest else 0,
+        open_findings=sum(1 for f in latest.findings if f.status != models.FindingStatus.WAIVED) if latest else 0,
     )
 
 
@@ -36,6 +59,16 @@ def _query(db: Session):
         selectinload(models.Shipment.batch_links).selectinload(models.ShipmentBatch.batch),
         selectinload(models.Shipment.assessments).selectinload(models.ComplianceAssessment.findings),
     )
+
+
+def _commit(db: Session):
+    """The database refuses a batch in two shipments (migration 0003), which
+    catches two requests racing past _check_batches at the same moment."""
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(status_code=422, detail="A batch can only ship once; one of these batches was just added to another shipment")
 
 
 def _check_batches(db: Session, batch_ids: list[str], user: models.User, shipment_id: str | None = None):
@@ -57,7 +90,8 @@ def list_shipments(user: models.User = Depends(get_current_user), db: Session = 
         .order_by(models.Shipment.created_at.desc())
         .all()
     )
-    return [_list_item(s) for s in rows]
+    declared = _live_declarations(db, [s.id for s in rows])
+    return [_list_item(s, declared.get(str(s.id))) for s in rows]
 
 
 @router.post("", response_model=ShipmentOut, status_code=status.HTTP_201_CREATED)
@@ -75,7 +109,7 @@ def create_shipment(payload: ShipmentCreate, user: models.User = Depends(get_cur
     db.flush()
     for batch_id in payload.batch_ids:
         db.add(models.ShipmentBatch(shipment_id=shipment.id, batch_id=batch_id))
-    db.commit()
+    _commit(db)
     db.refresh(shipment)
     return shipment
 
@@ -83,7 +117,7 @@ def create_shipment(payload: ShipmentCreate, user: models.User = Depends(get_cur
 @router.get("/{shipment_id}", response_model=ShipmentListItem)
 def get_shipment(shipment_id: str, user: models.User = Depends(get_current_user), db: Session = Depends(get_db)):
     get_owned(db, models.Shipment, shipment_id, user, "Shipment")
-    return _list_item(_query(db).filter(models.Shipment.id == shipment_id).one())
+    return _list_item(_query(db).filter(models.Shipment.id == shipment_id).one(), _live_declaration(db, shipment_id))
 
 
 @router.patch("/{shipment_id}", response_model=ShipmentListItem)
@@ -94,6 +128,11 @@ def update_shipment(
     db: Session = Depends(get_db),
 ):
     shipment = get_owned(db, models.Shipment, shipment_id, user, "Shipment")
+    if _live_declaration(db, shipment_id) is not None:
+        raise HTTPException(
+            status_code=409,
+            detail="This shipment has been declared and is locked. An admin can withdraw the declaration to amend it.",
+        )
     for key in ("destination_country", "buyer_name", "reference", "commodity", "hs_code"):
         value = getattr(payload, key)
         if value is not None:
@@ -106,23 +145,46 @@ def update_shipment(
     for link in list(shipment.batch_links):
         if str(link.batch_id) in set(payload.remove_batch_ids):
             db.delete(link)
-    db.commit()
+    _commit(db)
     db.expire_all()
-    return _list_item(_query(db).filter(models.Shipment.id == shipment_id).one())
+    return _list_item(_query(db).filter(models.Shipment.id == shipment_id).one(), None)
+
+
+def _declaration_meta(d: models.ShipmentDeclaration) -> dict:
+    return {
+        "version": d.version,
+        "declared_at": d.declared_at.isoformat() if d.declared_at else None,
+        "declared_by": d.declared_by_name,
+        "dds_reference": d.dds_reference,
+        "dds_verification_number": d.dds_verification_number,
+        "note": "Frozen copy: the evidence exactly as it stood when the shipment was declared.",
+    }
 
 
 @router.get("/{shipment_id}/evidence-pack")
-def evidence_pack(shipment_id: str, user: models.User = Depends(get_current_user), db: Session = Depends(get_db)):
-    """Full JSON evidence bundle for the EU buyer. See services/evidence_pack.py."""
+def evidence_pack(
+    shipment_id: str,
+    live: bool = Query(default=False, description="On a declared shipment, build from today's data instead of the frozen copy"),
+    user: models.User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Full JSON evidence bundle for the EU buyer. Once the shipment is
+    declared, this is the frozen copy made at declaration."""
     shipment = get_owned(db, models.Shipment, shipment_id, user, "Shipment")
+    declaration = _live_declaration(db, shipment_id)
+    if declaration is not None and not live:
+        return {**declaration.evidence_pack, "declaration": _declaration_meta(declaration)}
     return build_evidence_pack(shipment, db)
 
 
 @router.get("/{shipment_id}/geolocation.geojson")
 def geolocation_geojson(shipment_id: str, user: models.User = Depends(get_current_user), db: Session = Depends(get_db)):
-    """Plot geolocation for the buyer's DDS, as a downloadable GeoJSON file."""
+    """Plot geolocation for the buyer's DDS, as a downloadable GeoJSON file
+    (the frozen copy once the shipment is declared)."""
     shipment = get_owned(db, models.Shipment, shipment_id, user, "Shipment")
-    body = json.dumps(build_geojson(shipment, db), indent=2)
+    declaration = _live_declaration(db, shipment_id)
+    geo = declaration.geojson if declaration is not None else build_geojson(shipment, db)
+    body = json.dumps(geo, indent=2)
     name = (shipment.reference or str(shipment.id)[:8]).replace(" ", "_")
     return Response(
         content=body,

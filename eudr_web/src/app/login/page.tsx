@@ -9,8 +9,11 @@ import { PasswordInput } from "@/components/auth/PasswordInput";
 import { Button, ErrorBox, Field, Input } from "@/components/kit";
 import { useAuth } from "@/lib/auth";
 
+// Only same-site paths. Browsers treat "/\\evil.com" like "//evil.com", so
+// backslashes are refused too; otherwise a link could send someone who just
+// signed in to another website.
 function safeNext(next: string | null) {
-  return next && next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
+  return next && next.startsWith("/") && !next.startsWith("//") && !next.includes("\\") ? next : "/dashboard";
 }
 
 function LoginForm() {

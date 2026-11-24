@@ -222,7 +222,7 @@ def build_evidence_pack(shipment: models.Shipment, db: Session) -> dict:
                 "readiness_score": latest.readiness_score,
                 "is_blocked": latest.is_blocked,
                 "computed_at": latest.computed_at.isoformat() if latest.computed_at else None,
-                "rules_engine": "20 deterministic traceability and data-integrity rules",
+                "rules_engine": "deterministic traceability, legality and data-integrity rules",
                 "findings": [
                     {
                         "rule_id": f.rule_id,
@@ -230,6 +230,9 @@ def build_evidence_pack(shipment: models.Shipment, db: Session) -> dict:
                         "title": f.title,
                         "message": f.message,
                         "remediation": f.remediation,
+                        "status": f.status.value if f.status else "open",
+                        # A waived finding keeps the reviewer's written reason
+                        "waiver_reason": f.resolution_note if f.status == models.FindingStatus.WAIVED else None,
                     }
                     for f in latest.findings
                 ],

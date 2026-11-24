@@ -16,6 +16,8 @@ import { useApi } from "@/lib/useApi";
 import { Can } from "@/lib/auth";
 import { History as HistoryIcon } from "lucide-react";
 import { RecordHistory } from "@/components/Activity";
+import { DeclarationPanel, RevokeWaiverButton, WaiveButton } from "@/components/Declaration";
+import { Lock } from "lucide-react";
 
 function AddBatches({ shipment, onClose, onSaved }: { shipment: Shipment; onClose: () => void; onSaved: () => void }) {
   const batches = useApi<Batch[]>("/api/v1/batches");
@@ -109,7 +111,10 @@ export default function ShipmentDetail({ params }: { params: { id: string } }) {
   const r = readiness.data;
   const p = pack.data;
   const name = s.reference || shortId(s.id);
-  const grouped = SEVERITY_ORDER.map((sev) => ({ sev, items: (r?.findings || []).filter((f) => f.severity === sev) })).filter((g) => g.items.length);
+  const declared = s.status === "declared";
+  const open = (r?.findings || []).filter((f) => f.status !== "waived");
+  const waived = (r?.findings || []).filter((f) => f.status === "waived");
+  const grouped = SEVERITY_ORDER.map((sev) => ({ sev, items: open.filter((f) => f.severity === sev) })).filter((g) => g.items.length);
   // Rule messages reference records by id; show names people recognise instead.
   const names = new Map<string, string>();
   p?.producers.forEach((x) => {
@@ -129,6 +134,7 @@ export default function ShipmentDetail({ params }: { params: { id: string } }) {
       <PageHeader
         back={{ href: "/shipments", label: "Shipments" }}
         title={name}
+        badge={declared ? <Badge tone="green"><Lock className="mr-1 inline h-3 w-3" />Declared{s.dds_reference ? ` · ${s.dds_reference}` : ""}</Badge> : undefined}
         subtitle={[s.buyer_name, s.destination_country, `HS ${s.hs_code}`].filter(Boolean).join(" · ")}
         actions={
           <>
@@ -142,6 +148,12 @@ export default function ShipmentDetail({ params }: { params: { id: string } }) {
         }
       />
       <ErrorBox message={error} />
+      {declared && (
+        <div className="mb-6 flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-900">
+          <Lock className="h-4 w-4 flex-none" />
+          Declared {s.declared_at ? dateTime(s.declared_at) : ""}. This shipment is locked, and its evidence pack is the frozen copy made at declaration.
+        </div>
+      )}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <Card className="flex flex-col items-center px-6 py-6 text-center">
@@ -163,16 +175,20 @@ export default function ShipmentDetail({ params }: { params: { id: string } }) {
         </Card>
 
         <Card className="lg:col-span-2">
-          <CardHeader title="What to fix" icon={<ListChecks />} subtitle={r ? `${r.findings.length} problem${r.findings.length === 1 ? "" : "s"} found` : "Run a check first"} />
-          {r && r.findings.length === 0 && (
+          <CardHeader
+            title="What to fix"
+            icon={<ListChecks />}
+            subtitle={r ? `${open.length} problem${open.length === 1 ? "" : "s"} found${waived.length ? ` · ${waived.length} waived` : ""}` : "Run a check first"}
+          />
+          {r && open.length === 0 && (
             <div className="flex items-center gap-3 px-5 py-6 text-sm text-emerald-800">
-              <CheckCircle2 className="h-5 w-5" /> All 21 checks passed.
+              <CheckCircle2 className="h-5 w-5" /> {waived.length ? "No open problems." : "All 22 checks passed."}
             </div>
           )}
           <div className="divide-y divide-border">
             {!r && (
               <div className="flex flex-col items-start gap-3 px-5 py-6 text-sm text-muted-foreground">
-                21 checks run on every farm, farmer, collection, batch and document in this shipment, including the deforestation result.
+                22 checks run on every farm, farmer, collection, batch and document in this shipment, including the deforestation result and proof of land rights.
                 <Button size="sm" loading={assessing} icon={<RefreshCw className="h-4 w-4" />} onClick={assess}>
                   Check readiness
                 </Button>
@@ -193,6 +209,7 @@ export default function ShipmentDetail({ params }: { params: { id: string } }) {
                         <b>Fix:</b> {humanize(f.remediation)}
                       </p>
                     </div>
+                    {!declared && <WaiveButton shipmentId={id} finding={f} onDone={refreshAll} />}
                     {href && (
                       <Link href={href} className="flex-none self-center rounded-md p-1.5 text-muted-foreground hover:bg-secondary hover:text-foreground" title={`Open ${f.entity_type}`}>
                         <ArrowRight className="h-4 w-4" />
@@ -202,8 +219,28 @@ export default function ShipmentDetail({ params }: { params: { id: string } }) {
                 );
               }),
             )}
+            {waived.map((f, i) => (
+              <div key={`waived-${i}`} className="flex gap-4 bg-secondary/40 px-5 py-3">
+                <div className="pt-0.5">
+                  <Badge tone="stone">Waived</Badge>
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-medium text-muted-foreground line-through decoration-muted-foreground/40">{f.title}</p>
+                  <p className="mt-0.5 text-sm text-muted-foreground">{humanize(f.message)}</p>
+                  <p className="mt-1.5 text-sm text-foreground">
+                    <b>Reason:</b> {f.waiver_reason}
+                    {f.waived_by ? <span className="text-muted-foreground"> ({f.waived_by})</span> : null}
+                  </p>
+                </div>
+                {!declared && f.waiver_id && <RevokeWaiverButton shipmentId={id} waiverId={f.waiver_id} onDone={refreshAll} />}
+              </div>
+            ))}
           </div>
         </Card>
+      </div>
+
+      <div className="mt-6">
+        <DeclarationPanel shipmentId={id} blocked={r?.is_blocked ?? null} checked={!!r} onChanged={refreshAll} />
       </div>
 
       <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
@@ -257,7 +294,7 @@ export default function ShipmentDetail({ params }: { params: { id: string } }) {
         </Card>
 
         <Card>
-          <CardHeader title="Evidence pack" subtitle="For your EU buyer's due diligence statement" />
+          <CardHeader title="Evidence pack" subtitle={declared ? "Frozen copy made at declaration" : "For your EU buyer's due diligence statement"} />
           <div className="space-y-3 px-5 py-4 text-sm">
             <dl className="space-y-1.5">
               {[
@@ -334,9 +371,11 @@ export default function ShipmentDetail({ params }: { params: { id: string } }) {
             title="Batches"
             subtitle={`${s.batch_count} batch${s.batch_count === 1 ? "" : "es"} · ${kg(s.net_mass_kg)}`}
             action={
-              <Button size="sm" variant="secondary" onClick={() => setAdding(true)}>
-                Add batches
-              </Button>
+              declared ? undefined : (
+                <Button size="sm" variant="secondary" onClick={() => setAdding(true)}>
+                  Add batches
+                </Button>
+              )
             }
           />
           {p && p.chain_of_custody.length ? (
@@ -351,7 +390,7 @@ export default function ShipmentDetail({ params }: { params: { id: string } }) {
                   <Td className="tabular-nums">{kg(b.batch_output_kg)}</Td>
                   <Td className="max-w-[16rem] truncate">{Array.from(new Set(b.inputs.map((i) => i.farmer || i.farm_name))).join(", ") || "—"}</Td>
                   <Td>
-                    <button
+                    {!declared && <button
                       className="rounded p-1 text-muted-foreground hover:bg-secondary hover:text-red-600"
                       title="Remove from shipment"
                       onClick={async () => {
@@ -360,7 +399,7 @@ export default function ShipmentDetail({ params }: { params: { id: string } }) {
                       }}
                     >
                       <X className="h-4 w-4" />
-                    </button>
+                    </button>}
                   </Td>
                 </Tr>
               ))}

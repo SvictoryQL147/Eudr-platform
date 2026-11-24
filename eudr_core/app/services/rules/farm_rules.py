@@ -75,67 +75,75 @@ def implausible_polygon_area(ctx: AssessmentContext, settings: Settings) -> list
     return findings
 
 
+def _shape(farm) -> Polygon:
+    return Polygon([(lon, lat) for lat, lon in farm.polygon_coords]).buffer(0)
+
+
+def _overlap_finding(farm_id: str, other_id: str, ratio: float, other_outside: bool) -> Finding:
+    where = " (a farm that is not in this shipment)" if other_outside else ""
+    return Finding(
+        rule_id="farm.duplicate_farm_geometry",
+        severity="critical",
+        title="Farm boundary overlaps another registered farm",
+        message=(
+            f"Farm {farm_id} overlaps farm {other_id}{where}: the shared area is "
+            f"{ratio:.0%} of the smaller plot."
+        ),
+        remediation=(
+            "Confirm these are two distinct plots, not the same plot "
+            "registered under two farms."
+        ),
+        entity_type="farm",
+        entity_id=farm_id,
+    )
+
+
 def duplicate_farm_geometry(ctx: AssessmentContext, settings: Settings) -> list[Finding]:
     """Flags farms whose boundaries substantially overlap — the same
     physical plot registered twice (by different agents, or the same
     farmer under two identities) inflates traceable volume without any
-    real production behind it. IoU is computed directly on raw lat/lon
-    coordinates: since overlapping polygons are by definition
-    geographically co-located, the local projection distortion is
-    approximately shared by both and mostly cancels in the ratio — see
-    services/boundary_verification.py in the WalkProof service for the
-    fuller treatment when absolute distances matter, not just a ratio."""
+    real production behind it.
+
+    Compares each shipment farm with the other shipment farms AND with
+    every other mapped farm in the organization that touches it
+    (ctx.neighbour_farms, found with PostGIS), so a duplicate is caught even
+    when only one copy is in this shipment.
+
+    Overlap is measured against the SMALLER plot (shared area / smaller
+    area). Shared / combined area would miss a small plot drawn inside a big
+    one: 1 ha inside 10 ha scores only 0.1 that way. Areas are computed on
+    raw lat/lon; both shapes sit in the same place, so the projection
+    distortion mostly cancels in the ratio."""
     findings: list[Finding] = []
     farms_with_geo = [
         f for f in ctx.farms.values() if f.polygon_coords and len(f.polygon_coords) >= 3
     ]
+    neighbours = [
+        f for fid, f in ctx.neighbour_farms.items()
+        if fid not in ctx.farms and f.polygon_coords and len(f.polygon_coords) >= 3
+    ]
+    shapes = {f.id: _shape(f) for f in farms_with_geo + neighbours}
 
+    def ratio(a_id: str, b_id: str) -> float:
+        a, b = shapes[a_id], shapes[b_id]
+        smaller = min(a.area, b.area)
+        if smaller == 0:
+            return 0.0
+        return a.intersection(b).area / smaller
+
+    threshold = settings.farm_overlap_area_ratio_threshold
     for i in range(len(farms_with_geo)):
         for j in range(i + 1, len(farms_with_geo)):
-            farm_a, farm_b = farms_with_geo[i], farms_with_geo[j]
-            poly_a = Polygon([(lon, lat) for lat, lon in farm_a.polygon_coords]).buffer(0)
-            poly_b = Polygon([(lon, lat) for lat, lon in farm_b.polygon_coords]).buffer(0)
-
-            union_area = poly_a.union(poly_b).area
-            if union_area == 0:
-                continue
-            overlap_ratio = poly_a.intersection(poly_b).area / union_area
-
-            if overlap_ratio > settings.farm_overlap_area_ratio_threshold:
-                findings.append(
-                    Finding(
-                        rule_id="farm.duplicate_farm_geometry",
-                        severity="critical",
-                        title="Farm boundary overlaps another registered farm",
-                        message=(
-                            f"Farm {farm_a.id} overlaps farm {farm_b.id} by "
-                            f"{overlap_ratio:.0%} of their combined area."
-                        ),
-                        remediation=(
-                            "Confirm these are two distinct plots, not the same plot "
-                            "registered under two farms."
-                        ),
-                        entity_type="farm",
-                        entity_id=farm_a.id,
-                    )
-                )
-                findings.append(
-                    Finding(
-                        rule_id="farm.duplicate_farm_geometry",
-                        severity="critical",
-                        title="Farm boundary overlaps another registered farm",
-                        message=(
-                            f"Farm {farm_b.id} overlaps farm {farm_a.id} by "
-                            f"{overlap_ratio:.0%} of their combined area."
-                        ),
-                        remediation=(
-                            "Confirm these are two distinct plots, not the same plot "
-                            "registered under two farms."
-                        ),
-                        entity_type="farm",
-                        entity_id=farm_b.id,
-                    )
-                )
+            a, b = farms_with_geo[i], farms_with_geo[j]
+            r = ratio(a.id, b.id)
+            if r > threshold:
+                findings.append(_overlap_finding(a.id, b.id, r, False))
+                findings.append(_overlap_finding(b.id, a.id, r, False))
+    for a in farms_with_geo:
+        for n in neighbours:
+            r = ratio(a.id, n.id)
+            if r > threshold:
+                findings.append(_overlap_finding(a.id, n.id, r, True))
     return findings
 
 

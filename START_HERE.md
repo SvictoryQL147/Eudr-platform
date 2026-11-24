@@ -71,6 +71,11 @@ In Vercel → Project → Settings → Environment Variables, add:
 | `EUDR_S3_ACCESS_KEY_ID` / `EUDR_S3_SECRET_ACCESS_KEY` | from R2 → Manage API tokens (Object Read & Write, this bucket only) |
 | `EUDR_MAX_UPLOAD_MB` | `4` (Vercel's request size limit) |
 | `EUDR_SENTRY_DSN` | optional, from sentry.io → Project → Client Keys |
+| `EUDR_JWT_SECRET` | a long random string (40+ characters). **Required**: with `EUDR_ENVIRONMENT=production` the backend refuses to start without it |
+| `EUDR_SCREENING_PROVIDER` | `whisp` (with `EUDR_WHISP_API_KEY`) |
+| `EUDR_SCREENING_RUN_INLINE` | `true` (Vercel stops work that runs after the response, so screening must run inside the request) |
+| `EUDR_WHISP_TIMEOUT_SECONDS` | `250` (must stay below the 300-second function limit in vercel.json) |
+| `EUDR_PUBLIC_API_DOCS` | leave unset. In production `/docs` is hidden; set `true` only if you want the API docs public |
 | `NEXT_PUBLIC_APP_NAME` | `Ala Trace` |
 
 Remove `EUDR_STORAGE_DIR` and any `NEXT_PUBLIC_API_URL`.
@@ -91,7 +96,32 @@ Farmers → Register farmer → Add farm (draw the boundary) → **Screen this p
 Harvest and Collection → Batches → Create batch → Shipments → New shipment →
 Check readiness → fix what it lists → Re-check → Evidence pack.
 
+## Backups (EUDR: keep records for 5 years)
+
+The app never deletes traceability records, and declarations can't be changed or deleted, even in the database. But a database can still be lost, and Neon's own restore window is short: 6 hours on the Free plan, up to 7 days on Launch, up to 30 days on Scale. So keep your own copies too.
+
+Once a month (and before any big change), from the `eudr_core` folder on a computer with PostgreSQL installed:
+
+```powershell
+pg_dump "<Neon unpooled connection string>" -Fc -f "alatrace-backup-$(Get-Date -Format yyyy-MM-dd).dump"
+```
+
+Store each file somewhere other than Neon, such as your R2/S3 bucket or Google Drive, and keep them for at least 5 years. To check one restores: `pg_restore -l <file>` lists what's inside.
+
+## Declaring a shipment
+
+1. Check readiness until nothing critical is open. A compliance reviewer or admin can waive a finding that doesn't apply, with a written reason; the deforestation and mapping checks can't be waived.
+2. **Declare shipment** (reviewer or admin). This freezes the evidence pack and plot GeoJSON and locks the shipment.
+3. Send the frozen GeoJSON and evidence pack to the EU buyer, who files the DDS in TRACES.
+4. Enter the TRACES reference and verification numbers on the shipment.
+5. Need to change something? An admin clicks **Withdraw to amend** with a reason. The old version is kept; declaring again makes a new one.
+
 ## Common snags
+
+- **After this update:** run `python -m scripts.migrate` (adds update `0004`: declarations and waivers), locally and against Neon.
+- **Database update 0003 printed "unique index NOT created"**: a batch is in two shipments. Remove it from one of them, then run `python -m scripts.migrate` again.
+- **Deforestation shows "only a DEMO screening result"**: demo results no longer count once screening is real. Run **Screen this plot** again with Whisp switched on.
+- **Backend won't start on Vercel: "EUDR_JWT_SECRET is missing…"**: add `EUDR_JWT_SECRET` in Vercel → Settings → Environment Variables and redeploy.
 
 - **Signed out straight after signing in**: `NEXT_PUBLIC_API_URL` is still set in `eudr_web/.env.local`. Delete that line and restart `npm run dev`.
 - **"Can't reach the server"**: the backend isn't running on port 8000.

@@ -59,6 +59,11 @@ def clean_context() -> AssessmentContext:
         linked_to_id=shipment.id, expiry_date=date(2027, 1, 1),
     )
 
+    land_title = DocumentContext(
+        id="doc-2", document_type="land_title", linked_to_type="farmer",
+        linked_to_id=farmer.id, expiry_date=None,
+    )
+
     return AssessmentContext(
         shipment=shipment,
         batches={batch.id: batch},
@@ -66,6 +71,6 @@ def clean_context() -> AssessmentContext:
         harvests=[harvest],
         farms={farm.id: farm},
         farmers={farmer.id: farmer},
-        documents=[document],
+        documents=[document, land_title],
         evaluated_at=EVAL_DATE,
     )

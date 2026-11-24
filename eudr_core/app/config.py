@@ -41,6 +41,7 @@ class Settings(BaseSettings):
     # Comma-separated origins allowed to call the API from a browser
     # (the Next.js dashboard). Add your deployed web URL here.
     cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
+    public_api_docs: bool = False
 
     # Uploaded documents.
     #   "local" = files on this machine's disk under storage_dir (development)
@@ -93,7 +94,8 @@ class Settings(BaseSettings):
     min_plausible_farm_hectares: float = 0.05
     max_plausible_farm_hectares: float = 50.0
     max_cocoa_yield_kg_per_hectare: float = 1200.0  # generous upper bound; tune locally
-    farm_overlap_area_ratio_threshold: float = 0.3  # IoU above this = flag as possible duplicate
+    # Shared area / area of the SMALLER plot above this = flag as possible duplicate
+    farm_overlap_area_ratio_threshold: float = 0.3
     batch_quantity_tolerance_ratio: float = 0.05  # 5% slack between summed inputs and output
     collection_over_harvest_tolerance_ratio: float = 0.10  # 10% slack, accounts for scale variance
 

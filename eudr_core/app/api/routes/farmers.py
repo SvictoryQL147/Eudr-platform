@@ -11,10 +11,26 @@ from app.schemas.core import FarmerCreate, FarmerListItem, FarmerOut, FarmerUpda
 router = APIRouter(prefix="/api/v1/farmers", tags=["farmers"], dependencies=[writes_require("records.write")])
 
 
-def _list_item(f: models.Farmer) -> FarmerListItem:
+MASK = "\u2022\u2022\u2022\u2022"
+
+
+def _sees_full_id(user: models.User) -> bool:
+    """National ID numbers are personal data (NDPA). Field agents enter them
+    but only see the last 4 digits afterwards; other roles see them in full."""
+    return user.role != models.UserRole.FIELD_AGENT
+
+
+def _out(f: models.Farmer, user: models.User) -> FarmerOut:
+    out = FarmerOut.model_validate(f)
+    if out.national_id_number and not _sees_full_id(user):
+        out.national_id_number = MASK + out.national_id_number[-4:]
+    return out
+
+
+def _list_item(f: models.Farmer, user: models.User) -> FarmerListItem:
     farms = f.farms or []
     return FarmerListItem(
-        **FarmerOut.model_validate(f).model_dump(),
+        **_out(f, user).model_dump(),
         farm_count=len(farms),
         mapped_farm_count=sum(1 for fm in farms if fm.polygon is not None),
         total_hectares=round(sum(fm.area_hectares or 0 for fm in farms), 3),
@@ -42,7 +58,7 @@ def list_farmers(
                 models.Farmer.state.ilike(like),
             )
         )
-    return [_list_item(f) for f in query.order_by(models.Farmer.created_at.desc()).all()]
+    return [_list_item(f, user) for f in query.order_by(models.Farmer.created_at.desc()).all()]
 
 
 @router.post("", response_model=FarmerOut, status_code=status.HTTP_201_CREATED)
@@ -56,12 +72,12 @@ def create_farmer(
     db.add(farmer)
     db.commit()
     db.refresh(farmer)
-    return farmer
+    return _out(farmer, user)
 
 
 @router.get("/{farmer_id}", response_model=FarmerListItem)
 def get_farmer(farmer_id: str, user: models.User = Depends(get_current_user), db: Session = Depends(get_db)):
-    return _list_item(get_owned(db, models.Farmer, farmer_id, user, "Farmer"))
+    return _list_item(get_owned(db, models.Farmer, farmer_id, user, "Farmer"), user)
 
 
 @router.patch("/{farmer_id}", response_model=FarmerOut)
@@ -73,7 +89,9 @@ def update_farmer(
 ):
     farmer = get_owned(db, models.Farmer, farmer_id, user, "Farmer")
     for key, value in payload.model_dump(exclude_unset=True).items():
+        if key == "national_id_number" and isinstance(value, str) and value.startswith(MASK):
+            continue  # the masked value came back from an edit form: keep the real one
         setattr(farmer, key, value)
     db.commit()
     db.refresh(farmer)
-    return farmer
+    return _out(farmer, user)

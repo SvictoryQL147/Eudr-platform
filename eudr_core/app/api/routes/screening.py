@@ -53,7 +53,8 @@ def screening_status(settings: Settings = Depends(get_settings), user: models.Us
         return {"enabled": False, "provider": settings.screening_provider, "demo": False, "message": str(exc)}
 
 
-def _farms_for_request(db: Session, payload: ScreeningRequest, user: models.User) -> list[models.Farm]:
+def _farms_for_request(db: Session, payload: ScreeningRequest, user: models.User,
+                       provider_name: str = "") -> list[models.Farm]:
     q = db.query(models.Farm).filter(
         models.Farm.organization_id == user.organization_id, models.Farm.polygon.isnot(None)
     )
@@ -72,7 +73,14 @@ def _farms_for_request(db: Session, payload: ScreeningRequest, user: models.User
     farms = q.all()
     if payload.only_unscreened:
         latest = d.latest_screenings(db, [str(f.id) for f in farms])
-        farms = [f for f in farms if (s := latest.get(str(f.id))) is None or s.polygon_hash != d.polygon_hash(f)]
+        # A demo result doesn't count as "screened" once a real provider is on.
+        real_run = provider_name != "demo"
+        farms = [
+            f for f in farms
+            if (s := latest.get(str(f.id))) is None
+            or s.polygon_hash != d.polygon_hash(f)
+            or (real_run and s.provider == "demo")
+        ]
     return farms
 
 
@@ -90,7 +98,7 @@ def start_job(
         provider = d.get_provider(settings)
     except d.ScreeningUnavailable as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
-    farms = _farms_for_request(db, payload, user)
+    farms = _farms_for_request(db, payload, user, provider.name)
     commodity = "cocoa"
     if payload.shipment_id:
         commodity = db.get(models.Shipment, payload.shipment_id).commodity or "cocoa"

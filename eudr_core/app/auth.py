@@ -15,6 +15,7 @@ rows belonging to another organization, so the API never confirms that
 someone else's id exists.
 """
 import hashlib
+import os
 import secrets
 from datetime import datetime, timedelta, timezone
 
@@ -72,7 +73,9 @@ def create_access_token(user: models.User, settings: Settings) -> str:
 
 
 def _cookie_secure(settings: Settings) -> bool:
-    return settings.app_url.lower().startswith("https://")
+    # Also forced on in production, so a missing EUDR_APP_URL can't send the
+    # session cookie over plain http.
+    return settings.app_url.lower().startswith("https://") or settings.environment == "production"
 
 
 def set_session_cookie(response: Response, token: str, settings: Settings) -> None:
@@ -92,11 +95,18 @@ def clear_session_cookie(response: Response, settings: Settings) -> None:
 
 
 def client_ip(request: Request | None) -> str | None:
+    """The caller's IP, for rate limits and the audit log.
+
+    X-Forwarded-For is only trusted behind a proxy that overwrites it (Vercel
+    does; set EUDR_TRUST_FORWARDED_FOR=true for another such proxy).
+    Otherwise anyone could send a fake header and dodge the per-IP limits."""
     if request is None:
         return None
-    forwarded = request.headers.get("x-forwarded-for")
-    if forwarded:
-        return forwarded.split(",")[0].strip()[:64]
+    if os.environ.get("VERCEL") or os.environ.get("EUDR_TRUST_FORWARDED_FOR", "").lower() in ("1", "true", "yes"):
+        for header in ("x-real-ip", "x-forwarded-for"):
+            value = request.headers.get(header)
+            if value:
+                return value.split(",")[0].strip()[:64]
     return request.client.host[:64] if request.client else None
 
 

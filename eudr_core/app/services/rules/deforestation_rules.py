@@ -14,6 +14,24 @@ def deforestation_risk(ctx: AssessmentContext, settings: Settings) -> list[Findi
         if not farm.has_geolocation:
             continue  # farm.missing_geolocation already blocks
         risk = farm.deforestation_risk
+        if farm.screening_provider == "demo":
+            if (settings.screening_provider or "").lower() != "demo":
+                # Demo results are fake. Once real screening is in use they
+                # count as "not screened", whatever risk they claim.
+                risk = None
+            else:
+                findings.append(Finding(
+                    rule_id="farm.deforestation_demo_result",
+                    severity="medium",
+                    title="Deforestation result is DEMO data",
+                    message=(
+                        f"Farm {farm.id} was screened with the demo provider. The result is made up "
+                        "and is not valid for a real shipment."
+                    ),
+                    remediation="Switch to Whisp (EUDR_SCREENING_PROVIDER=whisp) and screen this plot again.",
+                    entity_type="farm",
+                    entity_id=farm.id,
+                ))
         if risk == "high":
             findings.append(Finding(
                 rule_id="farm.deforestation_risk",
@@ -51,7 +69,11 @@ def deforestation_risk(ctx: AssessmentContext, settings: Settings) -> list[Findi
                 rule_id="farm.deforestation_risk",
                 severity="medium",
                 title="Plot not screened for deforestation",
-                message=f"Farm {farm.id} has no deforestation screening for its current boundary.",
+                message=(
+                    f"Farm {farm.id} has only a DEMO screening result, which doesn't count."
+                    if farm.screening_provider == "demo"
+                    else f"Farm {farm.id} has no deforestation screening for its current boundary."
+                ),
                 remediation="Run deforestation screening for this shipment's plots.",
                 entity_type="farm",
                 entity_id=farm.id,
