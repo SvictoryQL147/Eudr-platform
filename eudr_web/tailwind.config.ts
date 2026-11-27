@@ -3,6 +3,13 @@ import animate from "tailwindcss-animate";
 
 // shadcn/ui-style theme: semantic colours come from CSS variables in
 // globals.css, so the whole look can be re-branded in one place.
+const MOSS = { 50: "#eff5f0", 100: "#dbe9de", 200: "#b9d3bf", 300: "#8fb69a", 400: "#629475", 500: "#3f7a55", 600: "#326446", 700: "#2a5139", 800: "#234231", 900: "#1d3628" };
+const OCHRE = { 50: "#faf5ea", 100: "#f2e6c9", 200: "#e5cc94", 300: "#d4ad5e", 400: "#c09238", 500: "#a87a22", 600: "#8c631a", 700: "#704e17", 800: "#5c4017", 900: "#4c3516" };
+const SIENNA = { 50: "#f9f1ec", 100: "#f0dccf", 200: "#e1b8a0", 300: "#cf9070", 400: "#bc6f4b", 500: "#a65a37", 600: "#8b4a2e", 700: "#713d28", 800: "#5c3324", 900: "#4b2b20" };
+const BRICK = { 50: "#f9efed", 100: "#f1d8d3", 200: "#e3b1a8", 300: "#d18576", 400: "#bd5f4d", 500: "#a8442f", 600: "#8f3826", 700: "#762f22", 800: "#61281f", 900: "#50231c" };
+const SLATE = { 50: "#f1f4f6", 100: "#dde4e9", 200: "#bccad3", 300: "#94a9b6", 400: "#6d8797", 500: "#526c7c", 600: "#435867", 700: "#384955", 800: "#2f3d47", 900: "#29343c" };
+const PLUM = { 50: "#f5f1f5", 100: "#e8dee8", 200: "#d1bdd1", 300: "#b495b3", 400: "#977194", 500: "#7d5879", 600: "#684965", 700: "#563d53", 800: "#473446", 900: "#3c2d3b" };
+
 const config: Config = {
   content: ["./src/**/*.{ts,tsx}"],
   theme: {
@@ -29,17 +36,30 @@ const config: Config = {
           border: "hsl(var(--sidebar-border))",
         },
         brand: {
-          50: "#eef7f1", 100: "#d5ecdd", 200: "#acd8bc", 300: "#7dbf97", 400: "#4f9f71",
-          500: "#2f8255", 600: "#226843", 700: "#1c5337", 800: "#18432e", 900: "#143827", 950: "#0b2118",
+          50: "#eff4f1", 100: "#d9e5de", 200: "#b3cbbd", 300: "#86aa95", 400: "#5a866d",
+          500: "#3a6a51", 600: "#2a5642", 700: "#1e4a3a", 800: "#183b2f", 900: "#132f26", 950: "#0b1d17",
         },
+        // Status colours, re-tuned so the whole app reads calm: moss for
+        // pass, ochre for warning, brick for failure. Components keep using
+        // the familiar names (emerald/green, amber/orange, red).
+        emerald: MOSS,
+        green: MOSS,
+        amber: OCHRE,
+        yellow: OCHRE,
+        orange: SIENNA,
+        red: BRICK,
+        sky: SLATE,
+        violet: PLUM,
       },
       borderRadius: { lg: "var(--radius)", md: "calc(var(--radius) - 2px)", sm: "calc(var(--radius) - 4px)" },
       fontFamily: {
-        sans: ["Inter", "ui-sans-serif", "system-ui", "-apple-system", "Segoe UI", "Roboto", "Helvetica Neue", "Arial", "sans-serif"],
-        display: ["Plus Jakarta Sans", "Inter", "ui-sans-serif", "system-ui", "sans-serif"],
+        sans: ["IBM Plex Sans", "ui-sans-serif", "system-ui", "-apple-system", "Segoe UI", "Roboto", "Arial", "sans-serif"],
+        display: ['"Source Serif 4"', "Georgia", "ui-serif", "serif"],
+        serif: ['"Source Serif 4"', "Georgia", "ui-serif", "serif"],
+        mono: ["IBM Plex Mono", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
       },
       boxShadow: {
-        card: "0 1px 2px rgba(16,24,40,.04), 0 1px 3px rgba(16,24,40,.05)",
+        card: "none",
         pop: "0 10px 38px -10px rgba(22,23,24,.30), 0 10px 20px -15px rgba(22,23,24,.18)",
       },
       keyframes: {

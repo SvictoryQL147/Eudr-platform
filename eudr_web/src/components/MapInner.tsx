@@ -23,11 +23,11 @@ export interface MapTrack {
 }
 
 const TONES: Record<string, { color: string; fillColor: string }> = {
-  ok: { color: "#15803d", fillColor: "#22c55e" },
-  warn: { color: "#b45309", fillColor: "#f59e0b" },
-  bad: { color: "#b91c1c", fillColor: "#ef4444" },
-  selected: { color: "#1d4ed8", fillColor: "#3b82f6" },
-  none: { color: "#57534e", fillColor: "#a8a29e" },
+  ok: { color: "#2a5139", fillColor: "#629475" },
+  warn: { color: "#8c631a", fillColor: "#d4ad5e" },
+  bad: { color: "#8f3826", fillColor: "#bd5f4d" },
+  selected: { color: "#2f5f8a", fillColor: "#6d8fb0" },
+  none: { color: "#5b5d57", fillColor: "#a9aaa3" },
 };
 
 const NIGERIA_CENTER: [number, number] = [7.3, 5.5];
@@ -159,7 +159,7 @@ export default function MapInner({
           <Polyline
             key={t.id}
             positions={t.points.map(([lon, lat]) => [lat, lon] as [number, number])}
-            pathOptions={{ color: t.color || "#1d4ed8", weight: 3, opacity: 0.9, dashArray: "1 6", lineCap: "round" }}
+            pathOptions={{ color: t.color || "#2f5f8a", weight: 3, opacity: 0.9, dashArray: "1 6", lineCap: "round" }}
           >
             {t.label && <Tooltip sticky>{t.label}</Tooltip>}
           </Polyline>
@@ -167,14 +167,14 @@ export default function MapInner({
         {editRing && editRing.length >= 3 && (
           <Polygon positions={toLatLng(editRing)} pathOptions={{ ...TONES.selected, weight: 2, fillOpacity: 0.2, dashArray: "6 4" }} />
         )}
-        {editRing && editRing.length === 2 && <Polyline positions={toLatLng(editRing)} pathOptions={{ color: "#1d4ed8", weight: 2 }} />}
+        {editRing && editRing.length === 2 && <Polyline positions={toLatLng(editRing)} pathOptions={{ color: "#2f5f8a", weight: 2 }} />}
         {editRing?.map(([lon, lat], i) => (
-          <CircleMarker key={i} center={[lat, lon]} radius={5} pathOptions={{ color: "#1d4ed8", fillColor: "#fff", fillOpacity: 1, weight: 2 }}>
+          <CircleMarker key={i} center={[lat, lon]} radius={5} pathOptions={{ color: "#2f5f8a", fillColor: "#fff", fillOpacity: 1, weight: 2 }}>
             <Tooltip direction="top">Point {i + 1}</Tooltip>
           </CircleMarker>
         ))}
         {draftPoint && (
-          <CircleMarker center={[draftPoint[1], draftPoint[0]]} radius={7} pathOptions={{ color: "#0ea5e9", fillColor: "#0ea5e9", fillOpacity: 0.6 }}>
+          <CircleMarker center={[draftPoint[1], draftPoint[0]]} radius={7} pathOptions={{ color: "#2f5f8a", fillColor: "#2f5f8a", fillOpacity: 0.6 }}>
             <Tooltip direction="top">You are here</Tooltip>
           </CircleMarker>
         )}

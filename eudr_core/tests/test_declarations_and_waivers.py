@@ -35,7 +35,7 @@ def sign_risk_assessment(client, shipment_id, conclusion="negligible"):
 
     r = client.post(f"/api/v1/shipments/{shipment_id}/risk-assessments", json={
         "country_risk": "standard",
-        "risks": [{"criterion": c[0], "level": "low", "note": "Checked."} for c in CRITERIA],
+        "risks": [{"criterion": c[0], "level": "low", "note": "Checked against the records."} for c in CRITERIA],
         "mitigation": [{"action": "Walked every boundary with GPS", "done": True}],
         "conclusion": conclusion,
         "summary": "All plots mapped and screened low risk; volumes reconcile; land documents on file.",

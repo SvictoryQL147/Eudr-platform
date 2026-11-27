@@ -198,6 +198,7 @@ def submit_reference(token: str, payload: BuyerReferenceIn, request: Request, db
     """The buyer sends back the DDS reference (and verification number) from
     the EU Information System. The exporter sees it on the shipment."""
     share, declaration = _open(db, token)
+    db.info["actor_label"] = f"Buyer ({payload.company.strip()[:80]})"
     share.buyer_company = payload.company.strip()
     share.buyer_dds_reference = payload.dds_reference.strip()
     share.buyer_dds_verification_number = (payload.dds_verification_number or "").strip() or None

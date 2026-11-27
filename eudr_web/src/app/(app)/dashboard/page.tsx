@@ -16,14 +16,14 @@ function RiskBar({ d }: { d: DashboardSummary["deforestation"] }) {
   const total = d.low + d.more_info_needed + d.high + d.not_screened;
   const parts = [
     { k: "Low risk", v: d.low, c: "bg-emerald-500" },
-    { k: "Needs evidence", v: d.more_info_needed, c: "bg-amber-400" },
+    { k: "Needs evidence", v: d.more_info_needed, c: "bg-amber-500" },
     { k: "High risk", v: d.high, c: "bg-red-500" },
     { k: "Not screened", v: d.not_screened, c: "bg-stone-300" },
   ];
   if (!total) return <p className="text-sm text-muted-foreground">No mapped plots yet.</p>;
   return (
     <div className="space-y-3">
-      <div className="flex h-3 w-full overflow-hidden rounded-full bg-secondary">
+      <div className="flex h-2 w-full overflow-hidden rounded-sm bg-secondary">
         {parts.map((p) => p.v > 0 && <div key={p.k} className={p.c} style={{ width: `${(100 * p.v) / total}%` }} title={`${p.k}: ${p.v}`} />)}
       </div>
       <div className="grid grid-cols-2 gap-2 text-sm">
@@ -70,31 +70,25 @@ export default function DashboardPage() {
 
   return (
     <>
-      <section className="relative mb-6 overflow-hidden rounded-2xl bg-[#06261b] px-5 py-6 text-white shadow-lg animate-fade-up sm:px-7 sm:py-7">
-        <div className="pointer-events-none absolute inset-0 [background:radial-gradient(40rem_22rem_at_0%_0%,rgba(31,191,106,.38),transparent_60%),radial-gradient(30rem_20rem_at_100%_120%,rgba(199,245,166,.16),transparent_60%)]" />
-        <div className="pointer-events-none absolute inset-0 opacity-[0.06] [background-image:linear-gradient(rgba(255,255,255,.7)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.7)_1px,transparent_1px)] [background-size:36px_36px]" />
-        <div className="relative flex flex-wrap items-end justify-between gap-6">
-          <div className="min-w-0">
-            <p className="text-sm text-emerald-200/80">
-              {greeting()}, {user?.name.split(" ")[0]}
-            </p>
-            <h1 className="mt-1 font-display text-2xl font-bold tracking-tight sm:text-3xl">{s.organization_name}</h1>
-            <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
-              <span className="rounded-full bg-white/10 px-2.5 py-1 ring-1 ring-white/10">
-                {doneCount} of {steps.length} setup steps done
-              </span>
-              {screening.data?.demo && <span className="rounded-full bg-violet-400/20 px-2.5 py-1 text-violet-100 ring-1 ring-violet-300/30">Screening: DEMO mode</span>}
-            </div>
-          </div>
-          <div className="w-full max-w-xs rounded-xl bg-white/[0.07] p-4 ring-1 ring-white/10 backdrop-blur">
-            <div className="flex items-center gap-2 text-xs text-emerald-100/80">
-              <CalendarClock className="h-4 w-4 text-emerald-300" /> EUDR applies from {date(s.eudr_deadline)}
-            </div>
-            <p className="mt-1 font-display text-2xl font-bold tabular-nums">{s.days_to_deadline > 0 ? `${s.days_to_deadline} days to go` : "In force now"}</p>
-            <Progress value={deadlinePct} className="mt-3 h-1.5 bg-white/15" indicatorClassName="bg-gradient-to-r from-emerald-300 to-lime-200" />
-          </div>
+      <header className="mb-7 flex flex-wrap items-end justify-between gap-6 border-b border-border pb-6">
+        <div className="min-w-0">
+          <p className="text-sm text-muted-foreground">
+            {greeting()}, {user?.name.split(" ")[0]}
+          </p>
+          <h1 className="mt-1 font-display text-[2rem] font-semibold leading-tight">{s.organization_name}</h1>
+          <p className="mt-2 text-sm text-muted-foreground">
+            {doneCount === steps.length ? "Setup complete." : `${doneCount} of ${steps.length} setup steps done.`}
+            {screening.data?.demo && " Deforestation screening is in demo mode."}
+          </p>
         </div>
-      </section>
+        <div className="w-full max-w-xs">
+          <p className="flex items-center gap-2 text-sm text-muted-foreground">
+            <CalendarClock className="h-4 w-4" /> EUDR applies from {date(s.eudr_deadline)}
+          </p>
+          <p className="mt-1 font-display text-2xl font-medium tabular-nums">{s.days_to_deadline > 0 ? `${s.days_to_deadline} days to go` : "In force now"}</p>
+          <Progress value={deadlinePct} className="mt-3 h-1 bg-secondary" indicatorClassName="bg-primary" />
+        </div>
+      </header>
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Stat label="Farmers" icon={<UsersRound />} value={s.farmers} sub={`${s.farms} farms registered`} />

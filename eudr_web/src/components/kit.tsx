@@ -53,16 +53,15 @@ export function LinkButton({ href, children, variant = "secondary", icon, size =
 }
 
 export function Card({ className, children }: { className?: string; children: React.ReactNode }) {
-  return <UiCard className={cn("animate-fade-up", className)}>{children}</UiCard>;
+  return <UiCard className={className}>{children}</UiCard>;
 }
 
 export function CardHeader({ title, subtitle, action, icon }: { title: React.ReactNode; subtitle?: React.ReactNode; action?: React.ReactNode; icon?: React.ReactNode }) {
   return (
     <div className="flex flex-wrap items-start justify-between gap-3 border-b px-5 py-4">
       <div className="flex min-w-0 items-start gap-3">
-        {icon && <div className="mt-0.5 rounded-md bg-accent p-1.5 text-accent-foreground [&_svg]:size-4">{icon}</div>}
         <div className="min-w-0">
-          <h2 className="text-[15px] font-semibold tracking-tight">{title}</h2>
+          <h2 className="text-[15px] font-semibold">{title}</h2>
           {subtitle && <p className="mt-0.5 text-sm text-muted-foreground">{subtitle}</p>}
         </div>
       </div>
@@ -73,7 +72,7 @@ export function CardHeader({ title, subtitle, action, icon }: { title: React.Rea
 
 export function PageHeader({ title, subtitle, actions, back, badge }: { title: React.ReactNode; subtitle?: React.ReactNode; actions?: React.ReactNode; back?: { href: string; label: string }; badge?: React.ReactNode }) {
   return (
-    <div className="mb-6 animate-fade-up">
+    <div className="mb-7">
       {back && (
         <Link href={back.href} className="mb-3 inline-flex items-center gap-1.5 text-sm text-muted-foreground transition hover:text-foreground">
           <ArrowLeft className="h-3.5 w-3.5" /> {back.label}
@@ -82,7 +81,7 @@ export function PageHeader({ title, subtitle, actions, back, badge }: { title: R
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="font-display text-2xl font-bold tracking-tight sm:text-[1.7rem]">{title}</h1>
+            <h1 className="font-display text-[1.75rem] font-semibold leading-tight sm:text-[2rem]">{title}</h1>
             {badge}
           </div>
           {subtitle && <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>}
@@ -201,7 +200,7 @@ export function PageLoading() {
 export function Empty({ icon, title, body, action }: { icon?: React.ReactNode; title: string; body?: string; action?: React.ReactNode }) {
   return (
     <div className="flex flex-col items-center px-6 py-14 text-center">
-      {icon && <div className="mb-3 rounded-full bg-accent p-3 text-accent-foreground [&_svg]:size-5">{icon}</div>}
+      {icon && <div className="mb-3 text-muted-foreground [&_svg]:size-6">{icon}</div>}
       <p className="font-medium">{title}</p>
       {body && <p className="mt-1 max-w-sm text-sm text-muted-foreground">{body}</p>}
       {action && <div className="mt-4">{action}</div>}
@@ -231,14 +230,11 @@ export { TableRow as Tr };
 
 export function Stat({ label, value, sub, tone, icon }: { label: string; value: React.ReactNode; sub?: React.ReactNode; tone?: "red" | "green" | "amber"; icon?: React.ReactNode }) {
   return (
-    <UiCard className="animate-fade-up px-5 py-4">
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-sm text-muted-foreground">{label}</p>
-        {icon && <span className="text-muted-foreground [&_svg]:size-4">{icon}</span>}
-      </div>
+    <UiCard className="px-5 py-4">
+      <p className="text-sm text-muted-foreground">{label}</p>
       <p
         className={cn(
-          "mt-1.5 text-2xl font-semibold tabular-nums tracking-tight",
+          "mt-1 font-display text-[2rem] font-medium leading-none tabular-nums",
           tone === "red" ? "text-red-700" : tone === "green" ? "text-emerald-700" : tone === "amber" ? "text-amber-700" : "text-foreground",
         )}
       >
@@ -250,11 +246,11 @@ export function Stat({ label, value, sub, tone, icon }: { label: string; value: 
 }
 
 export function ScoreRing({ score, blocked, size = 120 }: { score: number | null; blocked?: boolean | null; size?: number }) {
-  const stroke = 10;
+  const stroke = 6;
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   const pct = score == null ? 0 : Math.max(0, Math.min(100, score)) / 100;
-  const color = score == null ? "#d6d3d1" : blocked ? "#dc2626" : score >= 90 ? "#15803d" : "#d97706";
+  const color = score == null ? "#d9d9d3" : blocked ? "#a8442f" : score >= 90 ? "#2a5139" : "#a87a22";
   return (
     <div className="relative" style={{ width: size, height: size }}>
       <svg width={size} height={size} className="-rotate-90">
@@ -266,15 +262,15 @@ export function ScoreRing({ score, blocked, size = 120 }: { score: number | null
           stroke={color}
           strokeWidth={stroke}
           fill="none"
-          strokeLinecap="round"
+          strokeLinecap="butt"
           strokeDasharray={c}
           strokeDashoffset={c * (1 - pct)}
           style={{ transition: "stroke-dashoffset .8s cubic-bezier(.2,.8,.2,1)" }}
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-3xl font-semibold tabular-nums">{score ?? "—"}</span>
-        <span className="text-[11px] uppercase tracking-wide text-muted-foreground">of 100</span>
+        <span className="font-display text-4xl font-medium tabular-nums">{score ?? "—"}</span>
+        <span className="text-xs text-muted-foreground">of 100</span>
       </div>
     </div>
   );

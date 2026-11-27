@@ -141,12 +141,27 @@ def build_draft(shipment: models.Shipment, db: Session) -> dict:
     s["human_rights_conflict"] = ("low", "")
     s["certification"] = ("low", "")
 
+    sug = {
+        "country_risk": "Country of production classified as {country_risk} risk in the Commission's country list "
+                        "(checked on the Commission's EUDR website); {due_diligence}.",
+        "indigenous_peoples": "No indigenous peoples or customary land claims known for these plots; land use agreed with "
+                              "the landholders and community heads (land documents on file).",
+        "supplier_history": "No past complaints, non-compliance or substantiated concerns known for these farmers, "
+                            "aggregators or the cooperative.",
+        "corruption_documents": "Farmer IDs and land documents are on file for every farmer and were checked by the field "
+                                "agent; no signs of altered or falsified documents.",
+        "human_rights_conflict": "No known human rights abuses, armed conflict or sanctions affecting the sourcing communities.",
+        "certification": "No certification relied on; the conclusion rests on the mapped plots, satellite screening and the "
+                         "records in this pack.",
+    }
     return {
         "country_risk": "standard",
         "criteria": [
             {"criterion": cid, "title": title, "guidance": guide, "suggested_level": s[cid][0],
-             # What Ala Trace knows; empty when it has nothing, and the reviewer writes the finding
-             "evidence": s[cid][1]}
+             # What Ala Trace knows from the records (empty when it has nothing)
+             "evidence": s[cid][1],
+             # Suggested wording where the records can't say; the reviewer must check it before using it
+             "suggestion": sug.get(cid, "")}
             for cid, title, guide in CRITERIA
         ],
         "facts": {
@@ -169,9 +184,9 @@ def validate(payload) -> str | None:
     missing = CRITERION_IDS - set(seen)
     if missing:
         return "Give a level for every criterion (missing: " + ", ".join(sorted(missing)) + ")"
-    unexplained = [r.criterion for r in payload.risks if r.level != "low" and not r.note.strip()]
+    unexplained = [r.criterion for r in payload.risks if len(r.note.strip()) < 10]
     if unexplained:
-        return "Write a finding for every criterion rated medium or high (missing: " + ", ".join(unexplained) + ")"
+        return "Write a finding for every criterion; an empty row isn't evidence (missing: " + ", ".join(unexplained) + ")"
     if payload.conclusion == "negligible":
         high = [r.criterion for r in payload.risks if r.level == "high"]
         if high and not any(m.done for m in payload.mitigation):

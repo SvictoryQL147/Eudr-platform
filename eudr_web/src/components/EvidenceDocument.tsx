@@ -12,7 +12,7 @@ import type { DocumentType, EvidencePack } from "@/lib/types";
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="mt-8">
-      <h2 className="mb-3 border-b border-border pb-1 text-sm font-semibold uppercase tracking-wide text-foreground">{title}</h2>
+      <h2 className="mb-3 border-b border-border pb-1.5 font-display text-lg font-semibold text-foreground">{title}</h2>
       {children}
     </section>
   );
@@ -43,11 +43,11 @@ export function EvidenceDocument({ pack: p }: { pack: EvidencePack }) {
   const waivedFindings = a ? a.findings.filter((f) => f.status === "waived") : [];
 
   return (
-    <article className="mx-auto max-w-4xl rounded-xl border border-border bg-white px-6 py-8 shadow-card sm:px-10 print:border-0 print:p-0 print:shadow-none">
+    <article className="mx-auto max-w-4xl rounded-lg border border-border bg-white px-6 py-8 sm:px-10 print:border-0 print:p-0 print:shadow-none">
       <header className="flex flex-wrap items-start justify-between gap-4 border-b-2 border-stone-900 pb-4">
         <div>
-          <p className="text-xs uppercase tracking-widest text-muted-foreground">EUDR supplier evidence pack</p>
-          <h1 className="mt-1 text-2xl font-semibold text-foreground">Shipment {title}</h1>
+          <p className="text-sm text-muted-foreground">EUDR supplier evidence pack</p>
+          <h1 className="mt-1 font-display text-3xl font-semibold text-foreground">Shipment {title}</h1>
           <p className="text-sm text-muted-foreground">
             From {p.exporter?.name} to {p.shipment.buyer_name || "—"} ({p.shipment.destination_country || "—"})
           </p>
@@ -60,7 +60,7 @@ export function EvidenceDocument({ pack: p }: { pack: EvidencePack }) {
 
       {d ? (
         <div className="mt-5 rounded-lg border-2 border-emerald-700 px-4 py-3">
-          <p className="text-xs font-semibold uppercase tracking-widest text-emerald-800">Declared · version {d.version}</p>
+          <p className="text-sm font-semibold text-emerald-800">Declared, version {d.version}</p>
           <dl className="mt-2 grid grid-cols-1 gap-x-8 gap-y-1 text-sm sm:grid-cols-2">
             <div className="flex justify-between gap-4">
               <dt className="text-muted-foreground">Declared</dt>

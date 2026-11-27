@@ -125,9 +125,17 @@ function RiskForm({
 
   const high = Object.entries(levels).filter(([, l]) => l === "high").map(([c]) => c);
   const anyDone = mitigation.some((m) => m.done && m.action.trim().length >= 3);
-  const unexplained = Object.entries(levels)
-    .filter(([c, l]) => l !== "low" && !(notes[c] || "").trim())
-    .map(([c]) => c);
+  const unexplained = Object.keys(levels).filter((c) => (notes[c] || "").trim().length < 10);
+  const suggestionFor = (c: { criterion: string; suggestion: string }) =>
+    c.suggestion
+      .replace("{country_risk}", country)
+      .replace("{due_diligence}", country === "low" ? "simplified due diligence applies" : "full due diligence applied");
+  const fillEmpty = () => {
+    if (!draft.data) return;
+    const next = { ...notes };
+    for (const c of draft.data.criteria) if (!(next[c.criterion] || "").trim() && c.suggestion) next[c.criterion] = suggestionFor(c);
+    setNotes(next);
+  };
   const blockedNegligible = conclusion === "negligible" && ((high.length > 0 && !anyDone) || (country === "high" && !anyDone));
 
   const save = async () => {
@@ -168,6 +176,13 @@ function RiskForm({
             </Select>
           </Field>
 
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-secondary/40 px-3 py-2 text-xs text-muted-foreground">
+            <span>Every criterion needs a written finding. Where the records can&apos;t say, a suggestion is offered: only use it if it&apos;s true.</span>
+            <Button size="sm" variant="secondary" onClick={fillEmpty}>
+              Fill empty rows with suggestions
+            </Button>
+          </div>
+
           <div className="space-y-3">
             {draft.data.criteria.map((c) => (
               <div key={c.criterion} className="rounded-lg border border-border p-3">
@@ -202,11 +217,26 @@ function RiskForm({
                 <Textarea
                   className="mt-2"
                   rows={2}
-                  placeholder={levels[c.criterion] === "low" ? "What you found (optional for low)" : "What you found (required for medium or high)"}
+                  placeholder="What you found (required)"
                   value={notes[c.criterion] ?? ""}
                   onChange={(e) => setNotes({ ...notes, [c.criterion]: e.target.value })}
                   aria-label={`${c.title} note`}
                 />
+                {c.suggestion && (notes[c.criterion] || "").trim() !== suggestionFor(c) && (
+                  <div className="mt-2 flex items-start justify-between gap-3 rounded-md bg-secondary/70 px-3 py-2 text-xs text-muted-foreground">
+                    <span>
+                      <span className="font-medium text-foreground">Suggested: </span>
+                      {suggestionFor(c)}
+                    </span>
+                    <button
+                      type="button"
+                      className="flex-none font-medium text-primary hover:underline"
+                      onClick={() => setNotes({ ...notes, [c.criterion]: suggestionFor(c) })}
+                    >
+                      Use
+                    </button>
+                  </div>
+                )}
               </div>
             ))}
           </div>
@@ -264,7 +294,7 @@ function RiskForm({
           )}
           {unexplained.length > 0 && (
             <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
-              Write what you found for every criterion rated medium or high: {unexplained.map((u) => u.replace(/_/g, " ")).join(", ")}.
+              Write a finding for every criterion ({unexplained.length} left): {unexplained.map((u) => u.replace(/_/g, " ")).join(", ")}.
             </p>
           )}
           <Field label="Summary" required hint="At least 20 characters. Why you reached this conclusion; an EU authority may read it.">

@@ -145,7 +145,9 @@ def _event(session: Session, action: str, obj=None, summary: str = "", changes: 
         id=m._uuid(),
         organization_id=_org_id(obj, actor) if obj is not None else (str(actor.organization_id) if actor else None),
         user_id=str(actor.id) if actor else None,
-        user_name=actor.name if actor else "System",
+        # Someone outside the organisation (a buyer using a share link) has no
+        # user account; the route names them in session.info["actor_label"].
+        user_name=actor.name if actor else (session.info.get("actor_label") or "System"),
         action=action,
         entity_type=entity_type,
         entity_id=entity_id,

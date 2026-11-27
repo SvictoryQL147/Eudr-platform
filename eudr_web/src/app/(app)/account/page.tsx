@@ -96,7 +96,7 @@ export default function AccountPage() {
               </div>
             </div>
             <div className="border-t px-5 py-4">
-              <p className="mb-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">What your role can do</p>
+              <p className="mb-2 text-sm font-medium text-muted-foreground">What your role can do</p>
               <ul className="space-y-1.5 text-sm">
                 {Object.entries(PERMISSION_TEXT).map(([p, text]) => (
                   <li key={p} className={permissions.includes(p as never) ? "text-foreground" : "text-muted-foreground line-through decoration-muted-foreground/40"}>

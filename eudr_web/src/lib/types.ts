@@ -402,7 +402,7 @@ export interface RiskAssessment {
 
 export interface RiskDraft {
   country_risk: CountryRisk;
-  criteria: { criterion: string; title: string; guidance: string; suggested_level: RiskLevel; evidence: string }[];
+  criteria: { criterion: string; title: string; guidance: string; suggested_level: RiskLevel; evidence: string; suggestion: string }[];
   facts: {
     plots: number;
     mapped_plots: number;

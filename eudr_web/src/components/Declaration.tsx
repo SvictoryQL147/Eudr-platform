@@ -173,7 +173,7 @@ export function DeclarationPanel({
         )}
         {past.length > 0 && (
           <div className="border-t border-border pt-3">
-            <p className="mb-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">Withdrawn versions</p>
+            <p className="mb-1.5 text-sm font-medium text-muted-foreground">Withdrawn versions</p>
             <ul className="space-y-1.5">
               {past.map((d) => (
                 <li key={d.id} className="text-xs text-muted-foreground">

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Button, Empty, ErrorBox, Loading } from "@/components/kit";
 import { api } from "@/lib/api";
-import { entityLink } from "@/lib/format";
+import { dateTime, entityLink } from "@/lib/format";
 import type { AuditEvent } from "@/lib/types";
 import { useApi } from "@/lib/useApi";
 import { cn } from "@/lib/utils";
@@ -44,6 +44,8 @@ export function timeAgo(iso: string) {
 
 function fmt(v: unknown) {
   if (v === null || v === undefined || v === "") return "empty";
+  // Timestamps arrive as ISO strings; show them like every other date in the app
+  if (typeof v === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(v)) return dateTime(v);
   return String(v);
 }
 

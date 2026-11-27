@@ -62,10 +62,12 @@ def test_risk_assessment_rules(client, agent_id, fake_screening):
     r = client.post(f"/api/v1/shipments/{sid}/risk-assessments", json={**base, "risks": some})
     assert r.status_code == 422 and "every criterion" in r.json()["detail"]
 
+    assert all(c["evidence"] or c["suggestion"] for c in draft["criteria"])  # something offered for every row
     high = [{"criterion": c[0], "level": "high" if c[0] == "mixing" else "low"} for c in CRITERIA]
     r = client.post(f"/api/v1/shipments/{sid}/risk-assessments", json={**base, "risks": high})
-    assert r.status_code == 422 and "Write a finding" in r.json()["detail"]
-    high[[c[0] for c in CRITERIA].index("mixing")]["note"] = "One aggregator also buys from an unmapped village."
+    assert r.status_code == 422 and "Write a finding for every criterion" in r.json()["detail"]
+    for row in high:
+        row["note"] = "One aggregator also buys from an unmapped village." if row["criterion"] == "mixing" else "Checked against the records."
     r = client.post(f"/api/v1/shipments/{sid}/risk-assessments", json={**base, "risks": high})
     assert r.status_code == 422 and "mitigation" in r.json()["detail"]
     r = client.post(f"/api/v1/shipments/{sid}/risk-assessments", json={
@@ -125,8 +127,11 @@ def test_buyer_share_link(client, agent_id, fake_screening, anon):
     assert listed[0]["buyer_dds_reference"] == "26NLABCDEF1234" and listed[0]["view_count"] == 1
     assert listed[0]["url"] is None  # the token is never shown again
 
-    actions = [e["action"] for e in client.get("/api/v1/audit", params={"entity_id": sid}).json()]
+    events = client.get("/api/v1/audit", params={"entity_id": sid}).json()
+    actions = [e["action"] for e in events]
     assert "shipment.shared" in actions and "shipment.buyer_reference_received" in actions
+    reply = next(e for e in events if e["action"] == "shipment.buyer_reference_received")
+    assert reply["user_name"] == "Buyer (Importer BV)"
 
     # revoked, or the declaration withdrawn: the link stops working
     client.post(f"/api/v1/shipments/{sid}/shares/{share['id']}/revoke")

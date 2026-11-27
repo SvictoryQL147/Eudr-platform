@@ -1,43 +1,57 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600;8..60,700&display=swap");
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
+  /* Field ledger: paper, ink and one deep forest green.
+     paper #F5F5F1 · surface #FFFFFF · ink #1B1C19 · graphite #5B5D57
+     rule #E3E3DE · forest #1E4A3A. Status colours (moss, ochre, brick)
+     live in tailwind.config.ts as the emerald/amber/red scales. */
   :root {
-    --background: 60 9% 98%;
-    --foreground: 24 10% 10%;
+    --background: 60 11% 95%;
+    --foreground: 80 4% 10%;
     --card: 0 0% 100%;
-    --card-foreground: 24 10% 10%;
+    --card-foreground: 80 4% 10%;
     --popover: 0 0% 100%;
-    --popover-foreground: 24 10% 10%;
-    --primary: 150 45% 22%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 60 5% 96%;
-    --secondary-foreground: 24 10% 12%;
-    --muted: 60 5% 96%;
-    --muted-foreground: 25 5% 42%;
-    --accent: 140 30% 95%;
-    --accent-foreground: 150 45% 18%;
-    --destructive: 0 72% 51%;
+    --popover-foreground: 80 4% 10%;
+    --primary: 158 42% 20%;
+    --primary-foreground: 60 20% 98%;
+    --secondary: 60 8% 94%;
+    --secondary-foreground: 80 4% 12%;
+    --muted: 60 8% 94%;
+    --muted-foreground: 80 3% 35%;
+    --accent: 150 18% 92%;
+    --accent-foreground: 158 42% 18%;
+    --destructive: 9 56% 41%;
     --destructive-foreground: 0 0% 100%;
-    --border: 20 6% 90%;
-    --input: 20 6% 86%;
-    --ring: 150 45% 30%;
-    --radius: 0.65rem;
+    --border: 60 6% 88%;
+    --input: 60 5% 82%;
+    --ring: 158 42% 26%;
+    --radius: 0.5rem;
 
-    --sidebar: 152 44% 10%;
-    --sidebar-foreground: 140 20% 92%;
-    --sidebar-muted: 145 15% 62%;
-    --sidebar-accent: 151 35% 17%;
-    --sidebar-border: 151 30% 16%;
+    --sidebar: 0 0% 100%;
+    --sidebar-foreground: 80 4% 14%;
+    --sidebar-muted: 80 3% 40%;
+    --sidebar-accent: 60 8% 94%;
+    --sidebar-border: 60 6% 88%;
   }
   * {
     @apply border-border;
   }
   html {
     -webkit-font-smoothing: antialiased;
-    font-feature-settings: "cv11", "ss01";
+  }
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
   }
   body {
     @apply bg-background text-foreground;

@@ -89,7 +89,7 @@ export default function FarmDetail({ params }: { params: { id: string } }) {
                 shapes={[{ id: f.id, ring: f.polygon_ring, label: f.name || "Farm", tone: riskTone(f.deforestation_risk, f.polygon_is_valid) }]}
                 tracks={
                   walkDetail.data?.track
-                    ? [{ id: walkDetail.data.id, points: walkDetail.data.track.map((p) => [p[0], p[1]] as [number, number]), label: "Boundary walk", color: "#fde047" }]
+                    ? [{ id: walkDetail.data.id, points: walkDetail.data.track.map((p) => [p[0], p[1]] as [number, number]), label: "Boundary walk", color: "#f0c75e" }]
                     : []
                 }
               />

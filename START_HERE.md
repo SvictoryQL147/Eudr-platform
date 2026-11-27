@@ -117,6 +117,18 @@ Store each file somewhere other than Neon, such as your R2/S3 bucket or Google D
 5. **Share with your buyer**: make a private link for the EU importer. They open the frozen evidence without an account, download the GeoJSON for the EU system, and send back their DDS reference number. Click **Use as TRACES reference** to record it. Links expire, can be revoked, and stop working if the declaration is withdrawn. No national ID or phone numbers are shared.
 6. Need to change something? An admin clicks **Withdraw to amend** with a reason. The old version is kept; declaring again makes a new one. In the EU system a filed DDS can only be withdrawn or amended within 72 hours of its reference number, so act quickly.
 
+## Trying the declare and buyer flow on sample data
+
+To see a shipment that passes every check without entering everything by hand, run this on your **local** database (it refuses to touch Neon):
+
+```powershell
+cd eudr_core
+Remove-Item Env:EUDR_DATABASE_URL -ErrorAction SilentlyContinue
+python -m scripts.seed_compliant
+```
+
+Sign in at http://localhost:3000 with `compliant@alatrace.test` / `sample-password-2026` and open shipment **ALA-SAMPLE-0001** (100/100, not yet declared). Then assess risk, declare, make a buyer link, open it in a private window, send a DDS reference as the buyer, use it, and revoke the link. Run the script again for a fresh shipment. Its deforestation results are sample data written straight into the database.
+
 ## Boundary walks (WalkProof)
 
 Extra proof that a plot's boundary was physically walked. It never changes the readiness score.
