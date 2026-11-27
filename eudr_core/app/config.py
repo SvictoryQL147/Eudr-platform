@@ -94,6 +94,9 @@ class Settings(BaseSettings):
     min_plausible_farm_hectares: float = 0.05
     max_plausible_farm_hectares: float = 50.0
     max_cocoa_yield_kg_per_hectare: float = 1200.0  # generous upper bound; tune locally
+    # Generous ceilings for the other crops, per harvest record:
+    max_rubber_yield_kg_per_hectare: float = 3000.0  # dry rubber
+    max_palm_oil_yield_kg_per_hectare: float = 35000.0  # fresh fruit bunches
     # Shared area / area of the SMALLER plot above this = flag as possible duplicate
     farm_overlap_area_ratio_threshold: float = 0.3
     batch_quantity_tolerance_ratio: float = 0.05  # 5% slack between summed inputs and output

@@ -1,5 +1,5 @@
 from datetime import date, datetime
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field, field_validator
 
@@ -469,3 +469,69 @@ class DeclarationOut(BaseModel):
     withdrawn_by_name: str | None = None
     withdrawn_reason: str | None = None
     model_config = {"from_attributes": True}
+
+
+# --- Risk assessment (EUDR Art. 10/11) and buyer share links --------------
+
+
+class RiskItem(BaseModel):
+    criterion: str = Field(min_length=1, max_length=64)
+    level: Literal["low", "medium", "high"]
+    note: str = Field(default="", max_length=2000)
+
+
+class MitigationItem(BaseModel):
+    action: str = Field(min_length=3, max_length=1000)
+    done: bool = False
+
+
+class RiskAssessmentCreate(BaseModel):
+    country_risk: Literal["low", "standard", "high"]
+    risks: list[RiskItem] = Field(min_length=1, max_length=40)
+    mitigation: list[MitigationItem] = Field(default_factory=list, max_length=40)
+    conclusion: Literal["negligible", "not_negligible"]
+    summary: str = Field(min_length=20, max_length=4000)
+
+
+class RiskAssessmentOut(BaseModel):
+    id: str
+    version: int
+    country_risk: str
+    risks: list[dict]
+    mitigation: list[dict]
+    conclusion: str
+    summary: str
+    assessed_by_name: str | None
+    created_at: datetime
+    model_config = {"from_attributes": True}
+
+
+class ShareCreate(BaseModel):
+    recipient_name: str = Field(min_length=2, max_length=255)
+    recipient_email: str | None = Field(default=None, max_length=255)
+    expires_in_days: int = Field(default=90, ge=1, le=365)
+
+
+class ShareOut(BaseModel):
+    id: str
+    declaration_id: str
+    recipient_name: str
+    recipient_email: str | None = None
+    created_by_name: str | None = None
+    created_at: datetime
+    expires_at: datetime
+    revoked_at: datetime | None = None
+    view_count: int = 0
+    last_viewed_at: datetime | None = None
+    buyer_company: str | None = None
+    buyer_dds_reference: str | None = None
+    buyer_dds_verification_number: str | None = None
+    buyer_submitted_at: datetime | None = None
+    url: str | None = None  # only when the link is created; never stored
+    model_config = {"from_attributes": True}
+
+
+class BuyerReferenceIn(BaseModel):
+    company: str = Field(min_length=2, max_length=255)
+    dds_reference: str = Field(min_length=4, max_length=64)
+    dds_verification_number: str | None = Field(default=None, max_length=64)

@@ -72,7 +72,7 @@ export default function AuthShell({ title, subtitle, children, footer }: { title
             <ReadinessPreview />
           </div>
         </div>
-        <p className="relative text-xs text-white/45">Built in Nigeria for cocoa, rubber and palm oil exporters.</p>
+        <p className="relative text-xs text-white/45">For cocoa, rubber and palm oil exporters selling into the EU.</p>
       </aside>
 
       <main className="flex items-center justify-center px-4 py-10 sm:px-8">

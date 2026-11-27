@@ -232,6 +232,18 @@ export interface EvidencePack {
     note: string;
   };
   waivers?: { rule_id: string; entity_id: string; reason: string; waived_by: string | null; waived_at: string }[];
+  /** Signed risk assessment, frozen at declaration. */
+  risk_assessment?: {
+    version: number;
+    country_risk: CountryRisk;
+    risks: { criterion: string; title: string; level: RiskLevel; note: string }[];
+    mitigation: { action: string; done: boolean }[];
+    conclusion: RiskConclusion;
+    summary: string;
+    assessed_by: string | null;
+    assessed_at: string;
+  };
+  eu_geojson_check?: { passes: boolean; spec: string; errors: string[]; warnings: string[] };
   boundary_walks?: {
     method: string;
     summary: { plots_mapped: number; plots_walked: number; verified: number; partial: number; needs_review: number; failed: number };
@@ -369,4 +381,81 @@ export interface BoundaryWalk {
   checks: { id: string; label: string; status: "pass" | "warn" | "fail"; detail: string }[];
   current_boundary: boolean;
   track: [number, number, string | null, number | null][] | null;
+}
+
+/** EUDR Art. 10/11 risk assessment. */
+export type RiskLevel = "low" | "medium" | "high";
+export type CountryRisk = "low" | "standard" | "high";
+export type RiskConclusion = "negligible" | "not_negligible";
+
+export interface RiskAssessment {
+  id: string;
+  version: number;
+  country_risk: CountryRisk;
+  risks: { criterion: string; level: RiskLevel; note: string }[];
+  mitigation: { action: string; done: boolean }[];
+  conclusion: RiskConclusion;
+  summary: string;
+  assessed_by_name: string | null;
+  created_at: string;
+}
+
+export interface RiskDraft {
+  country_risk: CountryRisk;
+  criteria: { criterion: string; title: string; guidance: string; suggested_level: RiskLevel; evidence: string }[];
+  facts: {
+    plots: number;
+    mapped_plots: number;
+    screened_plots: number;
+    walk_verified_plots: number;
+    geojson_passes_eu_check: boolean;
+    open_findings: number;
+  };
+}
+
+/** Result of checking the plot file against the EU Information System's GeoJSON rules. */
+export interface GeoIssue {
+  code: string;
+  message: string;
+  feature: number | null;
+  farm_id: string | null;
+  farm_name: string | null;
+}
+export interface GeoReport {
+  ok: boolean;
+  feature_count: number;
+  size_bytes: number;
+  errors: GeoIssue[];
+  warnings: GeoIssue[];
+  spec: string;
+}
+
+/** A private link that lets the EU importer see a declared shipment. */
+export interface ShipmentShare {
+  id: string;
+  declaration_id: string;
+  recipient_name: string;
+  recipient_email: string | null;
+  created_by_name: string | null;
+  created_at: string;
+  expires_at: string;
+  revoked_at: string | null;
+  view_count: number;
+  last_viewed_at: string | null;
+  buyer_company: string | null;
+  buyer_dds_reference: string | null;
+  buyer_dds_verification_number: string | null;
+  buyer_submitted_at: string | null;
+  url: string | null;
+}
+
+/** What the buyer sees on /share/[token]. */
+export interface SharedShipment {
+  recipient_name: string;
+  exporter: string | null;
+  expires_at: string;
+  declaration: { version: number; declared_at: string; declared_by: string | null; readiness_score: number; dds_reference: string | null };
+  buyer_reply: { company: string | null; dds_reference: string | null; dds_verification_number: string | null; submitted_at: string | null };
+  eu_geojson_check: GeoReport;
+  evidence_pack: EvidencePack;
 }

@@ -17,6 +17,8 @@ from app.api.routes.farms import router as farms_router
 from app.api.routes.harvests import collections_router, harvests_router
 from app.api.routes.screening import router as screening_router
 from app.api.routes.walks import router as walks_router
+from app.api.routes.shares import public_router as shares_public_router
+from app.api.routes.shares import router as shares_router
 from app.api.routes.shipments import router as shipments_router
 from app.config import get_settings
 from app.database import SessionLocal
@@ -47,7 +49,7 @@ app = FastAPI(
     title=f"{settings.app_name} API",
     description=(
         "EUDR traceability and compliance for commodity exporters: farmers, farm polygons, "
-        "deforestation screening, batches, shipments, a 21-rule readiness engine and evidence packs. "
+        "deforestation screening, batches, shipments, a 22-rule readiness engine, declarations, WalkProof boundary walks and evidence packs. "
         "Sign in at /api/v1/auth/login. Browsers get an httpOnly cookie; scripts can send the returned "
         "access_token as a Bearer header."
     ),
@@ -99,6 +101,8 @@ for router in (
     compliance_router,
     screening_router,
     walks_router,
+    shares_router,
+    shares_public_router,
 ):
     app.include_router(router)
 

@@ -16,7 +16,7 @@ Esri satellite), sonner toasts and a cmdk command palette (Ctrl+K).
 | Farms & maps | Satellite map of every plot; add a farm by **clicking the boundary on the map**, **pasting coordinates / GeoJSON**, or **walking it with a phone** ("Add my GPS point" at each corner) |
 | Harvests & collections | What farmers report vs what agents weigh; shows kilos not yet batched |
 | Batches | Pick collections (or part of one) into a lot; warns when output differs from inputs by more than 5% |
-| Shipments | Readiness score from the 20 rules, every problem with its fix and a link to the record to fix, batches, export certificate upload, readiness history |
+| Shipments | Readiness score from the 22 rules, every problem with its fix and a link to the record to fix, batches, export certificate upload, readiness history |
 | Evidence pack | Printable pack for the EU buyer (save as PDF) + GeoJSON of plots + JSON with a SHA-256 integrity hash |
 | Documents | Every document, expiry warnings, downloads |
 | Team | Staff logins and field agents |

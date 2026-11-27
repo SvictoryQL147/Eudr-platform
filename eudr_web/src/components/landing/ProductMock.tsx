@@ -83,7 +83,7 @@ export default function ProductMock() {
                 <span className="inline-flex items-center gap-1 rounded-full bg-emerald-400/15 px-2 py-0.5 text-xs font-medium text-emerald-300">
                   <span className="h-1.5 w-1.5 animate-pulse-soft rounded-full bg-emerald-300" /> Not blocked
                 </span>
-                <p className="mt-1.5 text-xs leading-snug text-white/55">21 checks run on every farm, batch and document</p>
+                <p className="mt-1.5 text-xs leading-snug text-white/55">22 checks run on every farm, batch and document</p>
               </div>
             </div>
             <ul className="space-y-2 text-xs">

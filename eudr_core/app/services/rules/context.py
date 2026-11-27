@@ -78,6 +78,7 @@ class ShipmentContext:
     destination_country: str | None
     buyer_name: str | None
     batch_ids: list[str]
+    commodity: str = "cocoa"
 
 
 @dataclass

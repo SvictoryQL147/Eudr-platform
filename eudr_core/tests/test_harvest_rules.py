@@ -58,3 +58,16 @@ def test_implausible_yield_skips_when_farm_area_unknown():
     ctx.farms["farm-1"] = replace(ctx.farms["farm-1"], polygon_area_hectares=None)
 
     assert harvest_rules.implausible_yield(ctx, s) == []
+
+
+def test_implausible_yield_uses_the_shipment_commodity():
+    # 0.1 ha claiming 500 kg = 5000 kg/ha: too much for cocoa, normal for palm fruit.
+    ctx = clean_context()
+    ctx.farms["farm-1"] = replace(ctx.farms["farm-1"], polygon_area_hectares=0.1)
+    ctx.shipment = replace(ctx.shipment, commodity="palm_oil")
+    assert harvest_rules.implausible_yield(ctx, s) == []
+
+    ctx.shipment = replace(ctx.shipment, commodity="rubber")
+    findings = harvest_rules.implausible_yield(ctx, s)
+    assert len(findings) == 1
+    assert "rubber" in findings[0].message

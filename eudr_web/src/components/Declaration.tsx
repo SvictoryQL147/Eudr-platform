@@ -115,6 +115,10 @@ export function DeclarationPanel({
               Declared {dateTime(live.declared_at)} by {live.declared_by_name || "—"} with a score of {live.readiness_score}. The evidence pack and
               GeoJSON are frozen as they were, and the shipment can&apos;t be edited.
             </p>
+            <p className="rounded-lg bg-secondary/60 px-3 py-2 text-xs text-muted-foreground">
+              In the EU Information System a filed DDS can only be withdrawn or amended within 72 hours of its reference number being issued. If
+              something is wrong, withdraw here and tell the importer quickly.
+            </p>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Field label="TRACES reference number" hint="From the EU Information System once the DDS is filed">
                 <Input
@@ -159,6 +163,11 @@ export function DeclarationPanel({
               {(!checked || blocked) && (
                 <p className="text-xs text-muted-foreground">{!checked ? "Check readiness first." : "Fix (or waive) the critical problems first."}</p>
               )}
+              {checked && !blocked && (
+                <p className="text-xs text-muted-foreground">
+                  Needs a signed risk assessment concluding negligible risk, and a plot file that passes the EU GeoJSON check.
+                </p>
+              )}
             </Can>
           </>
         )}
@@ -182,7 +191,7 @@ export function DeclarationPanel({
         open={confirming}
         onClose={() => setConfirming(false)}
         title="Declare this shipment?"
-        description="A fresh readiness check runs first. If nothing critical is open, the evidence is frozen and the shipment is locked."
+        description="A fresh readiness check runs first. The shipment needs no open critical problems, a risk assessment concluding negligible risk, and a plot file that passes the EU GeoJSON check. Then the evidence is frozen and the shipment is locked."
       >
         <ErrorBox message={error} />
         <div className="mt-2 flex justify-end gap-2">

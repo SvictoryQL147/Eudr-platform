@@ -26,7 +26,22 @@ def _ready(client, agent_id):
     _screen(client, ids["shipment_id"])
     client.post("/api/v1/documents", json={"document_type": "export_certificate", "linked_to_type": "shipment",
                                            "linked_to_id": ids["shipment_id"], "object_key": "cert-ref-001"})
+    sign_risk_assessment(client, ids["shipment_id"])
     return ids
+
+
+def sign_risk_assessment(client, shipment_id, conclusion="negligible"):
+    from app.services.risk_assessment import CRITERIA
+
+    r = client.post(f"/api/v1/shipments/{shipment_id}/risk-assessments", json={
+        "country_risk": "standard",
+        "risks": [{"criterion": c[0], "level": "low", "note": "Checked."} for c in CRITERIA],
+        "mitigation": [{"action": "Walked every boundary with GPS", "done": True}],
+        "conclusion": conclusion,
+        "summary": "All plots mapped and screened low risk; volumes reconcile; land documents on file.",
+    })
+    assert r.status_code == 201, r.text
+    return r.json()
 
 
 def test_declaring_freezes_the_evidence_and_locks_the_shipment(client, agent_id, fake_screening):

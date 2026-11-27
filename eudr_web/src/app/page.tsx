@@ -4,6 +4,8 @@ import {
   Boxes,
   CheckCircle2,
   FileCheck2,
+  FileLock2,
+  Footprints,
   History,
   LocateFixed,
   Lock,
@@ -181,7 +183,7 @@ export default function Landing() {
       <section className="mx-auto max-w-6xl px-4 py-24 sm:px-6 sm:py-32">
         <div className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-white/[0.07] bg-white/[0.07] lg:grid-cols-4">
           {[
-            { v: <Counter to={21} />, l: "automated compliance checks on every shipment" },
+            { v: <Counter to={22} />, l: "automated compliance checks on every shipment" },
             { v: <Counter to={6} />, l: "decimal places of GPS precision, as the EU requires" },
             { v: <Counter to={2020} />, l: "deforestation cutoff year every plot is screened against" },
             { v: <Counter to={0} />, l: "apps to install. Field agents use any phone browser" },
@@ -236,7 +238,7 @@ export default function Landing() {
                 { n: "01", t: "Map every farm", b: "Draw the boundary on satellite imagery, paste coordinates, or walk the edge with a phone. Overlaps, duplicates and impossible sizes are caught as you go.", visual: <MapVisual /> },
                 { n: "02", t: "Record what you buy", b: "Log farmer-reported harvests and agent-weighed collections. When a collection doesn't fit what a farm can produce, it's flagged before it reaches a batch.", visual: <ScaleVisual /> },
                 { n: "03", t: "Batch and ship", b: "Group collections into lots and lots into shipments. Inputs must equal outputs, and the same kilo can never be shipped twice.", visual: <BatchVisual /> },
-                { n: "04", t: "Score and send", b: "21 checks produce one readiness score. Anything critical blocks the shipment. Fix what's listed, then send your buyer the evidence pack.", visual: <ScoreVisual /> },
+                { n: "04", t: "Score and send", b: "22 checks produce one readiness score. Anything critical blocks the shipment. Fix what's listed, then send your buyer the evidence pack.", visual: <ScoreVisual /> },
               ]}
             />
           </div>
@@ -391,6 +393,8 @@ export default function Landing() {
                   "Every plot screened against satellite data",
                   "Mass balance checked automatically at every step",
                   "Evidence pack and GeoJSON in one click",
+                  "Declared shipments locked, with the TRACES reference on file",
+                  "Boundaries proven by a GPS walk, not just drawn",
                   "Permanent, tamper-proof activity history",
                 ].map((t) => (
                   <li key={t} className="flex items-start gap-3 text-white/85">
@@ -407,11 +411,11 @@ export default function Landing() {
       <section className="border-t border-white/[0.06] bg-[#04100a] py-24 sm:py-32">
         <div className="mx-auto grid max-w-6xl grid-cols-1 gap-14 px-4 sm:px-6 lg:grid-cols-[1fr_1.2fr]">
           <Reveal>
-            <Eyebrow>Built in Lagos</Eyebrow>
+            <Eyebrow>Built for smallholder supply chains</Eyebrow>
             <H2>For the exporters the big platforms skip.</H2>
             <p className="mt-6 text-lg leading-relaxed text-white/55">
-              Global traceability tools are priced and designed for multinationals. {APP} is built for Nigerian exporters, aggregators and cooperatives, and
-              the way cocoa actually moves here.
+              Global traceability tools are priced and designed for multinationals. {APP} is built for exporters, aggregators and cooperatives sourcing from smallholders, and
+              the way cocoa, rubber and palm oil actually move from farm to port.
             </p>
             <div className="mt-8 flex flex-wrap gap-2">
               {["Cocoa", "Natural rubber", "Oil palm", "Coffee", "Soya", "Wood", "Cattle"].map((c, i) => (
@@ -423,7 +427,9 @@ export default function Landing() {
           </Reveal>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {[
-              { icon: Smartphone, t: "Walk the boundary", b: "Field agents map farms from a phone browser. No app store, no special device." },
+              { icon: Footprints, t: "WalkProof boundary walks", b: "An agent walks the plot with GPS. We check the walk matches the drawn boundary and wasn't faked: speed, timestamps, accuracy." },
+              { icon: FileLock2, t: "Declare and lock", b: "Declaring freezes the evidence pack and GeoJSON with the TRACES reference, kept for the 5 years EUDR requires." },
+              { icon: Smartphone, t: "Map from any phone", b: "Field agents map farms from a phone browser. No app store, no special device." },
               { icon: WifiOff, t: "Low-bandwidth friendly", b: "Light pages for weak rural connections. Paste coordinates collected offline." },
               { icon: UsersRound, t: "Farmer-first records", b: "NIN, community and state for every farmer, with ID and land documents attached." },
               { icon: Lock, t: "Your data stays yours", b: "Each company's records are fully separated. No one else sees your farms or volumes." },
@@ -546,7 +552,6 @@ export default function Landing() {
             <div className="flex items-center gap-2.5 text-white/70">
               <Logo size={22} />
               <span className="font-semibold">{APP}</span>
-              <span className="text-white/35">· Made in Lagos</span>
             </div>
             <p>Deforestation screening powered by Whisp (FAO / Forest Data Partnership, MIT licence).</p>
           </div>

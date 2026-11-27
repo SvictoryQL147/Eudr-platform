@@ -502,3 +502,56 @@ class BoundaryWalk(Base):
     step_count: Mapped[int | None] = mapped_column(Integer, nullable=True)
     checks: Mapped[list] = mapped_column(JSON)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class ShipmentRiskAssessment(Base):
+    """The written risk assessment and mitigation record for one shipment
+    (EUDR Articles 10 and 11): which risks were looked at, what was done
+    about them, and the conclusion that the remaining risk is negligible,
+    signed by a reviewer. Saving again adds a new version; the latest one
+    counts. A shipment can only be declared once the latest concludes
+    "negligible". Never edited or deleted (trigger in migration 0006)."""
+
+    __tablename__ = "shipment_risk_assessments"
+
+    id: Mapped[str] = mapped_column(UUID(as_uuid=False), primary_key=True, default=_uuid)
+    organization_id: Mapped[str] = mapped_column(ForeignKey("organizations.id"), index=True)
+    shipment_id: Mapped[str] = mapped_column(ForeignKey("shipments.id"), index=True)
+    version: Mapped[int] = mapped_column(Integer)
+    country_risk: Mapped[str] = mapped_column(String(16))  # low | standard | high
+    risks: Mapped[list] = mapped_column(JSON)  # [{criterion, level, note}]
+    mitigation: Mapped[list] = mapped_column(JSON)  # [{action, done}]
+    conclusion: Mapped[str] = mapped_column(String(32))  # negligible | not_negligible
+    summary: Mapped[str] = mapped_column(Text)
+    assessed_by_user_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    assessed_by_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class ShipmentShare(Base):
+    """A private link that lets a buyer (usually the EU importer who files
+    the DDS) open a declared shipment's frozen evidence without an account,
+    and send back the DDS reference number they got from the EU system.
+    Only a hash of the link's token is stored. Links expire and can be
+    revoked; the row is kept either way."""
+
+    __tablename__ = "shipment_shares"
+
+    id: Mapped[str] = mapped_column(UUID(as_uuid=False), primary_key=True, default=_uuid)
+    organization_id: Mapped[str] = mapped_column(ForeignKey("organizations.id"), index=True)
+    shipment_id: Mapped[str] = mapped_column(ForeignKey("shipments.id"), index=True)
+    declaration_id: Mapped[str] = mapped_column(ForeignKey("shipment_declarations.id"), index=True)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    recipient_name: Mapped[str] = mapped_column(String(255))
+    recipient_email: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    created_by_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    view_count: Mapped[int] = mapped_column(Integer, default=0)
+    last_viewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    # Sent back by the buyer
+    buyer_company: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    buyer_dds_reference: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    buyer_dds_verification_number: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    buyer_submitted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

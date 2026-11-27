@@ -17,10 +17,14 @@ from app.schemas.core import (
     DeclarationWithdraw,
     FindingOut,
     ReadinessOut,
+    RiskAssessmentCreate,
+    RiskAssessmentOut,
     WaiverCreate,
     WaiverOut,
 )
 from app.services.compliance_engine import build_context_from_db, run_all_rules
+from app.services import risk_assessment
+from app.services.eu_geojson import check_feature_collection, to_eu_upload
 from app.services.evidence_pack import build_evidence_pack, build_geojson
 from app.services.readiness import compute_readiness
 
@@ -305,6 +309,19 @@ def declare_shipment(
     ensure_not_declared(db, shipment_id)
     if not shipment.batch_links:
         raise HTTPException(status_code=422, detail="Add at least one batch before declaring this shipment")
+    risk = latest_risk_assessment(db, shipment_id)
+    if risk is None or risk.conclusion != "negligible":
+        raise HTTPException(
+            status_code=422,
+            detail="Record a risk assessment that concludes the risk is negligible before declaring (EUDR Articles 10 and 11).",
+        )
+    geo_report = check_feature_collection(to_eu_upload(build_geojson(shipment, db)))
+    if not geo_report.ok:
+        raise HTTPException(
+            status_code=422,
+            detail="The plot GeoJSON would be rejected by the EU Information System: "
+            + "; ".join(e.message for e in geo_report.errors[:3]),
+        )
     assessment, out = run_assessment(shipment_id, db, settings)
     if out.is_blocked:
         db.commit()  # keep the check that blocked it in the history
@@ -320,6 +337,7 @@ def declare_shipment(
          "waived_at": w.created_at}
         for w in _active_waivers(db, shipment_id).values()
     ]
+    pack["risk_assessment"] = _risk_dict(risk)
     version = (
         db.query(models.ShipmentDeclaration)
         .filter(models.ShipmentDeclaration.shipment_id == shipment_id)
@@ -388,3 +406,87 @@ def withdraw_declaration(
     db.commit()
     db.refresh(declaration)
     return declaration
+
+
+# --- Risk assessment (EUDR Art. 10 and 11) ----------------------------------
+
+
+def latest_risk_assessment(db: Session, shipment_id: str) -> models.ShipmentRiskAssessment | None:
+    return (
+        db.query(models.ShipmentRiskAssessment)
+        .filter(models.ShipmentRiskAssessment.shipment_id == shipment_id)
+        .order_by(models.ShipmentRiskAssessment.version.desc())
+        .first()
+    )
+
+
+def _risk_dict(r: models.ShipmentRiskAssessment) -> dict:
+    titles = {c[0]: c[1] for c in risk_assessment.CRITERIA}
+    return {
+        "version": r.version,
+        "country_risk": r.country_risk,
+        "risks": [{**x, "title": titles.get(x.get("criterion"), x.get("criterion"))} for x in r.risks],
+        "mitigation": r.mitigation,
+        "conclusion": r.conclusion,
+        "summary": r.summary,
+        "assessed_by": r.assessed_by_name,
+        "assessed_at": r.created_at,
+    }
+
+
+@router.get("/{shipment_id}/risk-assessment/draft")
+def risk_assessment_draft(shipment_id: str, user: models.User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """The Article 10 criteria, each pre-filled with a suggested level and
+    the evidence Ala Trace already has. A starting point: the reviewer sets
+    every level and signs."""
+    shipment = get_owned(db, models.Shipment, shipment_id, user, "Shipment")
+    return risk_assessment.build_draft(shipment, db)
+
+
+@router.get("/{shipment_id}/risk-assessments", response_model=list[RiskAssessmentOut])
+def list_risk_assessments(shipment_id: str, user: models.User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """Every saved version, newest first. The newest one counts."""
+    get_owned(db, models.Shipment, shipment_id, user, "Shipment")
+    return (
+        db.query(models.ShipmentRiskAssessment)
+        .filter(models.ShipmentRiskAssessment.shipment_id == shipment_id)
+        .order_by(models.ShipmentRiskAssessment.version.desc())
+        .all()
+    )
+
+
+@router.post("/{shipment_id}/risk-assessments", response_model=RiskAssessmentOut, status_code=status.HTTP_201_CREATED)
+def create_risk_assessment(
+    shipment_id: str,
+    payload: RiskAssessmentCreate,
+    user: models.User = Depends(require("compliance.review")),
+    db: Session = Depends(get_db),
+):
+    """Sign a risk assessment for this shipment. Saving again makes a new
+    version; versions are never edited."""
+    shipment = get_owned(db, models.Shipment, shipment_id, user, "Shipment")
+    ensure_not_declared(db, shipment_id)
+    problem = risk_assessment.validate(payload)
+    if problem:
+        raise HTTPException(status_code=422, detail=problem)
+    latest = latest_risk_assessment(db, shipment_id)
+    row = models.ShipmentRiskAssessment(
+        organization_id=shipment.organization_id,
+        shipment_id=shipment_id,
+        version=(latest.version if latest else 0) + 1,
+        country_risk=payload.country_risk,
+        risks=[r.model_dump() for r in payload.risks],
+        mitigation=[m.model_dump() for m in payload.mitigation],
+        conclusion=payload.conclusion,
+        summary=payload.summary.strip(),
+        assessed_by_user_id=str(user.id),
+        assessed_by_name=user.name,
+    )
+    db.add(row)
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(status_code=409, detail="Someone saved a risk assessment at the same moment. Reload and try again.")
+    db.refresh(row)
+    return row

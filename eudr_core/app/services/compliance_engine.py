@@ -177,6 +177,7 @@ def build_context_from_db(shipment_id: str, db: Session) -> AssessmentContext:
             destination_country=shipment.destination_country,
             buyer_name=shipment.buyer_name,
             batch_ids=batch_ids,
+            commodity=shipment.commodity or "cocoa",
         ),
         batches=batch_contexts,
         collection_events=collection_contexts,

@@ -7,9 +7,9 @@ Two outputs:
     that fed the shipment. EUDR geolocation is submitted to the EU
     Information System (TRACES) as GeoJSON in WGS84 (EPSG:4326), and the
     Commission's guidance asks for at least 6 decimal places. Property
-    names follow the EU's GeoJSON guidance (ProducerName, ProducerCountry,
-    ProductionPlace, Area) — check them against the current TRACES spec
-    before relying on direct upload.
+    names follow the EU's GeoJSON File Description (ProducerName,
+    ProducerCountry, ProductionPlace, Area); services/eu_geojson.py checks
+    the file against its rules and makes the plain upload version.
   * build_evidence_pack(): the full JSON bundle — shipment, chain of
     custody (shipment -> batch -> collection -> farm -> farmer), plots,
     documents, latest compliance assessment, and a SHA-256 hash of the
@@ -58,7 +58,11 @@ def _farm_feature(farm: models.Farm, kg_from_farm: float, screening=None) -> dic
     if farm.polygon is None:
         return None
     shape = to_shape(farm.polygon)
-    ring = [[_r6(x), _r6(y)] for x, y in shape.exterior.coords]
+    ring: list[list[float]] = []
+    for x, y in shape.exterior.coords:
+        pt = [_r6(x), _r6(y)]
+        if not ring or ring[-1] != pt:  # corners that merge at 6 decimals break the EU upload
+            ring.append(pt)
     if ring[0] != ring[-1]:
         ring.append(ring[0])
     farmer = farm.farmer
@@ -107,6 +111,20 @@ def build_geojson(shipment: models.Shipment, db: Session) -> dict:
         f for f in (_farm_feature(farm, kg.get(fid, 0.0), screened.get(fid)) for fid, farm in farms.items()) if f
     ]
     return {"type": "FeatureCollection", "features": features}
+
+
+def _eu_check(geo: dict) -> dict:
+    """Whether the plot file passes the EU Information System's GeoJSON rules."""
+    from app.services.eu_geojson import check_feature_collection, to_eu_upload
+
+    upload = to_eu_upload(geo)
+    report = check_feature_collection(upload)
+    return {
+        "passes": report.ok,
+        "spec": report.spec,
+        "errors": [e.message for e in report.errors],
+        "warnings": [w.message for w in report.warnings],
+    }
 
 
 def build_evidence_pack(shipment: models.Shipment, db: Session) -> dict:
@@ -163,6 +181,7 @@ def build_evidence_pack(shipment: models.Shipment, db: Session) -> dict:
             "total_area_ha": round(sum(f.area_hectares or 0 for f in farms.values()), 4),
         },
         "geolocation": geo,
+        "eu_geojson_check": _eu_check(geo),
         "unmapped_plots": unmapped,
         "chain_of_custody": [
             {

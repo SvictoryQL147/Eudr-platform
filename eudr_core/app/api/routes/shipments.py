@@ -9,6 +9,7 @@ from app.auth import get_current_user, get_owned
 from app.database import get_db
 from app.models import core as models
 from app.schemas.core import ShipmentCreate, ShipmentListItem, ShipmentOut, ShipmentUpdate
+from app.services.eu_geojson import check_feature_collection, to_eu_upload
 from app.services.evidence_pack import build_evidence_pack, build_geojson
 
 router = APIRouter(prefix="/api/v1/shipments", tags=["shipments"], dependencies=[writes_require("supply_chain.write")])
@@ -178,16 +179,47 @@ def evidence_pack(
 
 
 @router.get("/{shipment_id}/geolocation.geojson")
-def geolocation_geojson(shipment_id: str, user: models.User = Depends(get_current_user), db: Session = Depends(get_db)):
-    """Plot geolocation for the buyer's DDS, as a downloadable GeoJSON file
-    (the frozen copy once the shipment is declared)."""
+def geolocation_geojson(
+    shipment_id: str,
+    format: str = Query(default="eu", pattern="^(eu|full)$",
+                        description="eu: plain file to upload to the EU Information System; full: with our farm ids, kg and screening"),
+    user: models.User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Plot geolocation for the DDS, as a downloadable GeoJSON file (the
+    frozen copy once the shipment is declared)."""
     shipment = get_owned(db, models.Shipment, shipment_id, user, "Shipment")
-    declaration = _live_declaration(db, shipment_id)
-    geo = declaration.geojson if declaration is not None else build_geojson(shipment, db)
-    body = json.dumps(geo, indent=2)
-    name = (shipment.reference or str(shipment.id)[:8]).replace(" ", "_")
+    return geojson_response(shipment, _geo_for(db, shipment), format)
+
+
+def _geo_for(db: Session, shipment: models.Shipment) -> dict:
+    declaration = _live_declaration(db, shipment.id)
+    return declaration.geojson if declaration is not None else build_geojson(shipment, db)
+
+
+def geojson_response(shipment: models.Shipment, geo: dict, format: str = "eu") -> Response:
+    body = json.dumps(to_eu_upload(geo) if format == "eu" else geo, indent=2)
+    name = (shipment.reference or str(shipment.id)[:8]).replace(" ", "_").replace('"', "")
+    suffix = "eu_upload" if format == "eu" else "plots"
     return Response(
         content=body,
         media_type="application/geo+json",
-        headers={"Content-Disposition": f'attachment; filename="{name}_plots.geojson"'},
+        headers={"Content-Disposition": f'attachment; filename="{name}_{suffix}.geojson"'},
     )
+
+
+@router.get("/{shipment_id}/geolocation/check")
+def geolocation_check(shipment_id: str, user: models.User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """Checks the EU upload file against the EU Information System's GeoJSON
+    rules (closed shapes, no holes or crossings, 6 decimals, property names,
+    25 MB), so problems show up here and not when the importer files."""
+    shipment = get_owned(db, models.Shipment, shipment_id, user, "Shipment")
+    upload = to_eu_upload(_geo_for(db, shipment))
+    report = check_feature_collection(upload, len(json.dumps(upload, indent=2).encode("utf-8")))
+    # Name the farms: the upload file itself carries no farm ids
+    full = _geo_for(db, shipment).get("features", [])
+    for issue in report.errors + report.warnings:
+        if issue.feature is not None and issue.feature < len(full):
+            props = full[issue.feature].get("properties") or {}
+            issue.farm_id, issue.farm_name = props.get("FarmId"), props.get("FarmName")
+    return report.to_dict()

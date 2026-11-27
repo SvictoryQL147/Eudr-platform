@@ -11,12 +11,14 @@ import { RiskBadge, ScreenButton } from "@/components/Screening";
 import { Badge, Button, Card, CardHeader, ErrorBox, LinkButton, Modal, PageHeader, PageLoading, ScoreRing, SeverityBadge, StatusBadge, Table, Td, Tr } from "@/components/kit";
 import { api, downloadFile, downloadJson } from "@/lib/api";
 import { SEVERITY_ORDER, dateTime, entityLink, ha, kg, riskTone, shortId } from "@/lib/format";
-import type { AssessmentSummary, Batch, DocumentItem, EvidencePack, Readiness, Shipment } from "@/lib/types";
+import type { AssessmentSummary, Batch, DocumentItem, EvidencePack, GeoReport, Readiness, Shipment } from "@/lib/types";
 import { useApi } from "@/lib/useApi";
 import { Can } from "@/lib/auth";
 import { History as HistoryIcon } from "lucide-react";
 import { RecordHistory } from "@/components/Activity";
 import { DeclarationPanel, RevokeWaiverButton, WaiveButton } from "@/components/Declaration";
+import { RiskAssessmentPanel } from "@/components/RiskAssessment";
+import { GeoCheck, SharePanel } from "@/components/Sharing";
 import { Lock } from "lucide-react";
 
 function AddBatches({ shipment, onClose, onSaved }: { shipment: Shipment; onClose: () => void; onSaved: () => void }) {
@@ -77,6 +79,7 @@ export default function ShipmentDetail({ params }: { params: { id: string } }) {
   const readiness = useApi<Readiness>(shipment.data?.last_assessed_at ? `/api/v1/shipments/${id}/readiness?at=${shipment.data.last_assessed_at}` : null);
   const history = useApi<AssessmentSummary[]>(`/api/v1/shipments/${id}/assessments`);
   const pack = useApi<EvidencePack>(`/api/v1/shipments/${id}/evidence-pack`);
+  const geoCheck = useApi<GeoReport>(`/api/v1/shipments/${id}/geolocation/check`);
   const docs = useApi<DocumentItem[]>(`/api/v1/documents?linked_to_id=${id}`);
   const [assessing, setAssessing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -88,6 +91,7 @@ export default function ShipmentDetail({ params }: { params: { id: string } }) {
     history.reload();
     pack.reload();
     docs.reload();
+    geoCheck.reload();
   };
 
   const assess = async () => {
@@ -239,9 +243,15 @@ export default function ShipmentDetail({ params }: { params: { id: string } }) {
         </Card>
       </div>
 
-      <div className="mt-6">
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <RiskAssessmentPanel shipmentId={id} declared={declared} onChanged={refreshAll} />
         <DeclarationPanel shipmentId={id} blocked={r?.is_blocked ?? null} checked={!!r} onChanged={refreshAll} />
       </div>
+      {declared && (
+        <div className="mt-6">
+          <SharePanel shipmentId={id} onChanged={refreshAll} />
+        </div>
+      )}
 
       <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">
@@ -255,13 +265,18 @@ export default function ShipmentDetail({ params }: { params: { id: string } }) {
                 variant="secondary"
                 icon={<MapIcon className="h-4 w-4" />}
                 disabled={!p || p.geolocation.features.length === 0}
-                onClick={() => downloadFile(`/api/v1/shipments/${id}/geolocation.geojson`, `${name}_plots.geojson`)}
+                onClick={() => downloadFile(`/api/v1/shipments/${id}/geolocation.geojson`, `${name}_eu_upload.geojson`)}
               >
-                GeoJSON for DDS
+                GeoJSON for the EU system
               </Button>
             }
           />
           <div className="p-4">
+            {p && p.geolocation.features.length > 0 && (
+              <div className="mb-3">
+                <GeoCheck report={geoCheck.data} />
+              </div>
+            )}
             <FarmMap
               height={340}
               satellite

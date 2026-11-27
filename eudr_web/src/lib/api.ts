@@ -52,7 +52,7 @@ export async function api<T = unknown>(path: string, opts: Opts = {}): Promise<T
     throw new ApiError(0, "Can't reach the server. Check your connection and try again.");
   }
   if (res.status === 401 && typeof window !== "undefined" && !path.startsWith("/api/v1/auth/")) {
-    if (!PUBLIC_PATHS.includes(window.location.pathname)) {
+    if (!PUBLIC_PATHS.includes(window.location.pathname) && !window.location.pathname.startsWith("/share/")) {
       window.location.href = `/login?expired=1&next=${encodeURIComponent(window.location.pathname)}`;
     }
   }

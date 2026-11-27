@@ -86,7 +86,7 @@ function ShipmentsInner() {
     <>
       <PageHeader
         title="Shipments"
-        subtitle="Each shipment gets a readiness score from 21 checks, including deforestation"
+        subtitle="Each shipment gets a readiness score from 22 checks, including deforestation and land rights"
         actions={
           <Can perm="supply_chain.write"><Button icon={<Plus className="h-4 w-4" />} onClick={() => setCreating(true)}>
             New shipment

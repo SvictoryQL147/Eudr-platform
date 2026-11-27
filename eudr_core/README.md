@@ -1,6 +1,6 @@
 # EUDR Compliance Core
 
-Backend for the EUDR traceability platform: data model, 20-rule compliance
+Backend for the EUDR traceability platform: data model, 22-rule compliance
 engine, readiness scoring, and (since v0.2) sign-in, per-company data
 isolation, document upload, dashboard stats and shipment evidence packs.
 The web dashboard that uses it lives next door in `../eudr_web`.
@@ -115,9 +115,9 @@ ComplianceAssessment -> ComplianceFinding (per shipment, immutable snapshots)
 `schema.sql` has the full DDL. `Harvest` (what the farmer says they
 picked) is deliberately separate from `CollectionEvent` (what an agent
 actually weighed and took) — the gap between them is itself one of the
-20 rules.
+rules.
 
-## The 20 rules
+## The rules (22)
 
 | # | Rule | Severity | Category |
 |---|---|---|---|
@@ -182,7 +182,7 @@ persisted as ComplianceAssessment + ComplianceFinding rows
 
 ## What's real vs stubbed
 
-**Fully implemented and tested**: the entire rules engine (20/20 rules),
+**Fully implemented and tested**: the entire rules engine (22 rules),
 readiness scoring, the data model, and the API contract for every
 write path (farmers, farms, harvests, collection events, batches,
 shipments, documents, assess, readiness) — tested against a mocked DB
@@ -196,32 +196,20 @@ model / a frontier VLM fallback) plugs in behind the same `extract()`
 method. Nothing here guesses at a vendor's API without having tested
 against it.
 
-## What's NOT built, and why
+## What's NOT built yet
 
-These aren't oversights — each needs something this pass genuinely can't
-provide:
+- **AI copilot / LLM-assisted review** — sequenced after the deterministic
+  rules engine on purpose.
+- **Offline field app** — field agents use the web app on a phone; there is
+  no offline capture yet.
+- **Direct submission to the EU Information System (TRACES)** — declarations
+  are locked here and the DDS reference/verification numbers are recorded,
+  but the DDS itself is still filed in TRACES by hand.
+- **Rate limiting beyond sign-in lockout.**
 
-- **AI copilot / LLM-assisted review** (doc section 10) — deliberately
-  sequenced after the deterministic core per the doc's own plan; wiring
-  an LLM in before the rules it would reason over exist gets the
-  layering backwards.
-- **PDF dossier generator** — a real but separate piece of work once the
-  data this pulls together (assessment + documents + evidence) is
-  flowing.
-- **Mobile field app** — this is a backend; the field agent capture flow
-  (farm registration, harvest/collection logging, photo/document upload)
-  needs an actual mobile client.
-- **WalkProof integration** — the `Farm` model here should become the
-  single source of truth `Farm` that WalkProof's stub table gets replaced
-  with (see that service's README), but that wiring hasn't been done.
-- **Fine-grained roles and rate limiting** — sign-in and per-company
-  isolation are done (v0.2); only "admin" is enforced (adding/deactivating
-  users). Other roles are recorded but not yet restricted. Set a long
-  random `EUDR_JWT_SECRET` before deploying anywhere public.
-- **Alembic migrations** — `schema.sql` is a quick-start DDL, not a
-  migration chain.
-- **Cloud file storage** — uploads go to local disk (`storage/`). Move to
-  S3/Cloudflare R2 before running on more than one server.
+Done since earlier versions: roles and permissions, Alembic migrations,
+S3/R2 storage, declarations with locking, finding waivers, and WalkProof
+GPS boundary walks (see START_HERE.md).
 
 ## Setting up the database in pgAdmin
 

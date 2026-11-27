@@ -111,10 +111,11 @@ Store each file somewhere other than Neon, such as your R2/S3 bucket or Google D
 ## Declaring a shipment
 
 1. Check readiness until nothing critical is open. A compliance reviewer or admin can waive a finding that doesn't apply, with a written reason; the deforestation and mapping checks can't be waived.
-2. **Declare shipment** (reviewer or admin). This freezes the evidence pack and plot GeoJSON and locks the shipment.
-3. Send the frozen GeoJSON and evidence pack to the EU buyer, who files the DDS in TRACES.
-4. Enter the TRACES reference and verification numbers on the shipment.
-5. Need to change something? An admin clicks **Withdraw to amend** with a reason. The old version is kept; declaring again makes a new one.
+2. **Production plots** shows whether the plot file passes the EU Information System's GeoJSON rules (closed shapes, no holes or crossings, 6 decimals, the EU's property names, 25 MB). Fix any plot it names.
+3. **Assess risk** (reviewer or admin): the EUDR Article 10 criteria, pre-filled from the data. Set a level for each, write a finding for anything medium or high, record mitigation steps, conclude, and sign. Each save is a new version; none can be edited.
+4. **Declare shipment**. It needs no open critical problems, a risk assessment concluding negligible risk, and a plot file that passes the EU check. Declaring freezes the evidence pack, GeoJSON and risk assessment and locks the shipment.
+5. **Share with your buyer**: make a private link for the EU importer. They open the frozen evidence without an account, download the GeoJSON for the EU system, and send back their DDS reference number. Click **Use as TRACES reference** to record it. Links expire, can be revoked, and stop working if the declaration is withdrawn. No national ID or phone numbers are shared.
+6. Need to change something? An admin clicks **Withdraw to amend** with a reason. The old version is kept; declaring again makes a new one. In the EU system a filed DDS can only be withdrawn or amended within 72 hours of its reference number, so act quickly.
 
 ## Boundary walks (WalkProof)
 
@@ -128,7 +129,7 @@ A file without timestamps (a boundary traced on a computer) or with poor GPS und
 
 ## Common snags
 
-- **After this update:** run `python -m scripts.migrate` (adds updates `0004` declarations and waivers, and `0005` boundary walks), locally and against Neon, and `pip install -r requirements.txt` (adds `defusedxml`).
+- **After this update:** run `python -m scripts.migrate` (adds updates `0004` declarations and waivers, `0005` boundary walks, and `0006` risk assessments and buyer links), locally and against Neon, and `pip install -r requirements.txt` (adds `defusedxml`).
 - **Database update 0003 printed "unique index NOT created"**: a batch is in two shipments. Remove it from one of them, then run `python -m scripts.migrate` again.
 - **Deforestation shows "only a DEMO screening result"**: demo results no longer count once screening is real. Run **Screen this plot** again with Whisp switched on.
 - **Backend won't start on Vercel: "EUDR_JWT_SECRET is missing…"**: add `EUDR_JWT_SECRET` in Vercel → Settings → Environment Variables and redeploy.

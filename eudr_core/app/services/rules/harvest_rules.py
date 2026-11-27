@@ -45,12 +45,18 @@ def implausible_yield(ctx: AssessmentContext, settings: Settings) -> list[Findin
     your actual harvest reporting cadence (per-visit vs per-season)
     before trusting it as a hard gate."""
     findings = []
+    # Each crop yields very differently per hectare: use the shipment's crop.
+    commodity = (ctx.shipment.commodity or "cocoa").lower()
+    limit = {
+        "rubber": settings.max_rubber_yield_kg_per_hectare,
+        "palm_oil": settings.max_palm_oil_yield_kg_per_hectare,
+    }.get(commodity, settings.max_cocoa_yield_kg_per_hectare)
     for harvest in ctx.harvests:
         farm = ctx.farms.get(harvest.farm_id)
         if farm is None or not farm.polygon_area_hectares or farm.polygon_area_hectares <= 0:
             continue
         yield_kg_per_ha = harvest.quantity_kg / farm.polygon_area_hectares
-        if yield_kg_per_ha > settings.max_cocoa_yield_kg_per_hectare:
+        if yield_kg_per_ha > limit:
             findings.append(
                 Finding(
                     rule_id="harvest.implausible_yield",
@@ -59,7 +65,7 @@ def implausible_yield(ctx: AssessmentContext, settings: Settings) -> list[Findin
                     message=(
                         f"Harvest {harvest.id} implies {yield_kg_per_ha:.0f} kg/ha on farm "
                         f"{farm.id} ({farm.polygon_area_hectares:.2f} ha), above the "
-                        f"{settings.max_cocoa_yield_kg_per_hectare:.0f} kg/ha threshold."
+                        f"{limit:.0f} kg/ha threshold for {commodity.replace('_', ' ')}."
                     ),
                     remediation=(
                         "Verify this harvest quantity against the farm's actual size and "
