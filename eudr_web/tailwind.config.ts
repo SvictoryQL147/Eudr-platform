@@ -3,12 +3,17 @@ import animate from "tailwindcss-animate";
 
 // shadcn/ui-style theme: semantic colours come from CSS variables in
 // globals.css, so the whole look can be re-branded in one place.
-const MOSS = { 50: "#eff5f0", 100: "#dbe9de", 200: "#b9d3bf", 300: "#8fb69a", 400: "#629475", 500: "#3f7a55", 600: "#326446", 700: "#2a5139", 800: "#234231", 900: "#1d3628" };
-const OCHRE = { 50: "#faf5ea", 100: "#f2e6c9", 200: "#e5cc94", 300: "#d4ad5e", 400: "#c09238", 500: "#a87a22", 600: "#8c631a", 700: "#704e17", 800: "#5c4017", 900: "#4c3516" };
-const SIENNA = { 50: "#f9f1ec", 100: "#f0dccf", 200: "#e1b8a0", 300: "#cf9070", 400: "#bc6f4b", 500: "#a65a37", 600: "#8b4a2e", 700: "#713d28", 800: "#5c3324", 900: "#4b2b20" };
-const BRICK = { 50: "#f9efed", 100: "#f1d8d3", 200: "#e3b1a8", 300: "#d18576", 400: "#bd5f4d", 500: "#a8442f", 600: "#8f3826", 700: "#762f22", 800: "#61281f", 900: "#50231c" };
-const SLATE = { 50: "#f1f4f6", 100: "#dde4e9", 200: "#bccad3", 300: "#94a9b6", 400: "#6d8797", 500: "#526c7c", 600: "#435867", 700: "#384955", 800: "#2f3d47", 900: "#29343c" };
-const PLUM = { 50: "#f5f1f5", 100: "#e8dee8", 200: "#d1bdd1", 300: "#b495b3", 400: "#977194", 500: "#7d5879", 600: "#684965", 700: "#563d53", 800: "#473446", 900: "#3c2d3b" };
+const scale = (n: string) =>
+  Object.fromEntries([50, 100, 200, 300, 400, 500, 600, 700, 800, 900].map((k) => [k, `rgb(var(--${n}-${k}) / <alpha-value>)`]));
+
+// Status scales read CSS variables (globals.css) so the dark app and the
+// white printed evidence pack can each get a tuned version.
+const MOSS = scale("moss");
+const OCHRE = scale("ochre");
+const SIENNA = scale("sienna");
+const BRICK = scale("brick");
+const SLATE = scale("slate");
+const PLUM = scale("plum");
 
 const config: Config = {
   content: ["./src/**/*.{ts,tsx}"],
@@ -60,7 +65,7 @@ const config: Config = {
       },
       boxShadow: {
         card: "none",
-        pop: "0 10px 38px -10px rgba(22,23,24,.30), 0 10px 20px -15px rgba(22,23,24,.18)",
+        pop: "0 18px 48px -12px rgba(0,0,0,.65), 0 8px 18px -12px rgba(0,0,0,.5)",
       },
       keyframes: {
         "fade-up": { from: { opacity: "0", transform: "translateY(4px)" }, to: { opacity: "1", transform: "none" } },

@@ -133,7 +133,7 @@ export default function BoundaryEditor({
 
       <div className="relative">
         <FarmMap shapes={context} editRing={value} onMapClick={(lon, lat) => onChange([...value, [lon, lat]])} height={380} satellite draftPoint={gps} />
-        <div className="pointer-events-none absolute bottom-3 left-3 z-[500] flex items-center gap-1.5 rounded-md bg-white/95 px-2.5 py-1.5 text-xs text-foreground shadow">
+        <div className="pointer-events-none absolute bottom-3 left-3 z-[500] flex items-center gap-1.5 rounded-md bg-card/95 px-2.5 py-1.5 text-xs text-foreground shadow">
           <Crosshair className="h-3.5 w-3.5" /> Click around the farm edge to place boundary points
         </div>
       </div>

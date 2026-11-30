@@ -1,16 +1,16 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand/Logo";
-import { SurveyPlot } from "@/components/brand/SurveyPlot";
+import { HeroMap } from "@/components/landing/ControlRoom";
 
 export default function AuthShell({ title, subtitle, children, footer }: { title: string; subtitle: React.ReactNode; children: React.ReactNode; footer?: React.ReactNode }) {
   return (
     <div className="grid min-h-screen bg-background lg:grid-cols-[1.1fr_1fr]">
-      <aside className="hidden border-r border-border bg-background px-12 py-10 lg:flex lg:flex-col">
+      <aside className="hidden border-r border-border bg-[#0A1611] px-12 py-10 lg:flex lg:flex-col">
         <Link href="/" className="self-start">
           <Logo size={30} />
         </Link>
-        <div className="my-auto max-w-[34rem] py-10">
-          <SurveyPlot />
+        <div className="my-auto max-w-[36rem] py-10 pr-6">
+          <HeroMap />
           <p className="mt-10 font-display text-[1.65rem] font-medium leading-snug text-foreground">
             Each bag in a shipment leads back to a plot like this one: mapped, walked, screened and on record.
           </p>
@@ -21,7 +21,7 @@ export default function AuthShell({ title, subtitle, children, footer }: { title
         <p className="text-xs text-muted-foreground">For cocoa, rubber and palm oil exporters selling into the EU.</p>
       </aside>
 
-      <main className="flex items-center justify-center bg-card px-4 py-10 sm:px-8">
+      <main className="flex items-center justify-center bg-background px-4 py-10 sm:px-8">
         <div className="w-full max-w-[400px]">
           <Link href="/" className="mb-10 inline-block lg:hidden">
             <Logo size={30} />

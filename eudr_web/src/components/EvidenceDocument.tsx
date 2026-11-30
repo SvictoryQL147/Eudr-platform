@@ -43,7 +43,7 @@ export function EvidenceDocument({ pack: p }: { pack: EvidencePack }) {
   const waivedFindings = a ? a.findings.filter((f) => f.status === "waived") : [];
 
   return (
-    <article className="mx-auto max-w-4xl rounded-lg border border-border bg-white px-6 py-8 sm:px-10 print:border-0 print:p-0 print:shadow-none">
+    <article className="paper mx-auto max-w-4xl rounded-lg border border-border bg-card px-6 shadow-[0_40px_90px_-30px_rgba(0,0,0,0.85)] py-8 sm:px-10 print:border-0 print:p-0 print:shadow-none">
       <header className="flex flex-wrap items-start justify-between gap-4 border-b-2 border-stone-900 pb-4">
         <div>
           <p className="text-sm text-muted-foreground">EUDR supplier evidence pack</p>

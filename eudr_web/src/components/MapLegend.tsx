@@ -1,9 +1,9 @@
 export default function MapLegend() {
   const items = [
-    ["#629475", "Low risk"],
-    ["#d4ad5e", "Needs evidence"],
-    ["#bd5f4d", "High risk / invalid"],
-    ["#a9aaa3", "Not screened"],
+    ["#7CC49A", "Low risk"],
+    ["#E3B04B", "Needs evidence"],
+    ["#E07A66", "High risk / invalid"],
+    ["#9AAEA3", "Not screened"],
   ];
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">

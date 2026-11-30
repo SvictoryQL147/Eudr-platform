@@ -26,7 +26,7 @@ export function LandingNav() {
   }, []);
   return (
     <header className={cn("sticky top-0 z-50 bg-background/95 transition-colors", scrolled ? "border-b border-border" : "border-b border-transparent")}>
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 sm:px-8">
         <Link href="/" aria-label="Ala Trace home">
           <Logo size={28} />
         </Link>

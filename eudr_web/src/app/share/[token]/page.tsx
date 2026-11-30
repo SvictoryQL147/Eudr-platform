@@ -59,7 +59,7 @@ export default function SharedShipmentPage({ params }: { params: { token: string
 
   return (
     <main className="min-h-screen bg-secondary/40 pb-16">
-      <div className="no-print border-b border-border bg-white">
+      <div className="no-print border-b border-border bg-card">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3">
           <Logo />
           <p className="text-xs text-muted-foreground">

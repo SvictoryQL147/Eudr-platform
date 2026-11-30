@@ -23,11 +23,11 @@ export interface MapTrack {
 }
 
 const TONES: Record<string, { color: string; fillColor: string }> = {
-  ok: { color: "#2a5139", fillColor: "#629475" },
-  warn: { color: "#8c631a", fillColor: "#d4ad5e" },
-  bad: { color: "#8f3826", fillColor: "#bd5f4d" },
-  selected: { color: "#2f5f8a", fillColor: "#6d8fb0" },
-  none: { color: "#5b5d57", fillColor: "#a9aaa3" },
+  ok: { color: "#7CC49A", fillColor: "#7CC49A" },
+  warn: { color: "#E3B04B", fillColor: "#E3B04B" },
+  bad: { color: "#E07A66", fillColor: "#E07A66" },
+  selected: { color: "#9CC3E6", fillColor: "#9CC3E6" },
+  none: { color: "#9AAEA3", fillColor: "#9AAEA3" },
 };
 
 const NIGERIA_CENTER: [number, number] = [7.3, 5.5];
@@ -71,7 +71,15 @@ function ClickCapture({ onClick }: { onClick: (lon: number, lat: number) => void
 function BaseLayers({ satelliteFirst }: { satelliteFirst?: boolean }) {
   return (
     <LayersControl position="topright">
-      <LayersControl.BaseLayer checked={!satelliteFirst} name="Map">
+      <LayersControl.BaseLayer checked={!satelliteFirst} name="Dark map">
+        <TileLayer
+          attribution='&copy; OpenStreetMap contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
+          url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+          subdomains="abcd"
+          maxZoom={20}
+        />
+      </LayersControl.BaseLayer>
+      <LayersControl.BaseLayer name="Street map">
         <TileLayer attribution="&copy; OpenStreetMap contributors" url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" maxZoom={19} />
       </LayersControl.BaseLayer>
       <LayersControl.BaseLayer checked={!!satelliteFirst} name="Satellite">
@@ -159,7 +167,7 @@ export default function MapInner({
           <Polyline
             key={t.id}
             positions={t.points.map(([lon, lat]) => [lat, lon] as [number, number])}
-            pathOptions={{ color: t.color || "#2f5f8a", weight: 3, opacity: 0.9, dashArray: "1 6", lineCap: "round" }}
+            pathOptions={{ color: t.color || "#E3B04B", weight: 3, opacity: 0.9, dashArray: "1 6", lineCap: "round" }}
           >
             {t.label && <Tooltip sticky>{t.label}</Tooltip>}
           </Polyline>
@@ -167,14 +175,14 @@ export default function MapInner({
         {editRing && editRing.length >= 3 && (
           <Polygon positions={toLatLng(editRing)} pathOptions={{ ...TONES.selected, weight: 2, fillOpacity: 0.2, dashArray: "6 4" }} />
         )}
-        {editRing && editRing.length === 2 && <Polyline positions={toLatLng(editRing)} pathOptions={{ color: "#2f5f8a", weight: 2 }} />}
+        {editRing && editRing.length === 2 && <Polyline positions={toLatLng(editRing)} pathOptions={{ color: "#9CC3E6", weight: 2 }} />}
         {editRing?.map(([lon, lat], i) => (
-          <CircleMarker key={i} center={[lat, lon]} radius={5} pathOptions={{ color: "#2f5f8a", fillColor: "#fff", fillOpacity: 1, weight: 2 }}>
+          <CircleMarker key={i} center={[lat, lon]} radius={5} pathOptions={{ color: "#9CC3E6", fillColor: "#0D1A15", fillOpacity: 1, weight: 2 }}>
             <Tooltip direction="top">Point {i + 1}</Tooltip>
           </CircleMarker>
         ))}
         {draftPoint && (
-          <CircleMarker center={[draftPoint[1], draftPoint[0]]} radius={7} pathOptions={{ color: "#2f5f8a", fillColor: "#2f5f8a", fillOpacity: 0.6 }}>
+          <CircleMarker center={[draftPoint[1], draftPoint[0]]} radius={7} pathOptions={{ color: "#9CC3E6", fillColor: "#9CC3E6", fillOpacity: 0.6 }}>
             <Tooltip direction="top">You are here</Tooltip>
           </CircleMarker>
         )}

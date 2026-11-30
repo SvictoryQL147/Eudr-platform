@@ -250,7 +250,7 @@ export function ScoreRing({ score, blocked, size = 120 }: { score: number | null
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   const pct = score == null ? 0 : Math.max(0, Math.min(100, score)) / 100;
-  const color = score == null ? "#d9d9d3" : blocked ? "#a8442f" : score >= 90 ? "#2a5139" : "#a87a22";
+  const color = score == null ? "#2A3B33" : blocked ? "#E07A66" : score >= 90 ? "#7CC49A" : "#E3B04B";
   return (
     <div className="relative" style={{ width: size, height: size }}>
       <svg width={size} height={size} className="-rotate-90">
