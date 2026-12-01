@@ -13,6 +13,7 @@ import { useApi } from "@/lib/useApi";
 import { Can } from "@/lib/auth";
 import { History as HistoryIcon } from "lucide-react";
 import { RecordHistory } from "@/components/Activity";
+import { ConsentCard } from "@/components/Consent";
 
 export default function FarmerDetail({ params }: { params: { id: string } }) {
   const farmer = useApi<Farmer>(`/api/v1/farmers/${params.id}`);
@@ -33,9 +34,9 @@ export default function FarmerDetail({ params }: { params: { id: string } }) {
         subtitle={[f.community, f.state].filter(Boolean).join(", ") || "Location not recorded"}
         actions={
           <>
-            <Can perm="records.write"><Button variant="secondary" icon={<Pencil className="h-4 w-4" />} onClick={() => setEditing(true)}>
+            <Can perm="records.write">{!f.anonymised_at && <Button variant="secondary" icon={<Pencil className="h-4 w-4" />} onClick={() => setEditing(true)}>
               Edit
-            </Button>
+            </Button>}
             <LinkButton href={`/farms?new=1&farmer=${f.id}`} variant="primary" icon={<Plus className="h-4 w-4" />}>
               Add farm
             </LinkButton></Can>
@@ -48,7 +49,8 @@ export default function FarmerDetail({ params }: { params: { id: string } }) {
           <dl className="divide-y divide-border text-sm">
             {[
               ["Phone", f.phone_number || "—"],
-              ["ID number", f.national_id_number ? f.national_id_number : <Badge tone="orange">Missing — needed for compliance</Badge>],
+              ["ID number", f.national_id_number ? f.national_id_number : f.anonymised_at ? "Removed" : <Badge tone="orange">Missing, needed for compliance</Badge>],
+              ...(f.external_ref ? [["Your code", f.external_ref]] : []),
               ["Community", f.community || "—"],
               ["State", f.state || "—"],
               ["Farms", `${f.mapped_farm_count} of ${f.farm_count} mapped`],
@@ -61,7 +63,9 @@ export default function FarmerDetail({ params }: { params: { id: string } }) {
             ))}
           </dl>
         </Card>
-        <Card className="lg:col-span-2">
+        <div className="space-y-6 lg:col-span-2">
+        <ConsentCard farmer={f} onChange={farmer.reload} />
+        <Card>
           <CardHeader title="Farms" subtitle={`${farms.data?.length ?? 0} registered`} />
           {mapped.length > 0 && (
             <div className="p-4 pb-0">
@@ -89,6 +93,7 @@ export default function FarmerDetail({ params }: { params: { id: string } }) {
             </div>
           )}
         </Card>
+        </div>
         <Card className="lg:col-span-3">
           <CardHeader
             title="Documents"

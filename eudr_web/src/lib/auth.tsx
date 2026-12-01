@@ -14,6 +14,8 @@ interface AuthState {
   can: (p: Permission) => boolean;
   login: (email: string, password: string) => Promise<void>;
   register: (data: { organization_name: string; name: string; email: string; password: string }) => Promise<void>;
+  /** Google ID token; organization_name only when creating a new company. */
+  google: (credential: string, organization_name?: string) => Promise<void>;
   accept: (s: Session) => void;
   logout: () => Promise<void>;
 }
@@ -59,6 +61,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     [accept],
   );
 
+  const google = useCallback(
+    async (credential: string, organization_name?: string) => {
+      accept(await api<Session>("/api/v1/auth/google", { body: organization_name ? { credential, organization_name } : { credential } }));
+    },
+    [accept],
+  );
+
   const logout = useCallback(async () => {
     try {
       await api("/api/v1/auth/logout", { method: "POST" });
@@ -75,7 +84,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const can = useCallback((p: Permission) => permissions.includes(p), [permissions]);
 
   return (
-    <AuthContext.Provider value={{ user, organization, permissions, loading, can, login, register, accept, logout }}>
+    <AuthContext.Provider value={{ user, organization, permissions, loading, can, login, register, google, accept, logout }}>
       {children}
     </AuthContext.Provider>
   );

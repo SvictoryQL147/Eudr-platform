@@ -1,9 +1,10 @@
 "use client";
 
 import { CheckCircle2, CircleAlert, Footprints, Upload, XCircle } from "lucide-react";
+import Link from "next/link";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
-import { Badge, Button, Card, CardHeader, ErrorBox } from "@/components/kit";
+import { Badge, Card, CardHeader, ErrorBox } from "@/components/kit";
 import { api } from "@/lib/api";
 import { Can } from "@/lib/auth";
 import { dateTime } from "@/lib/format";
@@ -112,7 +113,7 @@ export function WalkProofCard({
           <p className="text-muted-foreground">
             {walks && walks.length
               ? "The boundary was redrawn after the last walk, so it needs walking again."
-              : "Not walked yet. Have a field agent walk the boundary with a GPS app (e.g. GPS Logger or OsmAnd), then upload the GPX or GeoJSON file."}
+              : "Not walked yet. Open this farm on a phone at the farm, tap Walk it now and walk all the way round the edge. It works without signal and sends the walk when the phone is back online."}
           </p>
         )}
         {mapped && (
@@ -125,15 +126,28 @@ export function WalkProofCard({
               aria-label="Walk file"
               onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])}
             />
-            <Button
-              size="sm"
-              variant={latest ? "secondary" : "primary"}
-              loading={busy}
-              icon={<Upload className="h-4 w-4" />}
-              onClick={() => input.current?.click()}
-            >
-              {latest ? "Upload a new walk" : "Upload walk (GPX / GeoJSON)"}
-            </Button>
+            <div className="flex flex-wrap items-center gap-3">
+              <Link
+                href={`/field?walk=${farmId}`}
+                className={
+                  latest
+                    ? "inline-flex h-9 items-center gap-2 rounded-md border border-input px-3 text-sm font-medium hover:bg-accent"
+                    : "inline-flex h-9 items-center gap-2 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+                }
+              >
+                <Footprints className="h-4 w-4" />
+                {latest ? "Walk it again" : "Walk it now"}
+              </Link>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => input.current?.click()}
+                className="inline-flex items-center gap-1.5 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline disabled:opacity-50"
+              >
+                <Upload className="h-3.5 w-3.5" />
+                {busy ? "Reading the file…" : "Or upload a GPS file"}
+              </button>
+            </div>
           </Can>
         )}
         <p className="text-xs text-muted-foreground">Extra proof for buyers. It doesn&apos;t change the readiness score.</p>

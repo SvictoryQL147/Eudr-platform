@@ -1,6 +1,8 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Logo } from "@/components/brand/Logo";
 import { DeadlineClock, HeroMap, Seal, WalkCompare } from "@/components/landing/ControlRoom";
+import { HeroField } from "@/components/landing/HeroField";
 import { FaqItem } from "@/components/landing/Interactive";
 import { LandingNav } from "@/components/landing/LandingNav";
 
@@ -33,16 +35,55 @@ const FEATURES = [
 
 const PANEL = "rounded-xl border border-white/10 bg-[#12241D]";
 
+const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://alatrace.app";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
+
+/** Tells Google who we are and which logo to show next to the site. */
+const JSON_LD = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${SITE}/#organization`,
+      name: APP,
+      url: SITE,
+      logo: { "@type": "ImageObject", url: `${SITE}/logo-512.png`, width: 512, height: 512 },
+      ...(CONTACT ? { email: CONTACT } : {}),
+      areaServed: "NG",
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE}/#website`,
+      url: SITE,
+      name: APP,
+      publisher: { "@id": `${SITE}/#organization` },
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: APP,
+      applicationCategory: "BusinessApplication",
+      operatingSystem: "Web, Android, iOS",
+      url: SITE,
+      description:
+        "EUDR traceability for cocoa, rubber and palm oil exporters: farm mapping, GPS boundary walks, deforestation screening, risk assessments and buyer-ready evidence packs.",
+      publisher: { "@id": `${SITE}/#organization` },
+    },
+  ],
+};
+
 export default function Landing() {
   return (
     <div className="landing-dark min-h-screen bg-background text-foreground">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }} />
       <LandingNav />
 
       <main>
         {/* hero */}
         <section className="relative overflow-hidden">
-          <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-14 px-5 pb-16 pt-12 sm:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14 lg:pb-24 lg:pt-16">
-            <div>
+          <HeroField />
+          <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-14 px-5 pb-16 pt-12 sm:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14 lg:pb-24 lg:pt-16">
+            <div data-hf-cover>
               <p className="text-sm text-[#E3B04B]">EU Deforestation Regulation readiness for exporters</p>
               <h1 className="mt-5 max-w-[13ch] font-display text-[2.9rem] font-semibold leading-[1.02] tracking-[-0.015em] sm:text-[4.2rem]">
                 Proof your cocoa never cost a forest.
@@ -60,7 +101,9 @@ export default function Landing() {
                 </Link>
               </div>
             </div>
-            <HeroMap className="lg:mr-6" />
+            <div data-hf-cover className="lg:mr-6">
+              <HeroMap />
+            </div>
           </div>
         </section>
 
@@ -278,8 +321,8 @@ export default function Landing() {
                 certificate.
               </FaqItem>
               <FaqItem dark q="Do my field agents need a special app?">
-                No. They use {APP} in any phone browser to register farmers and draw boundaries. For the GPS walk, any app that records a GPX track works, such as
-                GPS Logger or OsmAnd on Android.
+                No. They open the {APP} field kit in any phone browser to register farmers, map boundaries and walk them with GPS. It works without signal and
+                sends everything when the phone is back online. If a team already records tracks in another GPS app, they can upload the file instead.
               </FaqItem>
               <FaqItem dark q="Who can see my data?">
                 Only people you invite to your company account, each with their own role. A buyer sees a declared shipment only through a link you send, and the
@@ -298,6 +341,8 @@ export default function Landing() {
             <a href="#buyers" className="hover:text-foreground">For buyers</a>
             <a href="#faq" className="hover:text-foreground">Questions</a>
             <Link href="/login" className="hover:text-foreground">Sign in</Link>
+            <Link href="/privacy" className="hover:text-foreground">Privacy</Link>
+            <Link href="/terms" className="hover:text-foreground">Terms</Link>
           </nav>
           <p className="max-w-[44ch] text-xs">Deforestation screening by Whisp (FAO and the Forest Data Partnership, MIT licence).</p>
         </div>

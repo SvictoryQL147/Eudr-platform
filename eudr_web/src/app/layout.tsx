@@ -4,16 +4,42 @@ import Providers from "./providers";
 
 const APP = process.env.NEXT_PUBLIC_APP_NAME || "Ala Trace";
 
+const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://alatrace.app";
+const TITLE = `${APP}: EUDR traceability and compliance for Nigerian cocoa exporters`;
+const DESCRIPTION =
+  "Ala Trace maps and GPS-walks every farm behind a shipment, screens plots for deforestation, and gives your EU buyer a locked evidence pack and EUDR-ready GeoJSON. Built in Nigeria for cocoa, rubber and palm oil exporters.";
+
 export const metadata: Metadata = {
-  title: { default: `${APP} · EUDR traceability for African exporters`, template: `%s · ${APP}` },
-  description:
-    "Map every farm, screen every plot for deforestation, and know before you ship whether a cocoa, rubber or palm oil consignment will pass the EU Deforestation Regulation.",
+  metadataBase: new URL(SITE),
+  title: { default: TITLE, template: `%s | ${APP}` },
+  description: DESCRIPTION,
   applicationName: APP,
+  keywords: [
+    "EUDR",
+    "EUDR compliance",
+    "EU Deforestation Regulation",
+    "cocoa traceability",
+    "Nigeria cocoa export",
+    "farm mapping",
+    "geolocation",
+    "due diligence statement",
+    "TRACES",
+    "deforestation-free",
+    "rubber",
+    "palm oil",
+  ],
   openGraph: {
-    title: `${APP} · EUDR traceability for African exporters`,
-    description: "Farm-to-port traceability, deforestation screening and shipment readiness for the EUDR.",
+    title: TITLE,
+    description: DESCRIPTION,
+    url: SITE,
+    siteName: APP,
     type: "website",
+    locale: "en_NG",
   },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
+  robots: { index: true, follow: true },
+  // Google Search Console: paste the content of its HTML tag into NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+  verification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION } : undefined,
 };
 
 export const viewport: Viewport = { themeColor: "#0D1A15" };

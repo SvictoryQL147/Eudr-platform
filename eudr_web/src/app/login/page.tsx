@@ -3,10 +3,12 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
 import AuthShell from "@/components/AuthShell";
+import { GoogleButton, OrDivider } from "@/components/auth/GoogleButton";
 import { PasswordInput } from "@/components/auth/PasswordInput";
 import { Button, ErrorBox, Field, Input } from "@/components/kit";
+import { ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 
 // Only same-site paths. Browsers treat "/\\evil.com" like "//evil.com", so
@@ -17,7 +19,7 @@ function safeNext(next: string | null) {
 }
 
 function LoginForm() {
-  const { login, user, loading } = useAuth();
+  const { login, google, user, loading } = useAuth();
   const router = useRouter();
   const params = useSearchParams();
   const next = safeNext(params.get("next"));
@@ -31,7 +33,28 @@ function LoginForm() {
     if (!loading && user) router.replace(next);
   }, [loading, user, router, next]);
 
+  const onGoogle = useCallback(
+    async (credential: string) => {
+      setError(null);
+      try {
+        await google(credential);
+        router.replace(next);
+      } catch (err) {
+        if (err instanceof ApiError && err.status === 404 && err.message === "no_account") {
+          setError("There's no Ala Trace account for that Google email yet. Create a company account below, or ask your admin to invite you.");
+        } else {
+          setError(err instanceof Error ? err.message : "Google sign-in failed");
+        }
+      }
+    },
+    [google, router, next],
+  );
+  const onGoogleError = useCallback((msg: string) => setError(msg), []);
+
   return (
+    <div className="space-y-5">
+      <GoogleButton mode="signin" onCredential={onGoogle} onError={onGoogleError} />
+      <OrDivider>or sign in with email</OrDivider>
     <form
       className="space-y-5"
       onSubmit={async (e) => {
@@ -52,7 +75,7 @@ function LoginForm() {
       )}
       <ErrorBox message={error} />
       <Field label="Work email">
-        <Input type="email" className="h-10" autoComplete="email" autoFocus required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@company.com" />
+        <Input type="email" className="h-10" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@company.com" />
       </Field>
       <div>
         <div className="mb-1.5 flex items-center justify-between">
@@ -69,6 +92,7 @@ function LoginForm() {
         Sign in <ArrowRight className="h-4 w-4" />
       </Button>
     </form>
+    </div>
   );
 }
 

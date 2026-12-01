@@ -21,6 +21,7 @@ export type Permission =
   | "compliance.review"
   | "compliance.withdraw"
   | "users.manage"
+  | "personal_data.manage"
   | "audit.view";
 export interface Session { access_token?: string; user: User; organization: Organization; permissions: Permission[] }
 export interface AuditEvent {
@@ -46,7 +47,15 @@ export interface Farmer {
   farm_count: number;
   mapped_farm_count: number;
   total_hectares: number;
+  consent_given_at: string | null;
+  consent_method: ConsentMethod | null;
+  consent_recorded_by_name: string | null;
+  consent_withdrawn_at: string | null;
+  anonymised_at: string | null;
+  external_ref: string | null;
 }
+
+export type ConsentMethod = "signed_form" | "thumbprint" | "verbal_recorded" | "digital";
 
 export type Ring = [number, number][]; // [lon, lat]
 

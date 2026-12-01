@@ -1,16 +1,18 @@
 "use client";
 
-import { Plus, UsersRound } from "lucide-react";
+import { Plus, Upload, UsersRound } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { type ColMeta, type ColumnDef, DataTable, SortHeader } from "@/components/DataTable";
 import FarmerForm from "@/components/FarmerForm";
-import { Badge, Button, Card, Empty, ErrorBox, Loading, PageHeader } from "@/components/kit";
+import { Badge, Button, Card, Empty, ErrorBox, LinkButton, Loading, PageHeader } from "@/components/kit";
 import { ha } from "@/lib/format";
 import type { Farmer } from "@/lib/types";
 import { useApi } from "@/lib/useApi";
 import { Can } from "@/lib/auth";
+import { ConsentBadge } from "@/components/Consent";
+import { consentState } from "@/lib/consent";
 
 function FarmersInner() {
   const { data, error, loading } = useApi<Farmer[]>("/api/v1/farmers");
@@ -57,6 +59,13 @@ function FarmersInner() {
         meta: { label: "ID document", csv: (r) => (r.national_id_number ? "yes" : "no") } as ColMeta<Farmer>,
       },
       {
+        id: "consent",
+        accessorFn: (r) => consentState(r),
+        header: ({ column }) => <SortHeader column={column}>Consent</SortHeader>,
+        cell: ({ row }) => <ConsentBadge farmer={row.original} />,
+        meta: { label: "Consent", csv: (r) => consentState(r) } as ColMeta<Farmer>,
+      },
+      {
         id: "farms",
         accessorFn: (r) => r.farm_count,
         header: ({ column }) => <SortHeader column={column}>Farms</SortHeader>,
@@ -75,7 +84,8 @@ function FarmersInner() {
     [],
   );
 
-  const missingId = (data || []).filter((f) => !f.national_id_number).length;
+  const missingId = (data || []).filter((f) => !f.national_id_number && !f.anonymised_at).length;
+  const noConsent = (data || []).filter((f) => consentState(f) === "missing").length;
 
   return (
     <>
@@ -83,15 +93,25 @@ function FarmersInner() {
         title="Farmers"
         subtitle="Everyone who supplies you, with their ID and farms"
         actions={
-          <Can perm="records.write"><Button icon={<Plus className="h-4 w-4" />} onClick={() => setAdding(true)}>
-            Register farmer
-          </Button></Can>
+          <Can perm="records.write">
+            <LinkButton href="/import" icon={<Upload className="h-4 w-4" />}>
+              Import
+            </LinkButton>
+            <Button icon={<Plus className="h-4 w-4" />} onClick={() => setAdding(true)}>
+              Register farmer
+            </Button>
+          </Can>
         }
       />
       {error && <ErrorBox message={error} />}
       {missingId > 0 && (
         <div className="mb-4 rounded-xl border border-orange-200 bg-orange-50 px-4 py-3 text-sm text-orange-900">
           <b>{missingId} farmer{missingId === 1 ? " has" : "s have"} no ID number.</b> Each one adds a high-severity problem to any shipment with their cocoa.
+        </div>
+      )}
+      {noConsent > 0 && (
+        <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          <b>{noConsent} farmer{noConsent === 1 ? " has" : "s have"} no consent recorded.</b> Record it before their details are shared with buyers.
         </div>
       )}
       <Card>

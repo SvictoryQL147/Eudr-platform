@@ -3,19 +3,42 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import AuthShell from "@/components/AuthShell";
+import { GoogleButton, OrDivider, googleEnabled } from "@/components/auth/GoogleButton";
 import { MIN_PASSWORD, PasswordInput, PasswordStrength } from "@/components/auth/PasswordInput";
 import { Button, ErrorBox, Field, Input } from "@/components/kit";
 import { useAuth } from "@/lib/auth";
 
 export default function RegisterPage() {
-  const { register } = useAuth();
+  const { register, google } = useAuth();
   const router = useRouter();
   const [form, setForm] = useState({ organization_name: "", name: "", email: "", password: "" });
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, [k]: e.target.value });
+  // Google's callback is created once, so it reads the company name from a ref.
+  const company = useRef("");
+  company.current = form.organization_name;
+
+  const onGoogle = useCallback(
+    async (credential: string) => {
+      setError(null);
+      const name = company.current.trim();
+      if (name.length < 2) {
+        setError("Enter your company name first, then continue with Google.");
+        return;
+      }
+      try {
+        await google(credential, name);
+        router.replace("/dashboard");
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Google sign-up failed");
+      }
+    },
+    [google, router],
+  );
+  const onGoogleError = useCallback((msg: string) => setError(msg), []);
 
   return (
     <AuthShell
@@ -49,6 +72,12 @@ export default function RegisterPage() {
         <Field label="Company name" required>
           <Input className="h-10" required autoFocus value={form.organization_name} onChange={set("organization_name")} placeholder="e.g. Ondo Cocoa Exports Ltd" />
         </Field>
+        {googleEnabled && (
+          <>
+            <GoogleButton mode="signup" onCredential={onGoogle} onError={onGoogleError} />
+            <OrDivider>or sign up with email</OrDivider>
+          </>
+        )}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Your name" required>
             <Input className="h-10" required autoComplete="name" value={form.name} onChange={set("name")} />
@@ -67,7 +96,17 @@ export default function RegisterPage() {
         <Button type="submit" className="h-10 w-full" loading={busy}>
           Create workspace <ArrowRight className="h-4 w-4" />
         </Button>
-        <p className="text-center text-xs text-muted-foreground">Free to start. No card needed.</p>
+        <p className="text-center text-xs text-muted-foreground">
+          Free to start. No card needed. By creating a workspace you agree to the{" "}
+          <Link href="/terms" className="underline hover:text-foreground">
+            terms of use
+          </Link>{" "}
+          and{" "}
+          <Link href="/privacy" className="underline hover:text-foreground">
+            privacy policy
+          </Link>
+          .
+        </p>
       </form>
     </AuthShell>
   );

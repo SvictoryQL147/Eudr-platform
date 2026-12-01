@@ -6,7 +6,7 @@ export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/$/, ""
 export const APP_NAME = process.env.NEXT_PUBLIC_APP_NAME || "Ala Trace";
 
 // Pages that work without signing in; a 401 there must not bounce to /login.
-const PUBLIC_PATHS = ["/", "/login", "/register", "/forgot-password", "/reset-password", "/accept-invite"];
+const PUBLIC_PATHS = ["/", "/login", "/register", "/forgot-password", "/reset-password", "/accept-invite", "/privacy", "/terms"];
 
 export class ApiError extends Error {
   status: number;
