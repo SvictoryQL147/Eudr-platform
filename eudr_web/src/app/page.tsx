@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Logo } from "@/components/brand/Logo";
-import { DeadlineClock, HeroMap, Seal, WalkCompare } from "@/components/landing/ControlRoom";
+import { DeadlineClock, Seal, WalkCompare } from "@/components/landing/ControlRoom";
+import { HeroScope } from "@/components/landing/HeroScope";
 import { CropField } from "@/components/landing/CropField";
 import { HeroField } from "@/components/landing/HeroField";
 import { FaqItem } from "@/components/landing/Interactive";
@@ -103,7 +104,7 @@ export default function Landing() {
               </div>
             </div>
             <div data-hf-cover className="lg:mr-6">
-              <HeroMap />
+              <HeroScope />
             </div>
           </div>
         </section>
