@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import CommandMenu from "@/components/CommandMenu";
 import { PageLoading } from "@/components/kit";
-import Sidebar from "@/components/Sidebar";
+import Sidebar, { BottomNav } from "@/components/Sidebar";
 import { useAuth } from "@/lib/auth";
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
@@ -25,9 +25,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <div className="no-print">
         <Sidebar onSearch={() => setSearch(true)} />
         <CommandMenu open={search} setOpen={setSearch} />
+        <BottomNav />
       </div>
       <main className="lg:pl-64">
-        <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">{children}</div>
+        <div className="mx-auto max-w-7xl px-4 pb-28 pt-6 sm:px-6 lg:px-8 lg:py-8">{children}</div>
       </main>
     </div>
   );

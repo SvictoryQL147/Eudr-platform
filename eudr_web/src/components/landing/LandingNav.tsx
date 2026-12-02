@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 
 const LINKS = [
   ["How it works", "#how"],
+  ["Crops", "#crops"],
   ["For buyers", "#buyers"],
   ["Pilot", "#pilot"],
   ["Questions", "#faq"],

@@ -5,9 +5,9 @@ import Providers from "./providers";
 const APP = process.env.NEXT_PUBLIC_APP_NAME || "Ala Trace";
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://alatrace.app";
-const TITLE = `${APP}: EUDR traceability and compliance for Nigerian cocoa exporters`;
+const TITLE = `${APP}: farm traceability for Nigerian agricultural exports, EUDR-ready for cocoa`;
 const DESCRIPTION =
-  "Ala Trace maps and GPS-walks every farm behind a shipment, screens plots for deforestation, and gives your EU buyer a locked evidence pack and EUDR-ready GeoJSON. Built in Nigeria for cocoa, rubber and palm oil exporters.";
+  "Ala Trace maps and GPS-walks every farm behind a shipment, screens plots for deforestation, and gives your buyer a locked evidence pack and EUDR-ready GeoJSON. Built in Nigeria, starting with cocoa, for every crop grown on a plot.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
@@ -27,6 +27,11 @@ export const metadata: Metadata = {
     "deforestation-free",
     "rubber",
     "palm oil",
+    "agricultural traceability",
+    "farm traceability Nigeria",
+    "agritech",
+    "cashew traceability",
+    "sesame export",
   ],
   openGraph: {
     title: TITLE,

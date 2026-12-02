@@ -126,7 +126,7 @@ export function DataTable<T>({
         <div className="ml-auto flex items-center gap-2">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="sm">
+              <Button variant="outline" size="sm" className="hidden md:inline-flex">
                 <Columns3 /> Columns
               </Button>
             </DropdownMenuTrigger>

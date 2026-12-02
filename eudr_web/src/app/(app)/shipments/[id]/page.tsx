@@ -19,7 +19,8 @@ import { RecordHistory } from "@/components/Activity";
 import { DeclarationPanel, RevokeWaiverButton, WaiveButton } from "@/components/Declaration";
 import { RiskAssessmentPanel } from "@/components/RiskAssessment";
 import { GeoCheck, SharePanel } from "@/components/Sharing";
-import { Lock } from "lucide-react";
+import { Lock, Route } from "lucide-react";
+import { TraceLine, type Station } from "@/components/TraceLine";
 
 function AddBatches({ shipment, onClose, onSaved }: { shipment: Shipment; onClose: () => void; onSaved: () => void }) {
   const batches = useApi<Batch[]>("/api/v1/batches");
@@ -130,6 +131,45 @@ export default function ShipmentDetail({ params }: { params: { id: string } }) {
     b.inputs.forEach((i) => i.farm_id && !names.has(i.farm_id) && names.set(i.farm_id, `"${i.farm_name || shortId(i.farm_id)}"`));
   });
   names.set(s.id, name);
+  // the route this shipment's cocoa took, plot to port
+  const route: Station[] | null = p
+    ? (() => {
+        const plots = p.dds_support.plot_count;
+        const mapped = p.dds_support.mapped_plot_count;
+        const walks = p.boundary_walks?.summary;
+        const risks = p.geolocation.features.map((f) => f.properties.DeforestationRisk as string | null);
+        const low = risks.filter((x) => x === "low").length;
+        const high = risks.filter((x) => x === "high").length;
+        const batchKg = p.chain_of_custody.reduce((t, b) => t + b.batch_output_kg, 0);
+        return [
+          { label: "Plots mapped", value: `${mapped}/${plots}`, sub: ha(p.dds_support.total_area_ha), tone: !plots ? "empty" : mapped === plots ? "ok" : "bad" },
+          {
+            label: "Boundaries walked",
+            value: walks ? `${walks.verified}/${mapped}` : "—",
+            sub: walks ? (walks.verified === mapped ? "GPS walks verified" : "Extra proof for buyers") : "Not walked",
+            tone: !mapped || !walks ? "empty" : walks.verified === mapped ? "ok" : walks.failed ? "bad" : "warn",
+          },
+          {
+            label: "Screened low risk",
+            value: `${low}/${mapped}`,
+            sub: high ? `${high} high risk` : low === mapped ? "No forest loss after 2020" : `${mapped - low} need a result`,
+            tone: !mapped ? "empty" : high ? "bad" : low === mapped ? "ok" : "warn",
+          },
+          {
+            label: "Batches",
+            value: p.chain_of_custody.length,
+            sub: kg(batchKg),
+            tone: p.chain_of_custody.length ? "ok" : "empty",
+          },
+          {
+            label: declared ? "Declared" : "Shipment",
+            value: kg(s.net_mass_kg),
+            sub: declared ? "Evidence frozen" : !r ? "Not checked yet" : r.is_blocked ? "Blocked" : r.score >= 90 ? "Ready to declare" : `Score ${r.score}`,
+            tone: declared ? "ok" : !r ? "empty" : r.is_blocked ? "bad" : r.score >= 90 ? "ok" : "warn",
+          },
+        ] as Station[];
+      })()
+    : null;
   const humanize = (text: string) =>
     text.replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, (m) => names.get(m) || shortId(m));
 
@@ -157,6 +197,15 @@ export default function ShipmentDetail({ params }: { params: { id: string } }) {
           <Lock className="h-4 w-4 flex-none" />
           Declared {s.declared_at ? dateTime(s.declared_at) : ""}. This shipment is locked, and its evidence pack is the frozen copy made at declaration.
         </div>
+      )}
+
+      {route && (
+        <Card className="mb-6">
+          <CardHeader title="Plot to port" subtitle="The route this shipment took from plot to port, and how much of it is proven" icon={<Route />} />
+          <div className="px-5 pb-5 pt-6 sm:px-6">
+            <TraceLine stations={route} />
+          </div>
+        </Card>
       )}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">

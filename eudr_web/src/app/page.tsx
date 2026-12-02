@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Logo } from "@/components/brand/Logo";
 import { DeadlineClock, HeroMap, Seal, WalkCompare } from "@/components/landing/ControlRoom";
+import { CropField } from "@/components/landing/CropField";
 import { HeroField } from "@/components/landing/HeroField";
 import { FaqItem } from "@/components/landing/Interactive";
 import { LandingNav } from "@/components/landing/LandingNav";
@@ -66,7 +67,7 @@ const JSON_LD = {
       operatingSystem: "Web, Android, iOS",
       url: SITE,
       description:
-        "EUDR traceability for cocoa, rubber and palm oil exporters: farm mapping, GPS boundary walks, deforestation screening, risk assessments and buyer-ready evidence packs.",
+        "Farm-to-export traceability for African agricultural exports, starting with EUDR compliance for cocoa: farm mapping, GPS boundary walks, deforestation screening, risk assessments and buyer-ready evidence packs. Rubber and palm oil supported; coffee, cashew, sesame, ginger and shea planned.",
       publisher: { "@id": `${SITE}/#organization` },
     },
   ],
@@ -84,7 +85,7 @@ export default function Landing() {
           <HeroField />
           <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-14 px-5 pb-16 pt-12 sm:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14 lg:pb-24 lg:pt-16">
             <div data-hf-cover>
-              <p className="text-sm text-[#E3B04B]">EU Deforestation Regulation readiness for exporters</p>
+              <p className="text-sm text-[#E3B04B]">Farm-to-export traceability, starting with EUDR-ready cocoa</p>
               <h1 className="mt-5 max-w-[13ch] font-display text-[2.9rem] font-semibold leading-[1.02] tracking-[-0.015em] sm:text-[4.2rem]">
                 Proof your cocoa never cost a forest.
               </h1>
@@ -142,16 +143,16 @@ export default function Landing() {
           </div>
 
           <figure className="relative rotate-[0.6deg] rounded-md bg-[#FBFBF8] p-7 text-[#1B1C19] shadow-[0_40px_90px_-30px_rgba(0,0,0,0.85)] sm:p-9">
-            <Seal className="absolute -right-5 -top-7 h-28 w-28 rotate-[-12deg] opacity-90 sm:h-32 sm:w-32" />
+            <Seal className="absolute -right-2 -top-7 h-24 w-24 sm:-right-5 rotate-[-12deg] opacity-90 sm:h-32 sm:w-32" />
             <p className="text-xs text-[#5B5D57]">Evidence pack · version 1</p>
             <p className="mt-1 font-display text-2xl font-semibold">Shipment ALA-2026-0001</p>
             <p className="mt-1 text-sm text-[#5B5D57]">1,920 kg cocoa beans, HS 1801, Nigeria to Rotterdam</p>
             <div className="mt-6 overflow-x-auto">
-              <table className="w-full min-w-[420px] text-sm">
+              <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-[#1B1C19] text-left">
                     <th className="py-2 pr-3 font-semibold">Producer</th>
-                    <th className="px-3 py-2 font-semibold">Place</th>
+                    <th className="hidden px-3 py-2 font-semibold sm:table-cell">Place</th>
                     <th className="px-3 py-2 text-right font-semibold">Area (ha)</th>
                     <th className="py-2 pl-3 text-right font-semibold">Kg</th>
                   </tr>
@@ -160,7 +161,7 @@ export default function Landing() {
                   {PLOTS.map((p) => (
                     <tr key={p.producer} className="border-b border-[#E3E3DE]">
                       <td className="py-2.5 pr-3">{p.producer}</td>
-                      <td className="px-3 py-2.5 text-[#5B5D57]">{p.place}</td>
+                      <td className="hidden px-3 py-2.5 text-[#5B5D57] sm:table-cell">{p.place}</td>
                       <td className="px-3 py-2.5 text-right tabular-nums">{p.ha}</td>
                       <td className="py-2.5 pl-3 text-right tabular-nums">{p.kg}</td>
                     </tr>
@@ -216,6 +217,20 @@ export default function Landing() {
                 It closes the gap buyers worry about most: cocoa arriving through buying agents from plots nobody can vouch for.
               </p>
             </div>
+          </div>
+        </section>
+
+        {/* crops */}
+        <section id="crops" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-24 sm:px-8">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_1fr] lg:items-end lg:gap-16">
+            <h2 className="max-w-[18ch] font-display text-[2.3rem] font-semibold leading-[1.1]">Cocoa first. Every crop that grows on a plot, next.</h2>
+            <p className="max-w-[52ch] leading-relaxed text-muted-foreground">
+              The work is the same for any farm produce: know the farmer, map the plot, and prove where each bag came from. We start with cocoa because the EU
+              rule reaches it first. The same record carries over to rubber, palm oil and the rest of what Nigeria exports.
+            </p>
+          </div>
+          <div className="mt-12">
+            <CropField contactHref={checkHref} />
           </div>
         </section>
 
@@ -338,6 +353,7 @@ export default function Landing() {
           <Logo size={24} />
           <nav className="flex flex-wrap gap-x-6 gap-y-2">
             <a href="#how" className="hover:text-foreground">How it works</a>
+            <a href="#crops" className="hover:text-foreground">Crops</a>
             <a href="#buyers" className="hover:text-foreground">For buyers</a>
             <a href="#faq" className="hover:text-foreground">Questions</a>
             <Link href="/login" className="hover:text-foreground">Sign in</Link>

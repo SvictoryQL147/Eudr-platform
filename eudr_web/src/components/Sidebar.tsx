@@ -85,7 +85,7 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
 function Brand() {
   return (
     <Link href="/dashboard" className="block px-2">
-      <Logo size={28} sub="EUDR due diligence" />
+      <Logo size={28} sub="Farm to export traceability" />
     </Link>
   );
 }
@@ -180,5 +180,47 @@ export default function Sidebar({ onSearch }: { onSearch: () => void }) {
         </SheetContent>
       </Dialog.Root>
     </>
+  );
+}
+
+/* Phones: the five places field and export staff go most, one thumb away.
+   Everything else stays in the menu. */
+const BOTTOM = [
+  { href: "/dashboard", label: "Overview", icon: Gauge },
+  { href: "/farmers", label: "Farmers", icon: UsersRound },
+  { href: "/farms", label: "Farms", icon: Map },
+  { href: "/field", label: "Field kit", icon: Smartphone },
+  { href: "/shipments", label: "Shipments", icon: Ship },
+];
+
+export function BottomNav() {
+  const pathname = usePathname();
+  return (
+    <nav
+      aria-label="Main"
+      className="no-print fixed inset-x-0 bottom-0 z-30 border-t border-sidebar-border bg-sidebar/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
+    >
+      <ul className="mx-auto grid max-w-lg grid-cols-5">
+        {BOTTOM.map(({ href, label, icon: Icon }) => {
+          const active = pathname === href || pathname.startsWith(href + "/");
+          return (
+            <li key={href}>
+              <Link
+                href={href}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "relative flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors",
+                  active ? "text-foreground" : "text-sidebar-muted hover:text-sidebar-foreground",
+                )}
+              >
+                {active && <span aria-hidden className="absolute inset-x-5 top-0 h-0.5 rounded-full bg-primary" />}
+                <Icon className={cn("h-5 w-5", active && "text-primary")} />
+                {label}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
   );
 }
