@@ -20,7 +20,7 @@ export const NativeSelect = React.forwardRef<HTMLSelectElement, React.SelectHTML
     ref={ref}
     className={cn(
       field,
-      "h-9 appearance-none bg-[url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2216%22 height=%2216%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%2378716c%22 stroke-width=%222%22><path d=%22m6 9 6 6 6-6%22/></svg>')] bg-[length:16px] bg-[right_.6rem_center] bg-no-repeat pr-8",
+      "select-chevron h-9 appearance-none pr-8 text-foreground [&>option]:bg-card [&>option]:text-foreground",
       className,
     )}
     {...props}

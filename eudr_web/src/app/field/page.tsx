@@ -6,10 +6,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Logo } from "@/components/brand/Logo";
 import { Button, Field, Input, Select } from "@/components/kit";
 import { api, ApiError } from "@/lib/api";
-import { CONSENT_METHODS, CONSENT_SCRIPT } from "@/lib/consent";
+import { CONSENT_SCRIPT } from "@/lib/consent";
+import { ConsentPicker } from "@/components/Consent";
 import { type CachedFarm, type CachedFarmer, type GpsPoint, type QueueItem, get, newRef, set } from "@/lib/fieldStore";
 import { NIGERIAN_STATES, when } from "@/lib/format";
-import type { Farm, Farmer, Session } from "@/lib/types";
+import type { ConsentMethod, Farm, Farmer, Session } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 /* The field kit: a phone-first page for field agents that works without
@@ -135,8 +136,7 @@ function Header({ title, onBack }: { title: string; onBack: () => void }) {
 
 function FarmerScreen({ onSave, onBack }: { onSave: (i: QueueItem) => void; onBack: () => void }) {
   const [f, setF] = useState({ full_name: "", phone_number: "", national_id_number: "", community: "", state: "Ondo" });
-  const [consent, setConsent] = useState("");
-  const [agreed, setAgreed] = useState(false);
+  const [consent, setConsent] = useState<ConsentMethod | "">("");
   const [err, setErr] = useState<string | null>(null);
   const up = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setF({ ...f, [k]: e.target.value });
   return (
@@ -145,7 +145,6 @@ function FarmerScreen({ onSave, onBack }: { onSave: (i: QueueItem) => void; onBa
       onSubmit={(e) => {
         e.preventDefault();
         if (f.full_name.trim().length < 2) return setErr("Enter the farmer's full name");
-        if (consent && !agreed) return setErr("Tick the box to confirm the farmer agreed");
         const now = new Date().toISOString();
         onSave({
           kind: "farmer",
@@ -187,22 +186,7 @@ function FarmerScreen({ onSave, onBack }: { onSave: (i: QueueItem) => void; onBa
       <fieldset className="space-y-3 rounded-lg border border-border p-4">
         <legend className="px-1 text-sm font-medium">Consent</legend>
         <p className="text-sm leading-relaxed">{CONSENT_SCRIPT}</p>
-        <Field label="How they agreed">
-          <Select className="h-12 text-base" value={consent} onChange={(e) => setConsent(e.target.value)}>
-            <option value="">Not recorded yet</option>
-            {CONSENT_METHODS.map((c) => (
-              <option key={c.value} value={c.value}>
-                {c.label}
-              </option>
-            ))}
-          </Select>
-        </Field>
-        {consent && (
-          <label className="flex min-h-11 items-start gap-3 text-sm">
-            <input type="checkbox" className="mt-1 h-5 w-5 accent-[#E3B04B]" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
-            I read this to the farmer in a language they understand, and they agreed.
-          </label>
-        )}
+        <ConsentPicker method={consent} onMethod={setConsent} defaultMethod="digital" large />
       </fieldset>
       <Button type="submit" className="h-12 w-full text-base">
         Save farmer

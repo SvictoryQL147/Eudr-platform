@@ -7,6 +7,7 @@ import { api, downloadFile } from "@/lib/api";
 import { Can, useAuth } from "@/lib/auth";
 import { CONSENT_METHODS, CONSENT_SCRIPT, consentLabel, consentState } from "@/lib/consent";
 import { date } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import type { ConsentMethod, Farmer } from "@/lib/types";
 import { Badge, Button, Card, CardHeader, ErrorBox, Field, Input, Modal, Select } from "./kit";
 
@@ -16,6 +17,67 @@ export function ConsentBadge({ farmer }: { farmer: Farmer }) {
   if (s === "withdrawn") return <Badge tone="red">Consent withdrawn</Badge>;
   if (s === "removed") return <Badge tone="stone">Details removed</Badge>;
   return <Badge tone="amber">No consent</Badge>;
+}
+
+/* Consent is one clear tap: a large box the agent ticks once the farmer has
+   heard the script and agreed, then a tap on how they agreed. Unticked means
+   "not recorded yet" and the farmer shows as No consent. */
+export function ConsentPicker({
+  method,
+  onMethod,
+  defaultMethod = "signed_form",
+  large = false,
+}: {
+  method: ConsentMethod | "";
+  onMethod: (m: ConsentMethod | "") => void;
+  defaultMethod?: ConsentMethod;
+  large?: boolean;
+}) {
+  const agreed = method !== "";
+  return (
+    <div className="space-y-3">
+      <label
+        className={cn(
+          "flex cursor-pointer items-start gap-3 rounded-lg border-2 p-4 transition-colors focus-within:ring-2 focus-within:ring-ring",
+          agreed ? "border-emerald-400 bg-emerald-50" : "border-border hover:border-primary/50 hover:bg-accent",
+        )}
+      >
+        <input
+          type="checkbox"
+          className={cn("mt-0.5 flex-none accent-[#7CC49A]", large ? "h-6 w-6" : "h-5 w-5")}
+          checked={agreed}
+          onChange={(e) => onMethod(e.target.checked ? defaultMethod : "")}
+        />
+        <span className={cn("leading-snug", large ? "text-base" : "text-sm")}>
+          <span className="block font-medium">The farmer agreed</span>
+          <span className="block text-muted-foreground">I read this to them in a language they understand, and they said yes.</span>
+        </span>
+      </label>
+      {agreed && (
+        <div role="radiogroup" aria-label="How they agreed">
+          <p className="mb-2 text-sm font-medium">How did they agree?</p>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {CONSENT_METHODS.map((c) => {
+              const on = method === c.value;
+              return (
+                <label
+                  key={c.value}
+                  className={cn(
+                    "flex cursor-pointer items-center gap-3 rounded-md border px-3 text-sm transition-colors focus-within:ring-2 focus-within:ring-ring",
+                    large ? "min-h-12" : "min-h-11",
+                    on ? "border-primary bg-primary/10 text-foreground" : "border-border text-muted-foreground hover:bg-accent hover:text-foreground",
+                  )}
+                >
+                  <input type="radio" name="consent-method" className="h-4 w-4 accent-[#E3B04B]" checked={on} onChange={() => onMethod(c.value)} />
+                  {c.label}
+                </label>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </div>
+  );
 }
 
 export function ConsentFields({
@@ -35,21 +97,14 @@ export function ConsentFields({
       <legend className="px-1 text-sm font-medium">Consent</legend>
       <p className="text-sm text-muted-foreground">Read this to the farmer, in their language, before you record their details:</p>
       <blockquote className="border-l-2 border-primary pl-3 text-sm leading-relaxed">{CONSENT_SCRIPT}</blockquote>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="How they agreed">
-          <Select value={method} onChange={(e) => onMethod(e.target.value as ConsentMethod | "")}>
-            <option value="">Not recorded yet</option>
-            {CONSENT_METHODS.map((c) => (
-              <option key={c.value} value={c.value}>
-                {c.label}
-              </option>
-            ))}
-          </Select>
-        </Field>
-        <Field label="Date they agreed">
-          <Input type="date" max={today} value={day} disabled={!method} onChange={(e) => onDay(e.target.value)} />
-        </Field>
-      </div>
+      <ConsentPicker method={method} onMethod={onMethod} />
+      {method && (
+        <div className="max-w-xs">
+          <Field label="Date they agreed">
+            <Input type="date" max={today} value={day} onChange={(e) => onDay(e.target.value)} />
+          </Field>
+        </div>
+      )}
       {method === "signed_form" || method === "thumbprint" ? (
         <p className="text-xs text-muted-foreground">Upload a photo of the signed form under Documents on the farmer&apos;s page.</p>
       ) : null}
