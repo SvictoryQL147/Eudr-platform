@@ -78,9 +78,10 @@ export default function Landing() {
   return (
     <div className="landing-dark min-h-screen bg-background text-foreground">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }} />
+      <a href="#main" className="sr-only z-[60] rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip to content</a>
       <LandingNav />
 
-      <main>
+      <main id="main" tabIndex={-1} className="outline-none">
         {/* hero */}
         <section className="relative overflow-hidden">
           <HeroField />
@@ -128,24 +129,24 @@ export default function Landing() {
               Not a dashboard screenshot. A signed, dated record of where every kilogram came from, frozen the moment you declare it, ready to print or hand to
               an auditor.
             </p>
-            <dl className="mt-8 grid grid-cols-2 gap-x-8 gap-y-6 border-t border-white/10 pt-8">
+            <ul className="mt-8 divide-y divide-white/10 border-y border-white/10">
               {[
-                ["22", "checks on every shipment"],
-                ["6", "decimal places, as the EU system requires"],
+                ["22", "checks run on every shipment before it can be declared"],
                 ["11", "risk criteria, each with a written finding"],
-                ["1", "link for the buyer, revocable any time"],
+                ["6", "decimal places on every coordinate, as the EU system requires"],
+                ["1", "private link for the buyer, which you can revoke"],
               ].map(([n, l]) => (
-                <div key={l}>
-                  <dt className="font-display text-4xl font-semibold text-[#E3B04B]">{n}</dt>
-                  <dd className="mt-1 text-sm text-muted-foreground">{l}</dd>
-                </div>
+                <li key={l} className="flex items-baseline gap-5 py-3.5">
+                  <span className="w-8 flex-none text-right font-display text-xl font-semibold tabular-nums text-foreground">{n}</span>
+                  <span className="text-[15px] text-muted-foreground">{l}</span>
+                </li>
               ))}
-            </dl>
+            </ul>
           </div>
 
           <figure className="relative rotate-[0.6deg] rounded-md bg-[#FBFBF8] p-7 text-[#1B1C19] shadow-[0_40px_90px_-30px_rgba(0,0,0,0.85)] sm:p-9">
             <Seal className="absolute -right-2 -top-7 h-24 w-24 sm:-right-5 rotate-[-12deg] opacity-90 sm:h-32 sm:w-32" />
-            <p className="text-xs text-[#5B5D57]">Evidence pack · version 1</p>
+            <p className="text-xs text-[#5B5D57]">Evidence pack, version 1</p>
             <p className="mt-1 font-display text-2xl font-semibold">Shipment ALA-2026-0001</p>
             <p className="mt-1 text-sm text-[#5B5D57]">1,920 kg cocoa beans, HS 1801, Nigeria to Rotterdam</p>
             <div className="mt-6 overflow-x-auto">
@@ -280,14 +281,14 @@ export default function Landing() {
         {/* features */}
         <section className="mx-auto max-w-6xl px-5 py-24 sm:px-8">
           <h2 className="max-w-[26ch] font-display text-[2.3rem] font-semibold leading-[1.1]">Built for smallholder supply chains, held to an auditor&apos;s standard</h2>
-          <div className="mt-12 grid grid-cols-1 border-l border-t border-white/10 md:grid-cols-2 lg:grid-cols-3">
+          <dl className="mt-12 grid grid-cols-1 gap-x-16 md:grid-cols-2">
             {FEATURES.map(([t, b]) => (
-              <div key={t} className="border-b border-r border-white/10 p-7">
-                <h3 className="font-semibold">{t}</h3>
-                <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">{b}</p>
+              <div key={t} className="grid grid-cols-1 gap-1 border-t border-white/10 py-6 sm:grid-cols-[13rem_1fr] sm:gap-6">
+                <dt className="font-semibold">{t}</dt>
+                <dd className="text-[15px] leading-relaxed text-muted-foreground">{b}</dd>
               </div>
             ))}
-          </div>
+          </dl>
         </section>
 
         {/* pilot */}

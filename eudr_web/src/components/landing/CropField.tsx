@@ -61,14 +61,14 @@ function Plot({ tier, i }: { tier: Tier; i: number }) {
 export function CropField({ contactHref }: { contactHref: string }) {
   return (
     <div>
-      <ul className="grid grid-flow-row-dense grid-cols-2 gap-2.5 sm:gap-3 md:grid-cols-4">
+      <ul className="grid grid-flow-row-dense auto-rows-[7.75rem] grid-cols-2 gap-2.5 sm:auto-rows-[8.75rem] sm:gap-3 md:grid-cols-4">
         {CROPS.map((c, i) => (
           <li
             key={c.name}
             className={
               c.wide
-                ? "relative col-span-2 row-span-2 min-h-[13rem] p-6 sm:p-8 md:min-h-[17rem]"
-                : "relative min-h-[7.5rem] p-4 sm:min-h-[8.5rem] sm:p-5"
+                ? "relative col-span-2 row-span-2 p-6 sm:p-8"
+                : "relative p-4 sm:p-5"
             }
           >
             <Plot tier={c.tier} i={i} />
@@ -93,7 +93,7 @@ export function CropField({ contactHref }: { contactHref: string }) {
             </div>
           </li>
         ))}
-        <li className="relative col-span-2 min-h-[7.5rem] p-4 sm:min-h-[8.5rem] sm:p-5">
+        <li className="relative col-span-2 p-4 sm:p-5">
           <Plot tier="later" i={3} />
           <a href={contactHref} className="relative flex h-full flex-col justify-between gap-3 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring">
             <p className="text-xs text-muted-foreground">Exporting something else?</p>

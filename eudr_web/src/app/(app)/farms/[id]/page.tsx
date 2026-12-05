@@ -1,11 +1,12 @@
 "use client";
 
-import { Pencil, Plus, ShieldCheck, Trees } from "lucide-react";
+import { Pencil, Plus, Route, ShieldCheck, Trees } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { CollectionForm, HarvestForm } from "@/components/FieldForms";
 import FarmForm from "@/components/FarmForm";
-import { Badge, Button, Card, CardHeader, ErrorBox, PageHeader, PageLoading, Stat, Table, Td, Tr } from "@/components/kit";
+import { Badge, Button, Card, CardHeader, ErrorBox, PageHeader, PageLoading, Table, Td, Tr } from "@/components/kit";
+import { TraceLine, type Station } from "@/components/TraceLine";
 import FarmMap from "@/components/Map";
 import { IndicatorList, RiskBadge, ScreenButton, ScreenedLine } from "@/components/Screening";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -42,6 +43,35 @@ export default function FarmDetail({ params }: { params: { id: string } }) {
   if (farm.error) return <ErrorBox message={farm.error} />;
   const f = farm.data!;
   const overCollected = f.harvested_kg > 0 && f.collected_kg > f.harvested_kg * 1.1;
+  const walk = walkDetail.data;
+  const boundaryOk = f.has_geolocation && f.polygon_is_valid !== false;
+  const plotRoute: Station[] = [
+    {
+      label: "Boundary",
+      value: !f.has_geolocation ? "Missing" : f.polygon_is_valid === false ? "Invalid" : ha(f.area_hectares),
+      sub: !f.has_geolocation ? "Needed for EUDR" : f.polygon_is_valid === false ? "Redraw the boundary" : f.centroid ? `${f.centroid[1].toFixed(5)} N, ${f.centroid[0].toFixed(5)} E` : "Mapped",
+      tone: boundaryOk ? "ok" : "bad",
+    },
+    {
+      label: "Walked",
+      value: walk ? `${Math.round(walk.overlap_ratio * 100)}%` : "Not yet",
+      sub: walk ? (walk.verdict === "verified" ? "GPS walk matches" : walk.verdict === "failed" ? "Walk doesn't match" : "Walk needs a look") : "Extra proof for buyers",
+      tone: !walk ? "empty" : walk.verdict === "verified" ? "ok" : walk.verdict === "failed" ? "bad" : "warn",
+    },
+    {
+      label: "Screened",
+      value: !f.deforestation_risk ? "Not yet" : f.deforestation_risk === "low" ? "Low risk" : f.deforestation_risk === "high" ? "High risk" : "Evidence",
+      sub: !f.deforestation_risk ? (boundaryOk ? "Takes about a minute" : "Map it first") : f.screening_outdated ? "Boundary changed: screen again" : f.deforestation_risk === "low" ? "No clearing since 2020" : f.deforestation_risk === "high" ? "Cleared after 2020" : "Show the farm predates 2021",
+      tone: !f.deforestation_risk ? "empty" : f.screening_outdated ? "warn" : f.deforestation_risk === "low" ? "ok" : f.deforestation_risk === "high" ? "bad" : "warn",
+    },
+    { label: "Harvested", value: kg(f.harvested_kg), sub: "Reported by the farmer", tone: f.harvested_kg > 0 ? "ok" : "empty" },
+    {
+      label: "Collected",
+      value: kg(f.collected_kg),
+      sub: overCollected ? "More than 10% above harvest" : "Weighed at collection",
+      tone: overCollected ? "bad" : f.collected_kg > 0 ? "ok" : "empty",
+    },
+  ];
 
   return (
     <>
@@ -67,24 +97,20 @@ export default function FarmDetail({ params }: { params: { id: string } }) {
           </Button></Can>
         }
       />
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <Stat label="Area" value={ha(f.area_hectares)} />
-        <Stat
-          label="Boundary"
-          value={f.has_geolocation ? (f.polygon_is_valid === false ? "Invalid" : "Mapped") : "Missing"}
-          tone={f.has_geolocation && f.polygon_is_valid !== false ? "green" : "red"}
-          sub={f.centroid ? `${f.centroid[1].toFixed(5)}, ${f.centroid[0].toFixed(5)}` : "Needed for EUDR"}
-        />
-        <Stat label="Harvested (reported)" value={kg(f.harvested_kg)} />
-        <Stat label="Collected (weighed)" value={kg(f.collected_kg)} tone={overCollected ? "red" : undefined} sub={overCollected ? "More than 10% above harvest" : undefined} />
-      </div>
+      {/* this plot's record, boundary to bag: the same trace line as shipments */}
+      <Card>
+        <CardHeader title="This plot's record" subtitle="Mapped, walked, screened, then every kilogram that leaves it" icon={<Route />} />
+        <div className="px-5 pb-5 pt-6 sm:px-6">
+          <TraceLine stations={plotRoute} />
+        </div>
+      </Card>
 
       <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <div className="p-4">
             {f.polygon_ring ? (
               <FarmMap
-                height={420}
+                height="min(420px, 62vw)"
                 satellite
                 shapes={[{ id: f.id, ring: f.polygon_ring, label: f.name || "Farm", tone: riskTone(f.deforestation_risk, f.polygon_is_valid) }]}
                 tracks={
@@ -94,7 +120,7 @@ export default function FarmDetail({ params }: { params: { id: string } }) {
                 }
               />
             ) : (
-              <div className="rounded-xl border border-dashed border-red-300 bg-red-50/50 px-6 py-16 text-center">
+              <div className="rounded-xl border border-dashed border-red-400/60 bg-red-50 px-6 py-16 text-center">
                 <p className="font-medium text-red-800">This farm has no boundary yet</p>
                 <p className="mt-1 text-sm text-red-700">Shipments with cocoa from this farm are blocked until it&apos;s mapped.</p>
                 <Button className="mt-4" onClick={() => setEditing(true)}>

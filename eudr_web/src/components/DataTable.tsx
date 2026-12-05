@@ -47,7 +47,7 @@ export function SortHeader({ column, children, align }: { column: { getIsSorted:
     <button
       type="button"
       onClick={() => column.toggleSorting(s === "asc")}
-      className={cn("-mx-1 inline-flex items-center gap-1 rounded px-1 py-0.5 uppercase hover:text-foreground", align === "right" && "flex-row-reverse")}
+      className={cn("-mx-1 inline-flex items-center gap-1 rounded px-1 py-0.5 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", align === "right" && "flex-row-reverse")}
     >
       {children}
       {s === "asc" ? <ArrowUp className="h-3 w-3" /> : s === "desc" ? <ArrowDown className="h-3 w-3" /> : <ArrowUpDown className="h-3 w-3 opacity-40" />}

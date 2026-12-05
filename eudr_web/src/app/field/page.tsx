@@ -8,7 +8,7 @@ import { Button, Field, Input, Select } from "@/components/kit";
 import { api, ApiError } from "@/lib/api";
 import { CONSENT_METHODS, CONSENT_SCRIPT } from "@/lib/consent";
 import { type CachedFarm, type CachedFarmer, type GpsPoint, type QueueItem, get, newRef, set } from "@/lib/fieldStore";
-import { NIGERIAN_STATES } from "@/lib/format";
+import { NIGERIAN_STATES, when } from "@/lib/format";
 import type { Farm, Farmer, Session } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -572,7 +572,7 @@ export default function FieldKit() {
         <>
           <div className="mb-6 flex items-center justify-between">
             <Logo size={26} />
-            <span className={cn("inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs", online ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-amber-200 bg-amber-50 text-amber-900")}>
+            <span role="status" aria-live="polite" className={cn("inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs", online ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-amber-200 bg-amber-50 text-amber-900")}>
               {online ? <Wifi className="h-3.5 w-3.5" /> : <CloudOff className="h-3.5 w-3.5" />}
               {online ? "Online" : "Offline"}
             </span>
@@ -594,16 +594,21 @@ export default function FieldKit() {
 
           <div className="mt-6 grid gap-3">
             {[
-              { s: "farmer" as Screen, icon: UserPlus, t: "Register farmer", b: "Details and consent" },
-              { s: "farm" as Screen, icon: MapPinned, t: "Map a farm", b: "Stand on each corner" },
-              { s: "walk" as Screen, icon: Footprints, t: "Walk a boundary", b: "GPS walk for WalkProof" },
+              { s: "farmer" as Screen, icon: UserPlus, t: "Register a farmer", b: "Name, ID and consent" },
+              { s: "farm" as Screen, icon: MapPinned, t: "Map a farm", b: "Stand on each corner and tap" },
+              { s: "walk" as Screen, icon: Footprints, t: "Walk a boundary", b: "Walk the edge with GPS, no signal needed" },
             ].map(({ s, icon: Icon, t, b }) => (
-              <button key={s} onClick={() => setScreen(s)} className="flex min-h-[72px] items-center gap-4 rounded-xl border border-border bg-card px-4 text-left hover:bg-accent">
-                <span className="flex h-11 w-11 flex-none items-center justify-center rounded-lg bg-primary/15 text-primary">
-                  <Icon className="h-5 w-5" />
+              <button
+                key={s}
+                type="button"
+                onClick={() => setScreen(s)}
+                className="flex min-h-[84px] items-center gap-4 rounded-xl border border-border bg-card px-4 text-left transition-colors hover:border-primary/40 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:bg-accent"
+              >
+                <span className="flex h-12 w-12 flex-none items-center justify-center rounded-lg bg-primary/15 text-primary">
+                  <Icon className="h-6 w-6" aria-hidden />
                 </span>
-                <span>
-                  <span className="block font-medium">{t}</span>
+                <span className="min-w-0">
+                  <span className="block text-[17px] font-medium">{t}</span>
                   <span className="block text-sm text-muted-foreground">{b}</span>
                 </span>
               </button>
@@ -621,7 +626,7 @@ export default function FieldKit() {
             {queue.length === 0 ? (
               <p className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">
                 <CircleCheck className="h-4 w-4 text-emerald-600" /> Nothing waiting.
-                {cache.syncedAt ? ` Last sent ${new Date(cache.syncedAt).toLocaleString()}.` : ""}
+                {cache.syncedAt ? ` Last sent ${when(cache.syncedAt)}.` : ""}
               </p>
             ) : (
               <ul className="mt-3 divide-y divide-border rounded-lg border border-border">
@@ -631,7 +636,7 @@ export default function FieldKit() {
                       <p className="font-medium">
                         {q.kind === "farmer" ? `Farmer: ${q.full_name}` : q.kind === "farm" ? `Farm: ${q.name || "Farm"} of ${q.farmer_label}, ${q.area_hectares.toFixed(2)} ha` : `Walk: ${q.farm_label}, ${q.points.length} points`}
                       </p>
-                      <p className="text-muted-foreground">Saved {new Date(q.saved_at).toLocaleString()}</p>
+                      <p className="text-muted-foreground">Saved {when(q.saved_at)}</p>
                       {q.error && <p className="mt-1 text-red-700">{q.error}</p>}
                     </div>
                     {q.error && (

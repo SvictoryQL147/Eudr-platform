@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Button, Empty, ErrorBox, Loading } from "@/components/kit";
 import { api } from "@/lib/api";
-import { dateTime, entityLink } from "@/lib/format";
+import { date, dateTime, entityLink } from "@/lib/format";
 import type { AuditEvent } from "@/lib/types";
 import { useApi } from "@/lib/useApi";
 import { cn } from "@/lib/utils";
@@ -38,8 +38,8 @@ export function timeAgo(iso: string) {
   if (s < 60) return "just now";
   if (s < 3600) return `${Math.floor(s / 60)} min ago`;
   if (s < 86400) return `${Math.floor(s / 3600)} h ago`;
-  if (s < 86400 * 7) return `${Math.floor(s / 86400)} d ago`;
-  return new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+  if (s < 86400 * 7) { const n = Math.floor(s / 86400); return `${n} day${n === 1 ? "" : "s"} ago`; }
+  return date(iso);
 }
 
 function fmt(v: unknown) {
@@ -82,7 +82,7 @@ export function EventRow({ e, last, showLink = true }: { e: AuditEvent; last?: b
               ))}
           </div>
         )}
-        <p className="mt-0.5 text-xs text-muted-foreground" title={new Date(e.created_at).toLocaleString()}>
+        <p className="mt-0.5 text-xs text-muted-foreground" title={dateTime(e.created_at)}>
           {timeAgo(e.created_at)}
         </p>
       </div>

@@ -20,6 +20,18 @@ export function dateTime(s: string | null | undefined) {
     ? s
     : d.toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
 }
+/** "today at 10:31", "yesterday at 18:02", or a date and time for anything older. */
+export function when(s: string | number | null | undefined) {
+  if (s == null || s === "") return "—";
+  const d = new Date(s);
+  if (isNaN(+d)) return String(s);
+  const t = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" }).format(d);
+  const day = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const diff = Math.round((day(new Date()) - day(d)) / 86400000);
+  if (diff === 0) return `today at ${t}`;
+  if (diff === 1) return `yesterday at ${t}`;
+  return dateTime(d.toISOString());
+}
 export const shortId = (id: string | null | undefined) => (id ? id.slice(0, 8).toUpperCase() : "—");
 
 export const DOCUMENT_LABELS: Record<DocumentType, string> = {

@@ -8,7 +8,7 @@ import { EvidenceDocument } from "@/components/EvidenceDocument";
 import { Badge, Button, Card, CardHeader, ErrorBox, Field, Input, PageLoading } from "@/components/kit";
 import { GeoCheck } from "@/components/Sharing";
 import { api, downloadFile, downloadJson } from "@/lib/api";
-import { date, dateTime } from "@/lib/format";
+import { date, dateTime, kg } from "@/lib/format";
 import type { SharedShipment } from "@/lib/types";
 import { useApi } from "@/lib/useApi";
 
@@ -72,7 +72,7 @@ export default function SharedShipmentPage({ params }: { params: { token: string
         <Card className="lg:col-span-2">
           <CardHeader
             title={`Shipment ${p.shipment.reference || ""}`}
-            subtitle={`${p.dds_support.description} · ${p.dds_support.net_mass_kg.toLocaleString()} kg · HS ${p.dds_support.hs_code}`}
+            subtitle={`${p.dds_support.description}, ${kg(p.dds_support.net_mass_kg)}, HS ${p.dds_support.hs_code}`}
             action={<Badge tone="green">Declared v{data.declaration.version}</Badge>}
           />
           <div className="space-y-3 px-5 py-4 text-sm">

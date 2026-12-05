@@ -32,7 +32,7 @@ export function Reveal({ children, delay = 0, className }: { children: React.Rea
     <div
       ref={ref}
       style={{ transitionDelay: `${delay}ms` }}
-      className={cn("transition-all duration-700 ease-out motion-reduce:transition-none", shown ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0", className)}
+      className={cn("transition-[opacity,transform] duration-700 ease-out motion-reduce:transition-none", shown ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0", className)}
     >
       {children}
     </div>
@@ -93,7 +93,7 @@ export function Nav() {
     return () => window.removeEventListener("scroll", on);
   }, []);
   return (
-    <header className={cn("fixed inset-x-0 top-0 z-50 transition-all duration-300", scrolled ? "border-b border-white/[0.08] bg-[#030b07]/75 backdrop-blur-xl" : "bg-transparent")}>
+    <header className={cn("fixed inset-x-0 top-0 z-50 transition-[background-color,border-color] duration-300", scrolled ? "border-b border-white/[0.08] bg-[#030b07]/75 backdrop-blur-xl" : "bg-transparent")}>
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link href="/" className="flex items-center gap-2.5 text-white">
           <Logo />
@@ -183,7 +183,7 @@ export function FaqItem({ q, children, dark }: { q: string; children: React.Reac
   const [open, setOpen] = useState(false);
   return (
     <div className={dark ? "border-b border-white/10" : "border-b border-stone-200"}>
-      <button onClick={() => setOpen(!open)} className="flex w-full items-center justify-between gap-6 py-5 text-left" aria-expanded={open}>
+      <button onClick={() => setOpen(!open)} type="button" className="flex w-full items-center justify-between gap-6 rounded-sm py-5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E3B04B] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D1A15]" aria-expanded={open}>
         <span className={cn("text-base font-medium", dark ? "text-white" : "text-stone-900")}>{q}</span>
         <span
           className={cn(
@@ -191,11 +191,12 @@ export function FaqItem({ q, children, dark }: { q: string; children: React.Reac
             dark ? "border-white/20 text-white/60" : "border-stone-300 text-stone-500",
             open && "rotate-45",
           )}
+          aria-hidden
         >
           +
         </span>
       </button>
-      <div className={cn("grid transition-all duration-300", open ? "grid-rows-[1fr] pb-5 opacity-100" : "grid-rows-[0fr] opacity-0")}>
+      <div className={cn("grid transition-[grid-template-rows,opacity] duration-300 motion-reduce:transition-none", open ? "grid-rows-[1fr] pb-5 opacity-100" : "grid-rows-[0fr] opacity-0")}>
         <div className={cn("overflow-hidden text-[15px] leading-relaxed", dark ? "text-white/60" : "text-stone-600")}>{children}</div>
       </div>
     </div>

@@ -363,3 +363,20 @@
     bottom: calc(80px + env(safe-area-inset-bottom)) !important;
   }
 }
+
+/* Quality floor (web interface guidelines): balanced headings, no double-tap zoom delay,
+   tabular figures where numbers line up. */
+@layer base {
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  a, button, [role="button"], input, select, textarea, label {
+    touch-action: manipulation;
+  }
+  td, .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}

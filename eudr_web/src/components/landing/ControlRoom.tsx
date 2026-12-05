@@ -139,7 +139,7 @@ export function HeroMap({ className }: { className?: string }) {
       <div className="relative z-10 -mt-16 ml-auto mr-3 w-[min(330px,92%)] rounded-lg border border-white/12 bg-[#12241D]/95 p-4 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.7)] backdrop-blur sm:-mt-24 sm:mr-[-24px]">
         <div className="flex items-baseline justify-between gap-3">
           <p className="font-display text-[17px] font-semibold text-[#E9EFEB]">ALA-2026-0001</p>
-          <p className="text-xs text-[#9AAEA3]">1,920 kg cocoa · Rotterdam</p>
+          <p className="text-xs text-[#9AAEA3]">1,920 kg cocoa, Rotterdam</p>
         </div>
         <ul className="mt-3 space-y-2">
           {CHECKS.map(([label, value], i) => {
