@@ -40,19 +40,19 @@ function Plot({ tier, i }: { tier: Tier; i: number }) {
   const pts = SHAPES[i % SHAPES.length];
   const style =
     tier === "now"
-      ? { fill: "rgba(124,196,154,0.13)", stroke: "#E3B04B", width: 2, dash: undefined }
+      ? { fill: "rgba(63,122,85,0.13)", stroke: "#C8962E", width: 2, dash: undefined }
       : tier === "ready"
-        ? { fill: "rgba(124,196,154,0.07)", stroke: "rgba(124,196,154,0.75)", width: 1.5, dash: undefined }
+        ? { fill: "rgba(63,122,85,0.07)", stroke: "rgba(63,122,85,0.75)", width: 1.5, dash: undefined }
         : tier === "next"
-          ? { fill: "rgba(233,239,235,0.025)", stroke: "rgba(233,239,235,0.38)", width: 1.25, dash: "6 5" }
-          : { fill: "transparent", stroke: "rgba(233,239,235,0.2)", width: 1, dash: "3 5" };
+          ? { fill: "rgba(16,35,27,0.025)", stroke: "rgba(16,35,27,0.38)", width: 1.25, dash: "6 5" }
+          : { fill: "transparent", stroke: "rgba(16,35,27,0.2)", width: 1, dash: "3 5" };
   return (
     <svg aria-hidden viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
       <polygon points={pts} fill={style.fill} stroke={style.stroke} strokeWidth={style.width} strokeDasharray={style.dash} vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
       {tier === "now" &&
         pts.split(" ").map((p) => {
           const [x, y] = p.split(",");
-          return <circle key={p} cx={x} cy={y} r="1.1" fill="#E3B04B" />;
+          return <circle key={p} cx={x} cy={y} r="1.1" fill="#C8962E" />;
         })}
     </svg>
   );
@@ -73,7 +73,7 @@ export function CropField({ contactHref }: { contactHref: string }) {
           >
             <Plot tier={c.tier} i={i} />
             <div className="relative flex h-full flex-col justify-between gap-3">
-              <p className={c.tier === "now" ? "text-sm text-[#E3B04B]" : c.tier === "ready" ? "text-xs text-[#7CC49A]" : "text-xs text-muted-foreground"}>
+              <p className={c.tier === "now" ? "text-sm text-gold-ink" : c.tier === "ready" ? "text-xs text-emerald-600" : "text-xs text-muted-foreground"}>
                 {TIER_LABEL[c.tier]}
               </p>
               <div>
@@ -95,10 +95,10 @@ export function CropField({ contactHref }: { contactHref: string }) {
         ))}
         <li className="relative col-span-2 p-4 sm:p-5">
           <Plot tier="later" i={3} />
-          <a href={contactHref} className="relative flex h-full flex-col justify-between gap-3 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <a href={contactHref} data-track="generate_lead" data-track-location="crops" className="relative flex h-full flex-col justify-between gap-3 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring">
             <p className="text-xs text-muted-foreground">Exporting something else?</p>
             <p className="font-display text-xl font-semibold">
-              Tell us your crop <span aria-hidden className="text-[#E3B04B]">+</span>
+              Tell us your crop <span aria-hidden className="text-gold-ink">+</span>
             </p>
           </a>
         </li>

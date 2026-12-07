@@ -4,99 +4,101 @@
 @tailwind utilities;
 
 @layer base {
-  /* Control room: night forest ground, survey gold for action, and the
-     moss / ochre / brick status scales tuned for a dark ground.
-     night #0D1A15 · panel #12241D · text #E9EFEB · muted #9AAEA3 · gold #E3B04B.
-     Printed records (.paper) switch back to white paper and ink. */
+  /* Daylight: white ground, forest green for action and pass, survey gold
+     for the walked trail and proof only. Status scales read as ink on white.
+     ground #F5F8F6 · card #FFFFFF · ink #10231B · muted #4D5D55
+     forest #14523A · leaf #E8F1EC · gold #C8962E (lines) / #8A6516 (text). */
   :root {
-    --background: 155 33% 8%;
-    --foreground: 140 14% 93%;
-    --card: 157 33% 11%;
-    --card-foreground: 140 14% 93%;
-    --popover: 157 30% 12%;
-    --popover-foreground: 140 14% 93%;
-    --primary: 40 73% 59%;
-    --primary-foreground: 155 33% 8%;
-    --secondary: 155 25% 15%;
-    --secondary-foreground: 140 14% 93%;
-    --muted: 155 25% 14%;
-    --muted-foreground: 147 10% 64%;
-    --accent: 155 25% 16%;
-    --accent-foreground: 140 14% 95%;
-    --destructive: 9 66% 58%;
-    --destructive-foreground: 155 33% 8%;
-    --border: 155 20% 17%;
-    --input: 155 18% 24%;
-    --ring: 40 73% 59%;
+    --background: 140 20% 97%;
+    --foreground: 154 37% 10%;
+    --card: 0 0% 100%;
+    --card-foreground: 154 37% 10%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 154 37% 10%;
+    --primary: 156 61% 20%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 145 20% 93%;
+    --secondary-foreground: 154 37% 12%;
+    --muted: 145 18% 94%;
+    --muted-foreground: 150 9% 33%;
+    --accent: 148 30% 92%;
+    --accent-foreground: 156 61% 18%;
+    --destructive: 9 56% 41%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 145 15% 88%;
+    --input: 145 12% 78%;
+    --ring: 156 61% 28%;
     --radius: 0.5rem;
+    --gold: 40 62% 48%;
+    --gold-ink: 40 72% 30%;
 
-    --sidebar: 155 35% 6%;
-    --sidebar-foreground: 140 14% 90%;
-    --sidebar-muted: 147 10% 62%;
-    --sidebar-accent: 155 25% 13%;
-    --sidebar-border: 155 20% 14%;
-    color-scheme: dark;
+    --sidebar: 0 0% 100%;
+    --sidebar-foreground: 154 37% 12%;
+    --sidebar-muted: 150 9% 36%;
+    --sidebar-accent: 148 30% 92%;
+    --sidebar-border: 145 15% 89%;
+    color-scheme: light;
 
-    --moss-50: 24 42 33;
-    --moss-100: 30 50 40;
-    --moss-200: 44 69 55;
-    --moss-300: 60 92 73;
-    --moss-400: 117 161 134;
-    --moss-500: 101 149 119;
-    --moss-600: 143 182 154;
-    --moss-700: 185 211 191;
-    --moss-800: 219 233 222;
-    --moss-900: 239 245 240;
-    --ochre-50: 35 42 28;
-    --ochre-100: 47 50 32;
-    --ochre-200: 75 69 40;
-    --ochre-300: 107 92 50;
-    --ochre-400: 200 159 80;
-    --ochre-500: 185 149 78;
-    --ochre-600: 212 173 94;
-    --ochre-700: 229 204 148;
-    --ochre-800: 242 230 201;
-    --ochre-900: 250 245 234;
-    --sienna-50: 35 38 30;
-    --sienna-100: 47 45 35;
-    --sienna-200: 74 60 46;
-    --sienna-300: 106 78 60;
-    --sienna-400: 196 128 97;
-    --sienna-500: 184 123 95;
-    --sienna-600: 207 144 112;
-    --sienna-700: 225 184 160;
-    --sienna-800: 240 220 207;
-    --sienna-900: 249 241 236;
-    --brick-50: 35 36 29;
-    --brick-100: 47 41 34;
-    --brick-200: 75 53 44;
-    --brick-300: 107 68 56;
-    --brick-400: 197 114 98;
-    --brick-500: 185 105 89;
-    --brick-600: 209 133 118;
-    --brick-700: 227 177 168;
-    --brick-800: 241 216 211;
-    --brick-900: 249 239 237;
-    --slate-50: 26 40 38;
-    --slate-100: 33 48 46;
-    --slate-200: 49 65 67;
-    --slate-300: 68 85 91;
-    --slate-400: 127 149 163;
-    --slate-500: 117 137 150;
-    --slate-600: 148 169 182;
-    --slate-700: 188 202 211;
-    --slate-800: 221 228 233;
-    --slate-900: 241 244 246;
-    --plum-50: 31 38 37;
-    --plum-100: 40 44 46;
-    --plum-200: 62 59 66;
-    --plum-300: 87 77 89;
-    --plum-400: 163 130 161;
-    --plum-500: 151 121 148;
-    --plum-600: 180 149 179;
-    --plum-700: 209 189 209;
-    --plum-800: 232 222 232;
-    --plum-900: 245 241 245;
+    --moss-50: 239 245 240;
+    --moss-100: 219 233 222;
+    --moss-200: 185 211 191;
+    --moss-300: 143 182 154;
+    --moss-400: 98 148 117;
+    --moss-500: 63 122 85;
+    --moss-600: 50 100 70;
+    --moss-700: 42 81 57;
+    --moss-800: 35 66 49;
+    --moss-900: 29 54 40;
+    --ochre-50: 250 245 234;
+    --ochre-100: 242 230 201;
+    --ochre-200: 229 204 148;
+    --ochre-300: 212 173 94;
+    --ochre-400: 192 146 56;
+    --ochre-500: 168 122 34;
+    --ochre-600: 140 99 26;
+    --ochre-700: 112 78 23;
+    --ochre-800: 92 64 23;
+    --ochre-900: 76 53 22;
+    --sienna-50: 249 241 236;
+    --sienna-100: 240 220 207;
+    --sienna-200: 225 184 160;
+    --sienna-300: 207 144 112;
+    --sienna-400: 188 111 75;
+    --sienna-500: 166 90 55;
+    --sienna-600: 139 74 46;
+    --sienna-700: 113 61 40;
+    --sienna-800: 92 51 36;
+    --sienna-900: 75 43 32;
+    --brick-50: 249 239 237;
+    --brick-100: 241 216 211;
+    --brick-200: 227 177 168;
+    --brick-300: 209 133 118;
+    --brick-400: 189 95 77;
+    --brick-500: 168 68 47;
+    --brick-600: 143 56 38;
+    --brick-700: 118 47 34;
+    --brick-800: 97 40 31;
+    --brick-900: 80 35 28;
+    --slate-50: 241 244 246;
+    --slate-100: 221 228 233;
+    --slate-200: 188 202 211;
+    --slate-300: 148 169 182;
+    --slate-400: 109 135 151;
+    --slate-500: 82 108 124;
+    --slate-600: 67 88 103;
+    --slate-700: 56 73 85;
+    --slate-800: 47 61 71;
+    --slate-900: 41 52 60;
+    --plum-50: 245 241 245;
+    --plum-100: 232 222 232;
+    --plum-200: 209 189 209;
+    --plum-300: 180 149 179;
+    --plum-400: 151 113 148;
+    --plum-500: 125 88 121;
+    --plum-600: 104 73 101;
+    --plum-700: 86 61 83;
+    --plum-800: 71 52 70;
+    --plum-900: 60 45 59;
   }
   /* White paper for anything printed or handed to an auditor. */
   .paper {
@@ -212,13 +214,13 @@
   font: inherit;
 }
 .leaflet-container {
-  background: #0a1611 !important;
+  background: #e4ece6 !important;
 }
 .leaflet-control-layers,
 .leaflet-bar {
   border-radius: 0.5rem !important;
   border: 1px solid hsl(var(--border)) !important;
-  box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.6) !important;
+  box-shadow: 0 8px 24px -10px rgba(16, 35, 27, 0.25) !important;
 }
 .leaflet-control-layers,
 .leaflet-bar a,
@@ -236,7 +238,7 @@
   display: none;
 }
 .leaflet-control-attribution {
-  background: rgba(13, 26, 21, 0.75) !important;
+  background: rgba(255, 255, 255, 0.85) !important;
   color: hsl(var(--muted-foreground)) !important;
 }
 .leaflet-control-attribution a {
@@ -253,30 +255,6 @@
   }
 }
 
-/* Landing page: the "control room" theme. Re-points the theme tokens so the
-   shared nav, logo and FAQ pick up the dark palette without forking them.
-   night #0D1A15 · panel #12241D · text #E9EFEB · muted #9AAEA3
-   survey gold #E3B04B (vertices, walks, primary action) · moss #7CC49A · brick #E07A66 */
-.landing-dark {
-  --background: 155 33% 8%;
-  --foreground: 140 14% 93%;
-  --card: 157 33% 11%;
-  --card-foreground: 140 14% 93%;
-  --popover: 157 33% 11%;
-  --popover-foreground: 140 14% 93%;
-  --primary: 40 73% 59%;
-  --primary-foreground: 155 33% 8%;
-  --secondary: 155 25% 14%;
-  --secondary-foreground: 140 14% 93%;
-  --muted: 155 25% 14%;
-  --muted-foreground: 147 10% 64%;
-  --accent: 155 25% 16%;
-  --accent-foreground: 140 14% 93%;
-  --border: 155 20% 17%;
-  --input: 155 18% 26%;
-  --ring: 40 73% 59%;
-  color-scheme: dark;
-}
 @keyframes lp-draw {
   from { stroke-dashoffset: 1; }
   to { stroke-dashoffset: 0; }
@@ -381,9 +359,9 @@
   }
 }
 
-/* Native selects: our own chevron on the dark field (the browser's grey default is replaced). */
+/* Native selects: our own chevron (the browser's grey default is replaced). */
 .select-chevron {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239AAEA3' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%234D5D55' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-position: right 0.6rem center;
   background-repeat: no-repeat;
   background-size: 16px;

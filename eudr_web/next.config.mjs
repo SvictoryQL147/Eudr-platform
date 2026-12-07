@@ -17,12 +17,12 @@ const securityHeaders = [
     value: [
       "default-src 'self'",
       // 'unsafe-eval' only for the dev server's hot reload, never in production
-      `script-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/client${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""}`,
+      `script-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/client https://www.googletagmanager.com${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""}`,
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com https://accounts.google.com/gsi/style",
       "font-src 'self' https://fonts.gstatic.com data:",
       // map tiles (CARTO dark, OpenStreetMap, Esri satellite) and signed document links (S3/R2)
-      "img-src 'self' data: blob: https://*.basemaps.cartocdn.com https://*.tile.openstreetmap.org https://server.arcgisonline.com https://unpkg.com https://*.googleusercontent.com",
-      "connect-src 'self' https://*.ingest.sentry.io https://*.ingest.de.sentry.io https://accounts.google.com/gsi/",
+      "img-src 'self' data: blob: https://*.basemaps.cartocdn.com https://*.tile.openstreetmap.org https://server.arcgisonline.com https://unpkg.com https://*.googleusercontent.com https://*.google-analytics.com https://*.googletagmanager.com https://googleads.g.doubleclick.net https://www.google.com https://www.google.com.ng",
+      "connect-src 'self' https://*.ingest.sentry.io https://*.ingest.de.sentry.io https://accounts.google.com/gsi/ https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://googleads.g.doubleclick.net https://www.google.com",
       // Google's sign-in button runs in its own frame
       "frame-src https://accounts.google.com/gsi/",
       "frame-ancestors 'none'",

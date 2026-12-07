@@ -324,7 +324,7 @@ export function HeroScope({ className }: { className?: string }) {
       <div className="relative [perspective:1400px]" onPointerMove={onMove} onPointerLeave={onLeave}>
         <div
           ref={frame}
-          className="relative overflow-hidden rounded-xl border border-white/12 bg-[#081410] shadow-[0_50px_120px_-40px_rgba(0,0,0,0.9),0_0_0_1px_rgba(227,176,75,0.05)] transition-transform duration-700 ease-out [transform-style:preserve-3d] motion-reduce:transition-none"
+          className="relative overflow-hidden rounded-xl border border-white/12 bg-[#081410] shadow-[0_40px_90px_-40px_rgba(16,35,27,0.55)] transition-transform duration-700 ease-out [transform-style:preserve-3d] motion-reduce:transition-none"
           style={{ transform: reduced ? "none" : "rotateX(var(--rx,14deg)) rotateY(var(--ry,0deg)) rotateZ(-1.5deg) scale(0.97)" }}
         >
           <canvas ref={canvas} aria-hidden className="block aspect-[4/3] w-full" style={{ opacity: reduced ? 1 : groundIn, transition: "opacity 0.2s linear" }} />
@@ -463,10 +463,10 @@ export function HeroScope({ className }: { className?: string }) {
       </div>
 
       {/* the shipment this plot clears */}
-      <div className="relative z-10 -mt-6 ml-auto mr-3 w-[min(330px,92%)] rounded-lg border border-white/12 bg-[#12241D]/95 p-4 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.7)] backdrop-blur sm:-mt-20 sm:mr-[-24px]">
+      <div className="relative z-10 -mt-6 ml-auto mr-3 w-[min(330px,92%)] rounded-lg border border-border bg-white p-4 shadow-pop sm:-mt-20 sm:mr-[-24px]">
         <div className="flex items-baseline justify-between gap-3">
-          <p className="font-display text-[17px] font-semibold text-[#E9EFEB]">ALA-2026-0001</p>
-          <p className="text-xs text-[#9AAEA3]">1,920 kg cocoa, Rotterdam</p>
+          <p className="font-display text-[17px] font-semibold text-foreground">ALA-2026-0001</p>
+          <p className="text-xs text-muted-foreground">1,920 kg cocoa, Rotterdam</p>
         </div>
         <ul className="mt-3 space-y-2">
           {CHECKS.map(([label, value], i) => {
@@ -475,23 +475,23 @@ export function HeroScope({ className }: { className?: string }) {
               <li key={label} className="flex items-center gap-2.5 text-[13px]">
                 <span
                   aria-hidden
-                  className={cn("flex h-4 w-4 flex-none items-center justify-center rounded-full border transition-colors duration-300", ok ? "border-[#7CC49A] bg-[#7CC49A]" : "border-white/25")}
+                  className={cn("flex h-4 w-4 flex-none items-center justify-center rounded-full border transition-colors duration-300", ok ? "border-emerald-600 bg-emerald-600" : "border-input")}
                 >
                   {ok && (
                     <svg viewBox="0 0 12 12" className="h-2.5 w-2.5">
-                      <path d="M2.5 6.2 5 8.5l4.5-5" fill="none" stroke="#0D1A15" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                      <path d="M2.5 6.2 5 8.5l4.5-5" fill="none" stroke="#FFFFFF" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
                   )}
                 </span>
-                <span className={cn("flex-1 transition-colors", ok ? "text-[#E9EFEB]" : "text-[#9AAEA3]")}>{label}</span>
-                <span className={cn("tabular-nums transition-opacity duration-300", ok ? "text-[#7CC49A] opacity-100" : "opacity-0")}>{value}</span>
+                <span className={cn("flex-1 transition-colors", ok ? "text-foreground" : "text-muted-foreground")}>{label}</span>
+                <span className={cn("tabular-nums transition-opacity duration-300", ok ? "font-medium text-emerald-700 opacity-100" : "opacity-0")}>{value}</span>
               </li>
             );
           })}
         </ul>
         <span className="sr-only">{done === CHECKS.length ? "All checks passed; shipment declared and locked." : "Checks running."}</span>
       </div>
-      <figcaption className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-[#9AAEA3]">
+      <figcaption className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted-foreground">
         <Key color={MOSS}>Low risk</Key>
         <Key color={GOLD}>Needs evidence</Key>
         <Key color={BRICK}>Blocked</Key>

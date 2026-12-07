@@ -58,11 +58,11 @@ function Sketch({ ring, track, live }: { ring?: [number, number][]; track?: GpsP
   const sy = (y: number) => W - pad - ((y - minY) / span) * (W - 2 * pad);
   const path = (arr: [number, number][], close: boolean) => arr.map((p, i) => `${i ? "L" : "M"}${sx(p[0]).toFixed(1)} ${sy(p[1]).toFixed(1)}`).join(" ") + (close ? " Z" : "");
   return (
-    <svg viewBox={`0 0 ${W} ${W}`} className="h-56 w-full rounded-lg border border-border bg-[#0A1611]" role="img" aria-label="Sketch of the farm boundary and walk">
-      {ring && ring.length > 1 && <path d={path(ring, ring.length > 2)} fill="rgba(233,239,235,0.06)" stroke="rgba(233,239,235,0.85)" strokeWidth="1.6" strokeDasharray="5 4" />}
-      {ring?.map((p, i) => <circle key={i} cx={sx(p[0])} cy={sy(p[1])} r="4" fill="#E3B04B" />)}
-      {track && track.length > 1 && <path d={path(track.map((p) => [p.lon, p.lat]), false)} fill="none" stroke="#E3B04B" strokeWidth="2.2" strokeLinejoin="round" />}
-      {live && <circle cx={sx(live.lon)} cy={sy(live.lat)} r="6" fill="#7CC49A" stroke="#0D1A15" strokeWidth="2" />}
+    <svg viewBox={`0 0 ${W} ${W}`} className="h-56 w-full rounded-lg border border-border bg-secondary" role="img" aria-label="Sketch of the farm boundary and walk">
+      {ring && ring.length > 1 && <path d={path(ring, ring.length > 2)} fill="rgba(16,35,27,0.06)" stroke="rgba(16,35,27,0.85)" strokeWidth="1.6" strokeDasharray="5 4" />}
+      {ring?.map((p, i) => <circle key={i} cx={sx(p[0])} cy={sy(p[1])} r="4" fill="#C8962E" />)}
+      {track && track.length > 1 && <path d={path(track.map((p) => [p.lon, p.lat]), false)} fill="none" stroke="#C8962E" strokeWidth="2.2" strokeLinejoin="round" />}
+      {live && <circle cx={sx(live.lon)} cy={sy(live.lat)} r="6" fill="#3F7A55" stroke="#FFFFFF" strokeWidth="2" />}
     </svg>
   );
 }

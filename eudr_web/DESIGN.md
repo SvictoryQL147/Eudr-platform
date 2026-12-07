@@ -12,31 +12,37 @@ Farm-to-export traceability for African agriculture, starting with EUDR-ready co
 
 The product's one idea: **every bag leads back to a plot that was mapped, walked and screened.** The visuals carry that idea; nothing is decoration.
 
-## 2. Look: the control room
+## 2. Look: daylight
 
-A night survey: dark forest ground, survey gold for action and proof, status colours tuned for a dark ground. Printed and exported evidence switches to white paper and ink.
+A field in daylight: white ground, deep forest green for action and pass, survey gold for the walked trail and proof, and real photographs of Nigerian farms cut to the shape of a plot. Printed and exported evidence uses the same white paper and ink.
 
 ### Colour
 
 | Role | Value | Use |
 |---|---|---|
-| Night (page ground) | `#0D1A15` · `hsl(155 33% 8%)` | page background |
-| Panel | `#12241D` · `hsl(157 33% 11%)` | cards, popovers |
-| Sidebar | `hsl(155 35% 6%)` | app sidebar, bottom bar |
-| Text | `#E9EFEB` | body text |
-| Muted text | `#9AAEA3` | secondary text, labels |
-| Border | `hsl(155 20% 17%)` | hairlines |
-| **Survey gold** | `#E3B04B` | primary action, the walked path, focus ring, "proof" |
-| **Moss** | `#7CC49A` | ready, low risk, done |
-| **Ochre** | `#E3B04B` family | needs attention, needs evidence |
-| **Brick** | `#E07A66` | blocked, high risk, errors |
-| Slate | scale in globals.css | neutral states |
+| White | `#FFFFFF` | public pages, cards, sidebar |
+| Ground | `#F5F8F6` · `hsl(140 20% 97%)` | app background, alternate page bands |
+| Ink | `#10231B` | body text; headings `#0E2F22` |
+| Muted text | `#4D5D55` | secondary text, labels (6.9:1 on white) |
+| Border | `hsl(145 15% 88%)` | hairlines |
+| **Forest** | `#14523A` | primary action, links, active nav, the closing CTA band |
+| **Leaf** | `#E8F1EC` | pills, active nav background, the deadline band |
+| **Survey gold** | `#C8962E` lines / `#8A6516` text | the walked boundary, trace line, plot corners, "proof" |
+| **Moss** | scale in globals.css | ready, low risk, done |
+| **Ochre** | scale in globals.css | needs attention, needs evidence |
+| **Brick** | scale in globals.css | blocked, high risk, errors |
 
 Rules:
-- Gold is for **action and proof only**: the primary button, the walked trail, the trace line where the record is complete, the focus ring. Never gold as decoration.
-- Status always uses moss / ochre / brick, never ad-hoc greens, yellows or reds. Status is never colour alone: it always has a word ("Ready", "Blocked").
-- The `.paper` scope (evidence pack, print) uses white paper, ink text, and the same status words.
-- No violet, no neon, no gradient washes. The one gradient allowed is a faint gold radial glow behind a signature visual.
+- Gold is for **proof only**: walked boundaries, the trace line where the record is complete, plot corners. Gold text uses the darker `gold-ink` so it passes contrast. Actions are forest green.
+- Status always uses moss / ochre / brick with a word ("Ready", "Blocked").
+- The satellite views (map, survey demo) stay dark because they are imagery; their overlays keep the bright status colours.
+- No violet, no neon, no gradient washes.
+
+### Photographs
+
+- Only real Nigerian farms, farmers, beans and warehouses (`public/photos/`). No stock "agritech" imagery, no other countries' sacks or labels.
+- Every photo sits in a `PlotPhoto` frame: an uneven four-sided field. `walked` adds the gold boundary and corner points; use it on the one photo per section that stands for proof. Roadmap crops use `muted`.
+- No captions that explain the picture, and no place names unless the photo was really taken there. Alt text describes what is in it.
 
 ### Type
 
@@ -53,7 +59,7 @@ Rules:
 ### Shape and depth
 
 - Radius 8px (`--radius: 0.5rem`) for cards and inputs; 6px for buttons; plots and fields are irregular polygons, never rounded rectangles.
-- Depth comes from light, not shadow stacks: panels are one step lighter than the ground, with a hairline border. One deep shadow is allowed under a floating signature visual.
+- Depth comes from hairline borders on white, not shadow stacks. One soft shadow is allowed under a floating card (the proof card over the hero photo, the evidence pack).
 
 ## 3. The signatures (what makes it Ala Trace)
 

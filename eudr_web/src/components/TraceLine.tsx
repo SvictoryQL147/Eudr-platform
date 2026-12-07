@@ -19,15 +19,15 @@ export interface Station {
 }
 
 const NODE: Record<Tone, string> = {
-  ok: "border-[#7CC49A] bg-[#7CC49A]",
-  warn: "border-[#E3B04B] bg-[#E3B04B]",
-  bad: "border-[#E07A66] bg-[#E07A66]",
+  ok: "border-emerald-500 bg-emerald-500",
+  warn: "border-gold bg-gold",
+  bad: "border-red-500 bg-red-500",
   empty: "border-muted-foreground/50 bg-background",
 };
 const VALUE: Record<Tone, string> = {
   ok: "text-foreground",
-  warn: "text-[#E3B04B]",
-  bad: "text-[#E07A66]",
+  warn: "text-gold-ink",
+  bad: "text-red-600",
   empty: "text-muted-foreground",
 };
 
@@ -47,7 +47,7 @@ export function TraceLine({ stations, className }: { stations: Station[]; classN
                 aria-hidden
                 className={cn(
                   "absolute left-[7px] top-[18px] h-[calc(100%-4px)] w-0 border-l-2 md:left-[18px] md:top-[7px] md:h-0 md:w-[calc(100%-4px)] md:border-l-0 md:border-t-2",
-                  i < solidUntil ? "border-[#E3B04B]" : "border-dashed border-muted-foreground/35",
+                  i < solidUntil ? "border-gold" : "border-dashed border-muted-foreground/35",
                 )}
               />
             )}

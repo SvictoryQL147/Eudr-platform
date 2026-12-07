@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/analytics";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -31,6 +32,7 @@ export default function RegisterPage() {
       }
       try {
         await google(credential, name);
+        track("sign_up", { method: "google" });
         router.replace("/dashboard");
       } catch (err) {
         setError(err instanceof Error ? err.message : "Google sign-up failed");
@@ -61,6 +63,7 @@ export default function RegisterPage() {
           setError(null);
           try {
             await register(form);
+            track("sign_up", { method: "email" });
             router.replace("/dashboard");
           } catch (err) {
             setError(err instanceof Error ? err.message : "Couldn't create the account");

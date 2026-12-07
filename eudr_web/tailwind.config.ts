@@ -6,8 +6,7 @@ import animate from "tailwindcss-animate";
 const scale = (n: string) =>
   Object.fromEntries([50, 100, 200, 300, 400, 500, 600, 700, 800, 900].map((k) => [k, `rgb(var(--${n}-${k}) / <alpha-value>)`]));
 
-// Status scales read CSS variables (globals.css) so the dark app and the
-// white printed evidence pack can each get a tuned version.
+// Status scales read CSS variables (globals.css).
 const MOSS = scale("moss");
 const OCHRE = scale("ochre");
 const SIENNA = scale("sienna");
@@ -40,6 +39,7 @@ const config: Config = {
           accent: "hsl(var(--sidebar-accent))",
           border: "hsl(var(--sidebar-border))",
         },
+        gold: { DEFAULT: "hsl(var(--gold))", ink: "hsl(var(--gold-ink))" },
         brand: {
           50: "#eff4f1", 100: "#d9e5de", 200: "#b3cbbd", 300: "#86aa95", 400: "#5a866d",
           500: "#3a6a51", 600: "#2a5642", 700: "#1e4a3a", 800: "#183b2f", 900: "#132f26", 950: "#0b1d17",
@@ -65,7 +65,7 @@ const config: Config = {
       },
       boxShadow: {
         card: "none",
-        pop: "0 18px 48px -12px rgba(0,0,0,.65), 0 8px 18px -12px rgba(0,0,0,.5)",
+        pop: "0 18px 48px -16px rgba(16,35,27,.28), 0 6px 16px -10px rgba(16,35,27,.18)",
       },
       keyframes: {
         "fade-up": { from: { opacity: "0", transform: "translateY(4px)" }, to: { opacity: "1", transform: "none" } },

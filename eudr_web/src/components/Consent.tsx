@@ -44,7 +44,7 @@ export function ConsentPicker({
       >
         <input
           type="checkbox"
-          className={cn("mt-0.5 flex-none accent-[#7CC49A]", large ? "h-6 w-6" : "h-5 w-5")}
+          className={cn("mt-0.5 flex-none accent-[#3F7A55]", large ? "h-6 w-6" : "h-5 w-5")}
           checked={agreed}
           onChange={(e) => onMethod(e.target.checked ? defaultMethod : "")}
         />
@@ -68,7 +68,7 @@ export function ConsentPicker({
                     on ? "border-primary bg-primary/10 text-foreground" : "border-border text-muted-foreground hover:bg-accent hover:text-foreground",
                   )}
                 >
-                  <input type="radio" name="consent-method" className="h-4 w-4 accent-[#E3B04B]" checked={on} onChange={() => onMethod(c.value)} />
+                  <input type="radio" name="consent-method" className="h-4 w-4 accent-[#C8962E]" checked={on} onChange={() => onMethod(c.value)} />
                   {c.label}
                 </label>
               );

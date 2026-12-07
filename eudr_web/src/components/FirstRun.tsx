@@ -30,11 +30,11 @@ export function FirstRun({ steps, organization }: { steps: JourneyStep[]; organi
   return (
     <section
       aria-labelledby="firstrun-title"
-      className="relative mb-7 overflow-hidden rounded-xl border border-[#E3B04B]/25 bg-[radial-gradient(90%_120%_at_100%_0%,rgba(227,176,75,0.10),transparent_60%),hsl(var(--card))]"
+      className="relative mb-7 overflow-hidden rounded-xl border border-gold/25 bg-[radial-gradient(90%_120%_at_100%_0%,rgba(200,150,46,0.10),transparent_60%),hsl(var(--card))]"
     >
       <div className="grid grid-cols-1 gap-8 p-6 sm:p-8 lg:grid-cols-[1.1fr_1fr] lg:gap-12">
         <div>
-          <p className="text-sm text-[#E3B04B]">{fresh ? `Welcome to Ala Trace, ${organization}` : `Step ${current + 1} of ${steps.length}`}</p>
+          <p className="text-sm text-gold-ink">{fresh ? `Welcome to Ala Trace, ${organization}` : `Step ${current + 1} of ${steps.length}`}</p>
           <h2 id="firstrun-title" className="mt-2 max-w-[22ch] font-display text-[1.9rem] font-semibold leading-[1.1] sm:text-[2.2rem]">
             {fresh ? "Your first shipment, from farm to port." : step.label}
           </h2>
@@ -76,7 +76,7 @@ export function FirstRun({ steps, organization }: { steps: JourneyStep[]; organi
                     aria-hidden
                     className={cn(
                       "absolute left-[11px] top-6 h-[calc(100%-12px)] border-l-2",
-                      s.done ? "border-[#E3B04B]" : "border-dashed border-muted-foreground/30",
+                      s.done ? "border-gold" : "border-dashed border-muted-foreground/30",
                     )}
                   />
                 )}
@@ -84,8 +84,8 @@ export function FirstRun({ steps, organization }: { steps: JourneyStep[]; organi
                   aria-hidden
                   className={cn(
                     "relative z-10 flex h-6 w-6 flex-none items-center justify-center rounded-full border-2 text-[11px] font-semibold tabular-nums",
-                    state === "done" && "border-[#E3B04B] bg-[#E3B04B] text-[#0D1A15]",
-                    state === "now" && "border-[#E3B04B] bg-background text-[#E3B04B]",
+                    state === "done" && "border-gold bg-gold text-foreground",
+                    state === "now" && "border-gold bg-background text-gold-ink",
                     state === "later" && "border-muted-foreground/40 bg-background text-muted-foreground",
                   )}
                 >

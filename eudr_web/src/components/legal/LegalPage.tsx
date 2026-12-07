@@ -14,8 +14,8 @@ export function Contact() {
 
 export function LegalPage({ title, intro, children }: { title: string; intro: React.ReactNode; children: React.ReactNode }) {
   return (
-    <div className="landing-dark min-h-screen bg-background text-foreground">
-      <header className="border-b border-white/10">
+    <div className="min-h-screen bg-background text-foreground">
+      <header className="border-b border-border">
         <div className="mx-auto flex h-16 max-w-3xl items-center justify-between px-5">
           <Link href="/" aria-label="Ala Trace home">
             <Logo size={26} />
@@ -37,7 +37,7 @@ export function LegalPage({ title, intro, children }: { title: string; intro: Re
         <div className="legal mt-10 space-y-10 text-[16px] leading-[1.7] text-foreground/90 [&_h2]:font-display [&_h2]:text-2xl [&_h2]:font-semibold [&_h2]:text-foreground [&_li]:mt-2 [&_p]:mt-3 [&_ul]:mt-3 [&_ul]:list-disc [&_ul]:pl-5">
           {children}
         </div>
-        <p className="mt-16 border-t border-white/10 pt-6 text-sm text-muted-foreground">
+        <p className="mt-16 border-t border-border pt-6 text-sm text-muted-foreground">
           {COMPANY.name}
           {COMPANY.rc ? `, RC ${COMPANY.rc}` : ""}
           {COMPANY.address ? `, ${COMPANY.address}` : ""}. Questions: <Contact />.

@@ -182,13 +182,13 @@ export function CountUp({ to, className }: { to: number; className?: string }) {
 export function FaqItem({ q, children, dark }: { q: string; children: React.ReactNode; dark?: boolean }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className={dark ? "border-b border-white/10" : "border-b border-stone-200"}>
-      <button onClick={() => setOpen(!open)} type="button" className="flex w-full items-center justify-between gap-6 rounded-sm py-5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E3B04B] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D1A15]" aria-expanded={open}>
-        <span className={cn("text-base font-medium", dark ? "text-white" : "text-stone-900")}>{q}</span>
+    <div className={dark ? "border-b border-white/10" : "border-b border-border"}>
+      <button onClick={() => setOpen(!open)} type="button" className="flex w-full items-center justify-between gap-6 rounded-sm py-5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background" aria-expanded={open}>
+        <span className={cn("text-base font-medium", dark ? "text-white" : "text-foreground")}>{q}</span>
         <span
           className={cn(
             "flex h-7 w-7 flex-none items-center justify-center rounded-full border transition-transform",
-            dark ? "border-white/20 text-white/60" : "border-stone-300 text-stone-500",
+            dark ? "border-white/20 text-white/60" : "border-input text-muted-foreground",
             open && "rotate-45",
           )}
           aria-hidden
@@ -197,7 +197,7 @@ export function FaqItem({ q, children, dark }: { q: string; children: React.Reac
         </span>
       </button>
       <div className={cn("grid transition-[grid-template-rows,opacity] duration-300 motion-reduce:transition-none", open ? "grid-rows-[1fr] pb-5 opacity-100" : "grid-rows-[0fr] opacity-0")}>
-        <div className={cn("overflow-hidden text-[15px] leading-relaxed", dark ? "text-white/60" : "text-stone-600")}>{children}</div>
+        <div className={cn("overflow-hidden text-[15px] leading-relaxed", dark ? "text-white/60" : "text-muted-foreground")}>{children}</div>
       </div>
     </div>
   );

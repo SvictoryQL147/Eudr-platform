@@ -138,11 +138,17 @@ export default function Privacy() {
         </p>
       </section>
 
-      <section>
-        <h2>Cookies</h2>
+      <section id="cookies">
+        <h2>Cookies and analytics</h2>
         <p>
-          Ala Trace uses one essential cookie to keep you signed in. We don&apos;t use advertising or tracking cookies. Maps load tiles from OpenStreetMap,
-          CARTO and Esri, which see your device&apos;s IP address when they send map images.
+          Ala Trace uses one essential cookie to keep you signed in. Maps load tiles from OpenStreetMap, CARTO and Esri, which see your device&apos;s IP
+          address when they send map images.
+        </p>
+        <p>
+          On our public pages only (the home page, sign-in, sign-up, privacy and terms), we use Google Analytics if you choose to allow it. It tells us
+          which pages and adverts lead people to sign up, and is linked to our Google Ads account to measure our adverts. It sets cookies and Google
+          receives your IP address and browser details. It is never loaded inside the app, the field kit or buyer links, so no farmer, farm or
+          shipment data reaches Google. You can change your choice at any time by clearing this site&apos;s data in your browser.
         </p>
       </section>
 
