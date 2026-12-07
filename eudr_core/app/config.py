@@ -17,6 +17,9 @@ class Settings(BaseSettings):
     # Auth. CHANGE jwt_secret in .env before deploying anywhere public.
     jwt_secret: str = "dev-only-change-me-in-env-0123456789abcdef"
     jwt_expires_minutes: int = 60 * 12
+    # "Continue with Google". The OAuth web client ID from Google Cloud
+    # Console (APIs & Services > Credentials). Leave empty to turn it off.
+    google_client_id: str | None = None
     # Browser sessions live in an httpOnly cookie (JavaScript can't read it,
     # so an injected script can't steal it). Secure flag is switched on
     # automatically when app_url starts with https://.

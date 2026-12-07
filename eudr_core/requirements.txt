@@ -16,3 +16,5 @@ boto3==1.35.36
 alembic==1.13.3
 sentry-sdk[fastapi]==2.17.0
 defusedxml==0.7.1
+google-auth==2.63.1
+requests==2.34.2

@@ -109,6 +109,14 @@ class User(Base):
 
 # --- Farmer / Farm -------------------------------------------------------
 
+CONSENT_METHODS = {
+    "signed_form": "Signed consent form",
+    "thumbprint": "Thumbprint on consent form",
+    "verbal_recorded": "Verbal consent, recorded",
+    "digital": "Agreed on a phone or tablet",
+}
+
+
 class Farmer(Base):
     __tablename__ = "farmers"
 
@@ -120,6 +128,17 @@ class Farmer(Base):
     community: Mapped[str | None] = mapped_column(String(255), nullable=True)
     state: Mapped[str | None] = mapped_column(String(128), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+    # Consent to collect and share this farmer's data (NDPA). method is one
+    # of CONSENT_METHODS; withdrawal is recorded, never deleted.
+    consent_given_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    consent_method: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    consent_recorded_by_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    consent_withdrawn_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    # Set once the farmer's name, phone and ID have been removed on request.
+    anonymised_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    client_ref: Mapped[str | None] = mapped_column(String(64), nullable=True)  # id from an offline phone
+    external_ref: Mapped[str | None] = mapped_column(String(128), nullable=True)  # customer's own code
 
     farms: Mapped[list["Farm"]] = relationship(back_populates="farmer")
 
@@ -137,6 +156,8 @@ class Farm(Base):
     # force at the DB layer and lose visibility into.
     polygon: Mapped[str | None] = mapped_column(Geometry("POLYGON", srid=4326), nullable=True)
     area_hectares: Mapped[float | None] = mapped_column(Float, nullable=True)
+    client_ref: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    external_ref: Mapped[str | None] = mapped_column(String(128), nullable=True)
 
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
@@ -501,6 +522,7 @@ class BoundaryWalk(Base):
     mock_location: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
     step_count: Mapped[int | None] = mapped_column(Integer, nullable=True)
     checks: Mapped[list] = mapped_column(JSON)
+    client_ref: Mapped[str | None] = mapped_column(String(64), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 

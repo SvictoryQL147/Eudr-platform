@@ -100,7 +100,8 @@ def main() -> int:
     farms, inputs = [], []
     for i, (name, plot, lat, lon, d) in enumerate(PLOTS):
         farmer = post("/api/v1/farmers", {"full_name": name, "national_id_number": f"SAMPLE-NIN-{i}000{i}",
-                                          "phone_number": f"+2348000000{i}0", "community": "Idanre, Ondo State"})["id"]
+                                          "phone_number": f"+2348000000{i}0", "community": "Idanre, Ondo State",
+                                          "consent_method": "signed_form"})["id"]
         post("/api/v1/documents", {"document_type": "farmer_id", "linked_to_type": "farmer", "linked_to_id": farmer,
                                    "object_key": f"sample-id-card-{i}"})
         post("/api/v1/documents", {"document_type": "land_title", "linked_to_type": "farmer", "linked_to_id": farmer,

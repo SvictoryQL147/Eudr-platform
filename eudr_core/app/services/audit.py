@@ -20,14 +20,14 @@ from sqlalchemy.orm import Session
 
 from app.models import core as m
 
-_SKIP_FIELDS = {"geometry", "password_hash", "session_version", "created_at", "uploaded_at", "last_login_at",
+_SKIP_FIELDS = {"client_ref", "geometry", "password_hash", "session_version", "created_at", "uploaded_at", "last_login_at",
                 "extracted_fields", "extraction_confidence", "computed_at", "updated_at",
                 "done_count", "status_detail", "evidence_pack", "geojson", "track", "checks", "token_hash",
                 "view_count", "last_viewed_at"}
 
 
 # Personal data the log records as changed, but only by its last 4 characters.
-_MASKED_FIELDS = {"national_id_number"}
+_MASKED_FIELDS = {"national_id_number", "phone_number"}
 
 
 def _mask(v):

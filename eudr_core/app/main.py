@@ -15,11 +15,13 @@ from app.api.routes.documents import router as documents_router
 from app.api.routes.farmers import router as farmers_router
 from app.api.routes.farms import router as farms_router
 from app.api.routes.harvests import collections_router, harvests_router
+from app.api.routes.imports import router as imports_router
 from app.api.routes.screening import router as screening_router
 from app.api.routes.walks import router as walks_router
 from app.api.routes.shares import public_router as shares_public_router
 from app.api.routes.shares import router as shares_router
 from app.api.routes.shipments import router as shipments_router
+from app.api.routes.sync import router as sync_router
 from app.config import get_settings
 from app.database import SessionLocal
 from app.services import audit as _audit  # noqa: F401  (registers the audit hook)
@@ -103,6 +105,8 @@ for router in (
     walks_router,
     shares_router,
     shares_public_router,
+    imports_router,
+    sync_router,
 ):
     app.include_router(router)
 

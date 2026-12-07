@@ -88,7 +88,8 @@ def _out(w: models.BoundaryWalk, farm: models.Farm, with_track: bool = False) ->
 
 
 def _record(db: Session, farm: models.Farm, user: models.User, source: str, points: list[TrackPoint],
-            agent_user_id: str | None, mock_location: bool | None, step_count: int | None) -> models.BoundaryWalk:
+            agent_user_id: str | None, mock_location: bool | None, step_count: int | None,
+            client_ref: str | None = None) -> models.BoundaryWalk:
     if farm.polygon is None:
         raise HTTPException(status_code=422, detail="Map this farm's boundary before checking a walk against it")
     if agent_user_id:
@@ -122,6 +123,7 @@ def _record(db: Session, farm: models.Farm, user: models.User, source: str, poin
         mock_location=mock_location,
         step_count=step_count,
         checks=[c.__dict__ for c in result.checks],
+        client_ref=client_ref,
     )
     db.add(walk)
     db.commit()

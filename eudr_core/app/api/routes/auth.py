@@ -24,6 +24,7 @@ from app.schemas.core import (
     AcceptInviteIn,
     ChangePasswordIn,
     ForgotPasswordIn,
+    GoogleSignInIn,
     InviteIn,
     InviteInfoOut,
     InviteOut,
@@ -58,7 +59,8 @@ def _pending_invites(db: Session, user_ids: list[str]) -> set[str]:
 
 def _user_out(u: models.User, pending: set[str] | None = None) -> UserOut:
     out = UserOut.model_validate(u)
-    out.has_login = u.password_hash is not None
+    # Google-only accounts have no password but have signed in.
+    out.has_login = u.password_hash is not None or u.last_login_at is not None
     out.invite_pending = pending is not None and str(u.id) in pending
     return out
 
@@ -132,6 +134,82 @@ def login(payload: LoginIn, request: Request, response: Response, db: Session = 
     db.flush()
     db.info["audit_disabled"] = False
     audit.record(db, "auth.login", "Signed in", actor=user, entity_type="user", entity_id=str(user.id))
+    db.commit()
+    db.refresh(user)
+    return _signed_in(user, db, settings, response)
+
+
+def _verify_google(credential: str, settings: Settings) -> dict:
+    """Checks the ID token's signature, audience, issuer and expiry with
+    Google's public keys. Returns its claims."""
+    if not settings.google_client_id:
+        raise HTTPException(status_code=404, detail="Google sign-in isn't set up on this server")
+    from google.auth.transport import requests as google_requests
+    from google.oauth2 import id_token
+
+    try:
+        claims = id_token.verify_oauth2_token(credential, google_requests.Request(), settings.google_client_id)
+    except ValueError:
+        raise HTTPException(status_code=401, detail="Google sign-in failed. Try again.")
+    if claims.get("iss") not in ("accounts.google.com", "https://accounts.google.com"):
+        raise HTTPException(status_code=401, detail="Google sign-in failed. Try again.")
+    if not claims.get("email") or not claims.get("email_verified"):
+        raise HTTPException(status_code=401, detail="Your Google account's email isn't verified")
+    return claims
+
+
+@router.post("/google", response_model=TokenOut)
+def google_sign_in(payload: GoogleSignInIn, request: Request, response: Response, db: Session = Depends(get_db),
+                   settings: Settings = Depends(get_settings)):
+    """Signs in with a Google account whose verified email matches a user.
+    With organization_name and no matching user, creates a new company
+    account with this person as its admin (no password; they can set one
+    later with "Forgot password")."""
+    ip = client_ip(request)
+    db.info["ip"] = ip
+    claims = _verify_google(payload.credential, settings)
+    email_addr = claims["email"].strip().lower()
+    check_login_allowed(db, settings, email_addr, ip)
+    user = db.query(models.User).filter(func.lower(models.User.email) == email_addr).first()
+
+    if user is None:
+        if not payload.organization_name:
+            raise HTTPException(status_code=404, detail="no_account")
+        org = models.Organization(name=payload.organization_name.strip())
+        db.add(org)
+        db.flush()
+        user = models.User(
+            organization_id=org.id,
+            name=(claims.get("name") or email_addr.split("@")[0]).strip()[:255],
+            email=email_addr,
+            role=models.UserRole.ADMIN,
+            password_hash=None,
+            is_active=True,
+            last_login_at=datetime.now(timezone.utc),
+        )
+        db.add(user)
+        db.flush()
+        db.info["actor"] = user
+        db.commit()
+        db.refresh(user)
+        return _signed_in(user, db, settings, response)
+
+    if payload.organization_name:
+        raise HTTPException(status_code=409, detail="An account with this email already exists. Sign in instead.")
+    if not user.is_active:
+        record_attempt(db, email_addr, ip, "login", False)
+        db.commit()
+        raise HTTPException(status_code=401, detail="This account has been deactivated")
+    record_attempt(db, email_addr, ip, "login", True)
+    db.info["audit_disabled"] = True
+    user.last_login_at = datetime.now(timezone.utc)
+    # A pending invitation is answered by proving the email with Google.
+    db.query(models.AuthToken).filter(
+        models.AuthToken.user_id == user.id, models.AuthToken.purpose == "invite", models.AuthToken.used_at.is_(None)
+    ).update({"used_at": datetime.now(timezone.utc)}, synchronize_session=False)
+    db.flush()
+    db.info["audit_disabled"] = False
+    audit.record(db, "auth.login", "Signed in with Google", actor=user, entity_type="user", entity_id=str(user.id))
     db.commit()
     db.refresh(user)
     return _signed_in(user, db, settings, response)

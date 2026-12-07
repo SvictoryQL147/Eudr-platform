@@ -6,6 +6,13 @@ from pydantic import BaseModel, Field, field_validator
 # --- Auth / Users ---------------------------------------------------------
 
 
+class GoogleSignInIn(BaseModel):
+    # The ID token Google's sign-in button hands the browser.
+    credential: str = Field(min_length=20, max_length=4096)
+    # Only when creating a new company account with Google.
+    organization_name: str | None = Field(default=None, min_length=2, max_length=255)
+
+
 class RegisterIn(BaseModel):
     organization_name: str = Field(min_length=2, max_length=255)
     name: str = Field(min_length=2, max_length=255)
@@ -155,11 +162,20 @@ class UserCreate(BaseModel):
 class FarmerCreate(BaseModel):
     # Ignored if sent: the organization always comes from the signed-in user.
     organization_id: str | None = None
-    full_name: str = Field(min_length=2)
-    phone_number: str | None = None
-    national_id_number: str | None = None
-    community: str | None = None
-    state: str | None = None
+    full_name: str = Field(min_length=2, max_length=255)
+    phone_number: str | None = Field(default=None, max_length=64)
+    national_id_number: str | None = Field(default=None, max_length=128)
+    community: str | None = Field(default=None, max_length=255)
+    state: str | None = Field(default=None, max_length=128)
+    # How the farmer agreed to their data being collected and shared.
+    consent_method: str | None = None
+    consent_given_at: datetime | None = None
+    external_ref: str | None = Field(default=None, max_length=128)
+
+
+class ConsentIn(BaseModel):
+    method: str
+    given_at: datetime | None = None
 
 
 class FarmerUpdate(BaseModel):
@@ -178,6 +194,12 @@ class FarmerOut(BaseModel):
     community: str | None = None
     state: str | None = None
     created_at: datetime | None = None
+    consent_given_at: datetime | None = None
+    consent_method: str | None = None
+    consent_recorded_by_name: str | None = None
+    consent_withdrawn_at: datetime | None = None
+    anonymised_at: datetime | None = None
+    external_ref: str | None = None
     model_config = {"from_attributes": True}
 
 

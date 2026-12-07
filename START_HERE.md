@@ -77,8 +77,28 @@ In Vercel → Project → Settings → Environment Variables, add:
 | `EUDR_WHISP_TIMEOUT_SECONDS` | `250` (must stay below the 300-second function limit in vercel.json) |
 | `EUDR_PUBLIC_API_DOCS` | leave unset. In production `/docs` is hidden; set `true` only if you want the API docs public |
 | `NEXT_PUBLIC_APP_NAME` | `Ala Trace` |
+| `EUDR_GOOGLE_CLIENT_ID` and `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | the same Google OAuth Web client ID, for "Continue with Google" (see below). Leave both unset to hide the button |
 
 Remove `EUDR_STORAGE_DIR` and any `NEXT_PUBLIC_API_URL`.
+
+Optional, once CAC registration is done (shown on the privacy policy and terms pages):
+
+| Variable | Value |
+| --- | --- |
+| `NEXT_PUBLIC_COMPANY_NAME` | e.g. `Ala Trace Ltd` |
+| `NEXT_PUBLIC_COMPANY_RC` | your RC number |
+| `NEXT_PUBLIC_COMPANY_ADDRESS` | registered office address |
+| `NEXT_PUBLIC_CONTACT_EMAIL` | the inbox customers and farmers can write to |
+
+### Continue with Google
+
+1. Go to console.cloud.google.com, create a project (e.g. "Ala Trace"), then **APIs & Services → OAuth consent screen**: choose External, app name Ala Trace, your support email, and add links to your privacy policy and terms.
+2. **APIs & Services → Credentials → Create credentials → OAuth client ID → Web application.**
+3. Under **Authorised JavaScript origins** add `https://alatrace.app` and `http://localhost:3000`. No redirect URI is needed.
+4. Copy the client ID (it ends in `.apps.googleusercontent.com`) into both variables above on Vercel, and into `eudr_core/.env` (`EUDR_GOOGLE_CLIENT_ID=`) and `eudr_web/.env.local` (`NEXT_PUBLIC_GOOGLE_CLIENT_ID=`) for local testing. Redeploy so the web app picks it up.
+5. Publish the consent screen (move it from Testing to In production) so anyone can sign in, not only test users.
+
+The client ID is not a secret. There is no client secret to store: the API checks each Google token's signature with Google's public keys.
 
 Then update the Neon database **from your laptop** (point it at Neon's unpooled URL for this one command):
 
@@ -129,6 +149,13 @@ python -m scripts.seed_compliant
 
 Sign in at http://localhost:3000 with `compliant@alatrace.test` / `sample-password-2026` and open shipment **ALA-SAMPLE-0001** (100/100, not yet declared). Then assess risk, declare, make a buyer link, open it in a private window, send a DDS reference as the buyer, use it, and revoke the link. Run the script again for a fresh shipment. Its deforestation results are sample data written straight into the database.
 
+## Field kit, imports and consent
+
+- **Field kit** (`/field`, also in the sidebar): a phone page for field agents that works without signal. Register farmers with consent, map a farm by standing on each corner, and walk its boundary with GPS. Everything is saved on the phone and sent when there's signal. Sign in once while online. On Android, Chrome's menu > Add to home screen installs it like an app.
+- **Import** (`/import`): upload farmers as a CSV (download the template on the page) and farm boundaries as GeoJSON or KML. You see every row's result before anything is saved; uploading the same file again skips rows already imported.
+- **Consent and personal data:** each farmer's page shows whether consent is recorded and lets you record or withdraw it. Admins can download everything held on a farmer and remove their name, phone and ID on request (farms and quantities stay as shipment evidence).
+- **Privacy policy and terms:** at `/privacy` and `/terms`, linked from the landing page and sign-up. Have a lawyer read them before you rely on them.
+
 ## Boundary walks (WalkProof)
 
 Extra proof that a plot's boundary was physically walked. It never changes the readiness score.
@@ -141,7 +168,7 @@ A file without timestamps (a boundary traced on a computer) or with poor GPS und
 
 ## Common snags
 
-- **After this update:** run `python -m scripts.migrate` (adds updates `0004` declarations and waivers, `0005` boundary walks, and `0006` risk assessments and buyer links), locally and against Neon, and `pip install -r requirements.txt` (adds `defusedxml`).
+- **After this update:** run `python -m scripts.migrate` (adds updates `0004` declarations and waivers, `0005` boundary walks, `0006` risk assessments and buyer links, and `0007` farmer consent, imports and offline sync), locally and against Neon, and `pip install -r requirements.txt` (adds `defusedxml`).
 - **Database update 0003 printed "unique index NOT created"**: a batch is in two shipments. Remove it from one of them, then run `python -m scripts.migrate` again.
 - **Deforestation shows "only a DEMO screening result"**: demo results no longer count once screening is real. Run **Screen this plot** again with Whisp switched on.
 - **Backend won't start on Vercel: "EUDR_JWT_SECRET is missing…"**: add `EUDR_JWT_SECRET` in Vercel → Settings → Environment Variables and redeploy.
