@@ -4,6 +4,7 @@ import { DeadlineClock, WalkCompare } from "@/components/landing/ControlRoom";
 import { FaqItem } from "@/components/landing/Interactive";
 import { EvidenceSample } from "@/components/site/EvidenceSample";
 import { BTN_OUTLINE, BTN_PRIMARY, CtaBand } from "@/components/site/Blocks";
+import { Contours } from "@/components/site/Contours";
 import { PlotPhoto } from "@/components/site/PlotPhoto";
 import { CHECK_HREF, SiteShell } from "@/components/site/SiteShell";
 
@@ -67,8 +68,9 @@ export default function Landing() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }} />
 
       {/* hero */}
-      <section className="overflow-hidden">
-        <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-5 pb-16 pt-10 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16 lg:pb-24 lg:pt-16">
+      <section className="relative overflow-hidden">
+        <Contours className="pointer-events-none absolute inset-0 h-full w-full text-primary/[0.07]" />
+        <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-5 pb-16 pt-10 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16 lg:pb-24 lg:pt-16">
           <div>
             <p className="inline-flex rounded-full bg-accent px-3.5 py-1.5 text-sm font-medium text-primary">Built in Lagos, starting with EUDR-ready cocoa</p>
             <h1 className="mt-6 max-w-[14ch] font-display text-[2.8rem] font-semibold leading-[1.03] tracking-[-0.015em] text-[#0E2F22] sm:text-[4rem]">
@@ -183,39 +185,42 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* WalkProof */}
-      <section className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-14 px-5 py-20 sm:px-8 lg:grid-cols-[1.1fr_1fr] lg:py-24">
-        <div className="rounded-xl border border-border bg-white p-6">
-          <WalkCompare />
-          <div className="mt-4 grid grid-cols-3 gap-4 border-t border-border pt-4 text-sm">
-            {[
-              ["98.6%", "boundary overlap"],
-              ["3.1 m", "average GPS accuracy"],
-              ["14 min", "walking time"],
-            ].map(([v, l]) => (
-              <div key={l}>
-                <p className="font-display text-2xl font-semibold tabular-nums">{v}</p>
-                <p className="text-xs text-muted-foreground">{l}</p>
-              </div>
-            ))}
+      {/* WalkProof: the page's one dark moment */}
+      <section className="relative overflow-hidden bg-[#0E2F22] text-white">
+        <Contours className="pointer-events-none absolute inset-0 h-full w-full text-white/[0.06]" />
+        <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-14 px-5 py-20 sm:px-8 lg:grid-cols-[1.1fr_1fr] lg:py-28">
+          <div className="rounded-xl border border-white/10 bg-white/[0.03] p-6">
+            <WalkCompare tone="dark" />
+            <div className="mt-4 grid grid-cols-3 gap-4 border-t border-white/10 pt-4 text-sm">
+              {[
+                ["98.6%", "boundary overlap"],
+                ["3.1 m", "average GPS accuracy"],
+                ["14 min", "walking time"],
+              ].map(([v, l]) => (
+                <div key={l}>
+                  <p className="font-display text-2xl font-semibold tabular-nums text-white">{v}</p>
+                  <p className="text-xs text-white/65">{l}</p>
+                </div>
+              ))}
+            </div>
+            <p className="mt-3 text-xs text-white/65">Sample walk</p>
           </div>
-          <p className="mt-3 text-xs text-muted-foreground">Sample walk</p>
-        </div>
-        <div>
-          <p className="text-sm font-semibold text-gold-ink">WalkProof</p>
-          <h2 className="mt-3 font-display text-[2.3rem] font-semibold leading-[1.1] text-[#0E2F22]">A boundary someone actually walked.</h2>
-          <p className="mt-5 max-w-[48ch] leading-relaxed text-muted-foreground">
-            Anyone can draw a shape on a map. A field agent walks each plot with GPS, and {APP} checks the track against the drawing for overlap, walking speed,
-            timing and signal accuracy. Faked or copied tracks don&apos;t pass.
-          </p>
-          <p className="mt-4 max-w-[48ch] leading-relaxed text-muted-foreground">
-            It closes the gap buyers worry about most: cocoa arriving through buying agents from plots nobody can vouch for.
-          </p>
+          <div>
+            <p className="text-sm font-semibold text-[#E3B04B]">WalkProof</p>
+            <h2 className="mt-3 font-display text-[2.3rem] font-semibold leading-[1.1] sm:text-[2.6rem]">A boundary someone actually walked.</h2>
+            <p className="mt-5 max-w-[48ch] leading-relaxed text-white/75">
+              Anyone can draw a shape on a map. A field agent walks each plot with GPS, and {APP} checks the track against the drawing for overlap, walking
+              speed, timing and signal accuracy. Faked or copied tracks don&apos;t pass.
+            </p>
+            <p className="mt-4 max-w-[48ch] leading-relaxed text-white/75">
+              It closes the gap buyers worry about most: cocoa arriving through buying agents from plots nobody can vouch for.
+            </p>
+          </div>
         </div>
       </section>
 
       {/* crops */}
-      <section id="crops" className="scroll-mt-20 border-t border-border bg-background">
+      <section id="crops" className="scroll-mt-20 bg-background">
         <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8 lg:py-24">
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_1fr] lg:items-end lg:gap-16">
             <h2 className="max-w-[18ch] font-display text-[2.3rem] font-semibold leading-[1.1] text-[#0E2F22]">Cocoa first. Every crop that grows on a plot, next.</h2>

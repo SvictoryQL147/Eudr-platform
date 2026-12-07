@@ -4,11 +4,16 @@ import { CtaBand, PageIntro } from "@/components/site/Blocks";
 import { PlotPhoto } from "@/components/site/PlotPhoto";
 import { SiteShell } from "@/components/site/SiteShell";
 
+const TITLE = "How it works | Ala Trace";
+const DESCRIPTION =
+  "How Ala Trace takes a Nigerian cocoa shipment from farmer registration to a declared EUDR evidence pack: consent, GPS boundary walks, satellite screening, collections and the buyer hand-over.";
+
 export const metadata: Metadata = {
   title: "How it works",
-  description:
-    "How Ala Trace takes a Nigerian cocoa shipment from farmer registration to a declared EUDR evidence pack: consent, GPS boundary walks, satellite screening, collections and the buyer hand-over.",
+  description: DESCRIPTION,
   alternates: { canonical: "/how-it-works" },
+  openGraph: { title: TITLE, description: DESCRIPTION, url: "/how-it-works", siteName: "Ala Trace", type: "website", locale: "en_NG" },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
 };
 
 const STEPS = [

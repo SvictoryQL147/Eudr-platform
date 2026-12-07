@@ -4,11 +4,16 @@ import { EvidenceSample } from "@/components/site/EvidenceSample";
 import { PlotPhoto } from "@/components/site/PlotPhoto";
 import { SiteShell } from "@/components/site/SiteShell";
 
+const TITLE = "For EU buyers | Ala Trace";
+const DESCRIPTION =
+  "What EU cocoa importers receive from Nigerian suppliers on Ala Trace: plot GeoJSON checked against the EU Information System's rules, a locked evidence pack and a private link with no account to create.";
+
 export const metadata: Metadata = {
   title: "For EU buyers",
-  description:
-    "What EU cocoa importers receive from Nigerian suppliers on Ala Trace: plot GeoJSON checked against the EU Information System's rules, a locked evidence pack and a private link with no account to create.",
+  description: DESCRIPTION,
   alternates: { canonical: "/buyers" },
+  openGraph: { title: TITLE, description: DESCRIPTION, url: "/buyers", siteName: "Ala Trace", type: "website", locale: "en_NG" },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
 };
 
 const RECEIVE = [

@@ -3,10 +3,16 @@ import { CtaBand, PageIntro } from "@/components/site/Blocks";
 import { PlotPhoto } from "@/components/site/PlotPhoto";
 import { SiteShell } from "@/components/site/SiteShell";
 
+const TITLE = "About | Ala Trace";
+const DESCRIPTION =
+  "Ala Trace is a Lagos-built traceability platform that helps Nigerian smallholder farms and exporters prove where their produce grew.";
+
 export const metadata: Metadata = {
   title: "About",
-  description: "Ala Trace is a Lagos-built traceability platform that helps Nigerian smallholder farms and exporters prove where their produce grew.",
+  description: DESCRIPTION,
   alternates: { canonical: "/about" },
+  openGraph: { title: TITLE, description: DESCRIPTION, url: "/about", siteName: "Ala Trace", type: "website", locale: "en_NG" },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
 };
 
 const CONTACT = process.env.NEXT_PUBLIC_CONTACT_EMAIL;

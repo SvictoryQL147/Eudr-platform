@@ -216,20 +216,22 @@ export function DeadlineClock() {
 }
 
 /** The drawn boundary against the walked track, for the WalkProof section. */
-export function WalkCompare() {
+export function WalkCompare({ tone = "light" }: { tone?: "light" | "dark" }) {
+  const ink = tone === "dark" ? "233,239,235" : "16,35,27";
+  const gold = tone === "dark" ? "#E3B04B" : GOLD;
   return (
     <svg viewBox="0 0 420 320" className="h-auto w-full" role="img" aria-label="A drawn plot boundary with the GPS track of the walk around it laid on top. The track follows the boundary closely.">
       {Array.from({ length: 5 }, (_, i) => (
-        <line key={`v${i}`} x1={(i + 1) * 70} y1="0" x2={(i + 1) * 70} y2="320" stroke="rgba(16,35,27,0.05)" />
+        <line key={`v${i}`} x1={(i + 1) * 70} y1="0" x2={(i + 1) * 70} y2="320" stroke={`rgba(${ink},0.07)`} />
       ))}
       {Array.from({ length: 4 }, (_, i) => (
-        <line key={`h${i}`} x1="0" y1={(i + 1) * 64} x2="420" y2={(i + 1) * 64} stroke="rgba(16,35,27,0.05)" />
+        <line key={`h${i}`} x1="0" y1={(i + 1) * 64} x2="420" y2={(i + 1) * 64} stroke={`rgba(${ink},0.07)`} />
       ))}
-      <polygon points="60,70 300,40 360,250 90,280" fill="rgba(16,35,27,0.04)" stroke="rgba(16,35,27,0.8)" strokeWidth="1.6" strokeDasharray="6 5" />
+      <polygon points="60,70 300,40 360,250 90,280" fill={`rgba(${ink},0.04)`} stroke={`rgba(${ink},0.8)`} strokeWidth="1.6" strokeDasharray="6 5" />
       <path
         d="M63 74 L120 66 L182 58 L240 50 L297 44 L310 88 L324 136 L338 186 L356 247 L290 255 L222 263 L156 271 L93 277 L84 224 L76 172 L68 120 Z"
         fill="rgba(200,150,46,0.08)"
-        stroke={GOLD}
+        stroke={gold}
         strokeWidth="2.4"
         strokeLinejoin="round"
       />
@@ -243,10 +245,10 @@ export function WalkCompare() {
         [93, 277],
         [76, 172],
       ].map(([x, y]) => (
-        <circle key={`${x}-${y}`} cx={x} cy={y} r="3" fill={GOLD} />
+        <circle key={`${x}-${y}`} cx={x} cy={y} r="3" fill={gold} />
       ))}
-      <text x="70" y="58" fill="rgba(16,35,27,0.6)" fontSize="11" fontFamily="IBM Plex Sans, sans-serif">Drawn boundary</text>
-      <text x="300" y="282" fill={GOLD} fontSize="11" fontFamily="IBM Plex Sans, sans-serif">GPS walk</text>
+      <text x="64" y="50" fill={`rgba(${ink},0.7)`} fontSize="11" fontFamily="IBM Plex Sans, sans-serif">Drawn boundary</text>
+      <text x="300" y="282" fill={gold} fontSize="11" fontFamily="IBM Plex Sans, sans-serif">GPS walk</text>
     </svg>
   );
 }

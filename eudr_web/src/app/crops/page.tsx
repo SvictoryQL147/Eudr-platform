@@ -4,11 +4,16 @@ import { CtaBand, PageIntro } from "@/components/site/Blocks";
 import { PlotPhoto } from "@/components/site/PlotPhoto";
 import { CHECK_HREF, SiteShell } from "@/components/site/SiteShell";
 
+const TITLE = "Crops | Ala Trace";
+const DESCRIPTION =
+  "Ala Trace traces cocoa today, with rubber and palm oil ready to switch on, and coffee, cashew, sesame, ginger, shea and hibiscus on the roadmap for Nigerian farm exports.";
+
 export const metadata: Metadata = {
   title: "Crops",
-  description:
-    "Ala Trace traces cocoa today, with rubber and palm oil ready to switch on, and coffee, cashew, sesame, ginger, shea and hibiscus on the roadmap for Nigerian farm exports.",
+  description: DESCRIPTION,
   alternates: { canonical: "/crops" },
+  openGraph: { title: TITLE, description: DESCRIPTION, url: "/crops", siteName: "Ala Trace", type: "website", locale: "en_NG" },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
 };
 
 const ROWS = [
