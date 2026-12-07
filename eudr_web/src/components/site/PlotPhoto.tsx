@@ -5,6 +5,8 @@ import { cn } from "@/lib/utils";
  * A photo cut to the shape of a farm plot. Each frame is a slightly uneven
  * four-sided field, like a boundary walked with GPS; `walked` draws that
  * boundary in survey gold with its corner points.
+ * Photos load straight from /public (unoptimized): the image resizer fails
+ * behind this Vercel multi-service setup, and the files are already small.
  */
 const SHAPES = [
   [[4, 3], [97, 0], [100, 94], [2, 100]],
@@ -40,7 +42,7 @@ export function PlotPhoto({
   return (
     <div className={cn("relative", className)}>
       <div className="absolute inset-0 bg-accent" style={{ clipPath: clip }}>
-        <Image src={src} alt={alt} fill priority={priority} sizes={sizes} className={cn("object-cover", muted && "saturate-[.55]")} />
+        <Image src={src} alt={alt} fill unoptimized priority={priority} sizes={sizes} className={cn("object-cover", muted && "saturate-[.55]")} />
       </div>
       {walked && (
         <svg aria-hidden viewBox="0 0 100 100" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 h-full w-full overflow-visible">
