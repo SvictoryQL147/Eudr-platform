@@ -58,7 +58,6 @@ export default function HowItWorks() {
   return (
     <SiteShell>
       <PageIntro
-        kicker="How it works"
         title="Four steps from a farmer's name to a declared shipment."
         aside={
           <PlotPhoto
@@ -118,8 +117,8 @@ export default function HowItWorks() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-5 py-20 sm:px-8">
-        <h2 className="max-w-[26ch] font-display text-[2.1rem] font-semibold leading-[1.1] text-[#0E2F22]">Held to an auditor&apos;s standard</h2>
+      <section className="mx-auto max-w-7xl px-5 py-14 sm:px-8">
+        <h2 className="max-w-[26ch] font-display text-[2.1rem] font-semibold leading-[1.1] text-[#0E2F22]">Records and controls</h2>
         <dl className="mt-10 grid grid-cols-1 gap-x-16 md:grid-cols-2">
           {FEATURES.map(([t, b]) => (
             <div key={t} className="border-t border-border py-6">

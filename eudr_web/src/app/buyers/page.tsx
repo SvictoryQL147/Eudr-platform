@@ -34,7 +34,6 @@ export default function Buyers() {
   return (
     <SiteShell>
       <PageIntro
-        kicker="For EU importers and traders"
         title="Plot-level evidence from Nigeria, in the form you file."
         aside={
           <PlotPhoto
@@ -52,7 +51,7 @@ export default function Buyers() {
         </p>
       </PageIntro>
 
-      <section className="mx-auto grid max-w-7xl grid-cols-1 gap-14 px-5 py-20 sm:px-8 lg:grid-cols-[1fr_1.2fr] lg:gap-20">
+      <section className="mx-auto grid max-w-7xl grid-cols-1 gap-14 px-5 py-14 sm:px-8 lg:grid-cols-[1fr_1.2fr] lg:gap-20">
         <div>
           <h2 className="font-display text-[2.1rem] font-semibold leading-[1.1] text-[#0E2F22]">What you receive</h2>
           <p className="mt-4 max-w-[44ch] leading-relaxed text-muted-foreground">Your supplier declares the shipment and sends you one link.</p>

@@ -72,13 +72,11 @@ export default function Landing() {
         <Contours className="pointer-events-none absolute inset-0 h-full w-full text-primary/[0.07]" />
         <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-5 pb-16 pt-10 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16 lg:pb-24 lg:pt-16">
           <div>
-            <p className="inline-flex rounded-full bg-accent px-3.5 py-1.5 text-sm font-medium text-primary">Built in Lagos, starting with EUDR-ready cocoa</p>
-            <h1 className="mt-6 max-w-[14ch] font-display text-[2.8rem] font-semibold leading-[1.03] tracking-[-0.015em] text-[#0E2F22] sm:text-[4rem]">
+            <h1 className="max-w-[14ch] font-display text-[2.8rem] font-semibold leading-[1.03] tracking-[-0.015em] text-[#0E2F22] sm:text-[4rem]">
               Every bag of cocoa, traced to the farm it grew on.
             </h1>
             <p className="mt-6 max-w-[50ch] text-[17px] leading-relaxed text-muted-foreground">
-              {APP} maps and walks every plot behind a shipment, screens it for forest loss since 2020, and hands your EU buyer an evidence pack they can file
-              first time.
+              {APP} maps and walks every plot behind a shipment, screens it for forest loss since 2020, and hands your EU buyer an evidence pack they can file.
             </p>
             <div className="mt-9 flex flex-wrap gap-3">
               <a href={CHECK_HREF} data-track="generate_lead" className={BTN_PRIMARY}>
@@ -88,7 +86,7 @@ export default function Landing() {
                 See how it works
               </Link>
             </div>
-            <p className="mt-6 text-sm text-muted-foreground">Works offline in the field. Nothing to install.</p>
+            <p className="mt-6 text-sm text-muted-foreground">Built in Lagos, starting with EUDR-ready cocoa. Works offline in a phone browser, with no app to install.</p>
           </div>
 
           <div className="relative pb-10 pl-0 sm:pl-8">
@@ -135,7 +133,7 @@ export default function Landing() {
       </section>
 
       {/* journey */}
-      <section className="mx-auto max-w-7xl px-5 py-20 sm:px-8 lg:py-24">
+      <section className="mx-auto max-w-7xl px-5 pb-16 pt-14 sm:px-8 lg:pb-20 lg:pt-16">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <h2 className="max-w-[20ch] font-display text-[2.3rem] font-semibold leading-[1.1] text-[#0E2F22]">From the farm in Ondo to the port in Apapa.</h2>
           <Link href="/how-it-works" className="text-[15px] font-semibold text-primary underline-offset-4 hover:underline">
@@ -156,12 +154,12 @@ export default function Landing() {
 
       {/* the evidence pack */}
       <section className="border-y border-border bg-background">
-        <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-14 px-5 py-20 sm:px-8 lg:grid-cols-[1fr_1.3fr] lg:py-24">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-14 px-5 py-20 sm:px-8 lg:grid-cols-[1fr_1.3fr] lg:py-32">
           <div>
-            <h2 className="font-display text-[2.3rem] font-semibold leading-[1.1] text-[#0E2F22]">A record that holds up when the authority asks.</h2>
+            <h2 className="font-display text-[2.3rem] font-semibold leading-[1.1] text-[#0E2F22]">Every kilogram on a signed, dated record.</h2>
             <p className="mt-5 max-w-[46ch] leading-relaxed text-muted-foreground">
-              Not a dashboard screenshot. A signed, dated record of where every kilogram came from, frozen the moment you declare it, ready to print or hand to
-              an auditor.
+              The record shows where every kilogram came from. It is frozen the moment you declare the shipment, and you can print it or hand it to an
+              auditor.
             </p>
             <ul className="mt-8 divide-y divide-border border-y border-border">
               {[
@@ -207,13 +205,13 @@ export default function Landing() {
           </div>
           <div>
             <p className="text-sm font-semibold text-[#E3B04B]">WalkProof</p>
-            <h2 className="mt-3 font-display text-[2.3rem] font-semibold leading-[1.1] sm:text-[2.6rem]">A boundary someone actually walked.</h2>
+            <h2 className="mt-3 font-display text-[2.3rem] font-semibold leading-[1.1] sm:text-[2.6rem]">Every boundary is walked with GPS.</h2>
             <p className="mt-5 max-w-[48ch] leading-relaxed text-white/75">
-              Anyone can draw a shape on a map. A field agent walks each plot with GPS, and {APP} checks the track against the drawing for overlap, walking
-              speed, timing and signal accuracy. Faked or copied tracks don&apos;t pass.
+              A field agent walks each plot with GPS, and {APP} checks the track against the drawn boundary for overlap, walking speed, timing and signal
+              accuracy. A track that was faked or copied from another plot fails these checks.
             </p>
             <p className="mt-4 max-w-[48ch] leading-relaxed text-white/75">
-              It closes the gap buyers worry about most: cocoa arriving through buying agents from plots nobody can vouch for.
+              The checks are aimed at cocoa bought through buying agents, where the plot behind each bag is hardest to confirm.
             </p>
           </div>
         </div>
@@ -221,9 +219,9 @@ export default function Landing() {
 
       {/* crops */}
       <section id="crops" className="scroll-mt-20 bg-background">
-        <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8 lg:py-24">
+        <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8 lg:py-16">
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_1fr] lg:items-end lg:gap-16">
-            <h2 className="max-w-[18ch] font-display text-[2.3rem] font-semibold leading-[1.1] text-[#0E2F22]">Cocoa first. Every crop that grows on a plot, next.</h2>
+            <h2 className="max-w-[18ch] font-display text-[2.3rem] font-semibold leading-[1.1] text-[#0E2F22]">Cocoa first, then the other crops Nigerian farms export.</h2>
             <p className="max-w-[52ch] leading-relaxed text-muted-foreground">
               The work is the same for any farm produce: know the farmer, map the plot, and prove where each bag came from. We start with cocoa because the EU
               rule reaches it first.
@@ -248,11 +246,11 @@ export default function Landing() {
 
       <CtaBand
         title="Send us one shipment. We'll show you what the EU system would reject."
-        body="We check the plot data behind one shipment, fix what's wrong and walk you through its evidence pack. Free, no contract, no card."
+        body="We check the plot data behind one shipment, fix what's wrong and walk you through its evidence pack. It is free, with no contract and no card."
       />
 
       <section id="faq" className="scroll-mt-20 border-t border-border">
-        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-5 py-20 sm:px-8 lg:grid-cols-[1fr_1.7fr]">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-5 py-12 sm:px-8 lg:grid-cols-[1fr_1.7fr] lg:py-16">
           <div>
             <h2 className="font-display text-[2rem] font-semibold leading-tight text-[#0E2F22]">Questions exporters ask</h2>
             <p className="mt-4 max-w-[36ch] text-sm leading-relaxed text-muted-foreground">

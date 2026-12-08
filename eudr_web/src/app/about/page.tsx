@@ -19,16 +19,15 @@ const CONTACT = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
 
 const BELIEFS = [
   ["The farmer comes first on the record", "Every plot starts with a named farmer who agreed to share their data. Their consent stays attached to everything that follows."],
-  ["Built for the field, not the office", "Cheap Android phones, weak signal, bright sun. If it doesn't work on a farm road in Ondo, it doesn't ship."],
-  ["Proof, not paperwork", "A walked boundary and a satellite check say more than a stamped form. We'd rather show the evidence than claim compliance."],
-  ["Open where it counts", "Screening runs on Whisp, the open-source tool from FAO and the Forest Data Partnership, so anyone can check how a result was reached."],
+  ["Made for farm conditions", "The field kit is built for cheap Android phones, weak signal and bright sunlight, and it keeps working offline."],
+  ["Evidence anyone can check", "A buyer or auditor can open each walked boundary and satellite check in the evidence pack and see how the result was reached."],
+  ["Open screening method", "Screening runs on Whisp, the open-source tool from FAO and the Forest Data Partnership, so anyone can check how a result was reached."],
 ];
 
 export default function About() {
   return (
     <SiteShell>
       <PageIntro
-        kicker="About Ala Trace"
         title="Ala is the Igbo word for land."
         aside={
           <PlotPhoto
@@ -54,8 +53,8 @@ export default function About() {
             exports, and most of it reaches the port through buying agents and cooperatives, far from the farms where it grew.
           </p>
           <p>
-            Exporters who can&apos;t show plot-level evidence risk losing their EU buyers. Exporters who can are worth more to them. Ala Trace is built so that a
-            Nigerian cooperative can produce that evidence itself, without a foreign consultant in the loop.
+            Exporters who can&apos;t show plot-level evidence risk losing their EU buyers. Ala Trace lets a Nigerian cooperative produce that evidence
+            itself, without a foreign consultant.
           </p>
         </div>
       </section>
@@ -74,7 +73,7 @@ export default function About() {
         </div>
       </section>
 
-      <section className="mx-auto grid max-w-7xl grid-cols-1 gap-12 px-5 py-20 sm:px-8 lg:grid-cols-[1fr_1.4fr] lg:gap-20">
+      <section className="mx-auto grid max-w-7xl grid-cols-1 gap-12 px-5 py-12 sm:px-8 lg:grid-cols-[1fr_1.4fr] lg:gap-20">
         <h2 className="font-display text-[2.1rem] font-semibold leading-[1.1] text-[#0E2F22]">Talk to us</h2>
         <div className="space-y-4 text-[16px] leading-relaxed text-muted-foreground">
           <p>We work from Lagos with exporters, cooperatives, field teams and the EU companies that buy from them.</p>

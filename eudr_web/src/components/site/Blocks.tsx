@@ -9,14 +9,13 @@ export const BTN_OUTLINE =
   "inline-flex h-12 items-center justify-center rounded-md border border-input bg-white px-6 text-[15px] font-semibold text-primary transition-colors hover:bg-accent";
 
 /** Opening of an inner page: a title, a line of context and room for a photo. */
-export function PageIntro({ kicker, title, children, aside }: { kicker: string; title: string; children: React.ReactNode; aside?: React.ReactNode }) {
+export function PageIntro({ title, children, aside }: { title: string; children: React.ReactNode; aside?: React.ReactNode }) {
   return (
     <section className="relative overflow-hidden border-b border-border bg-background">
       <Contours className="pointer-events-none absolute inset-0 h-full w-full text-primary/[0.09]" />
       <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-5 py-16 sm:px-8 lg:grid-cols-[1fr_1fr] lg:py-20">
         <div>
-          <p className="inline-flex rounded-full bg-accent px-3.5 py-1.5 text-sm font-medium text-primary">{kicker}</p>
-          <h1 className="mt-5 max-w-[16ch] font-display text-[2.6rem] font-semibold leading-[1.05] tracking-[-0.01em] text-[#0E2F22] sm:text-[3.4rem]">{title}</h1>
+          <h1 className="max-w-[16ch] font-display text-[2.6rem] font-semibold leading-[1.05] tracking-[-0.01em] text-[#0E2F22] sm:text-[3.4rem]">{title}</h1>
           <div className="mt-6 max-w-[52ch] text-[17px] leading-relaxed text-muted-foreground">{children}</div>
         </div>
         {aside}

@@ -39,7 +39,7 @@ const ROWS = [
     name: "Cashew, sesame, ginger and shea",
     status: "On the roadmap",
     live: false,
-    b: "Not covered by the EUDR, but buyers increasingly ask where they come from. The same farmer, plot and collection record proves origin for any market.",
+    b: "These crops are outside the EUDR. The same farmer, plot and collection records prove their origin for any buyer who asks.",
   },
 ];
 
@@ -47,8 +47,7 @@ export default function Crops() {
   return (
     <SiteShell>
       <PageIntro
-        kicker="Crops"
-        title="Cocoa first. Every crop that grows on a plot, next."
+        title="Cocoa first, then the other crops Nigerian farms export."
         aside={
           <PlotPhoto
             src="/photos/cocoa-farmer-harvest.jpg"
