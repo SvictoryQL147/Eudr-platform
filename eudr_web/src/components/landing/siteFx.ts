@@ -52,7 +52,7 @@ export function mountSite(root: HTMLElement, page: Page): () => void {
         const e = document.getElementById(id);
         if (e && e.getBoundingClientRect().top < innerHeight * 0.4) hi = id;
       });
-      $$(".nl").forEach((a) => a.classList.toggle("on", a.getAttribute("href") === `#${hi}`));
+      $$(".nl").forEach((a) => a.classList.toggle("on", a.getAttribute("href") === "#top"));
       const kb = $("#home .kb");
       if (kb && !RM && y < innerHeight && innerWidth > 820) kb.style.translate = `0 ${y * 0.25}px`;
       const st = $("#why .big");
