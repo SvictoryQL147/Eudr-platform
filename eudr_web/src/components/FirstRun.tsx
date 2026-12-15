@@ -35,7 +35,7 @@ export function FirstRun({ steps, organization }: { steps: JourneyStep[]; organi
       <div className="grid grid-cols-1 gap-8 p-6 sm:p-8 lg:grid-cols-[1.1fr_1fr] lg:gap-12">
         <div>
           <p className="text-sm text-gold-ink">{fresh ? `Welcome to Ala Trace, ${organization}` : `Step ${current + 1} of ${steps.length}`}</p>
-          <h2 id="firstrun-title" className="mt-2 max-w-[22ch] font-display text-[1.9rem] font-semibold leading-[1.1] sm:text-[2.2rem]">
+          <h2 id="firstrun-title" className="mt-2 max-w-[22ch] font-display tracking-[-0.02em] text-[1.9rem] font-medium leading-[1.1] sm:text-[2.2rem]">
             {fresh ? "Your first shipment, from farm to port." : step.label}
           </h2>
           <p className="mt-3 max-w-[48ch] leading-relaxed text-muted-foreground">

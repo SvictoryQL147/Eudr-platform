@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { CropField } from "@/components/landing/CropField";
-import { CtaBand, PageIntro } from "@/components/site/Blocks";
+import { PageIntro } from "@/components/site/Blocks";
 import { PlotPhoto } from "@/components/site/PlotPhoto";
 import { CHECK_HREF, SiteShell } from "@/components/site/SiteShell";
 
@@ -52,7 +52,7 @@ export default function Crops() {
           <PlotPhoto
             src="/photos/cocoa-farmer-harvest.jpg"
             alt="A farmer checking ripe cocoa pods on his trees"
-            walked
+
             priority
             className="aspect-[4/3] w-full"
           />
@@ -67,10 +67,10 @@ export default function Crops() {
         <ul className="space-y-16">
           {ROWS.map((r, i) => (
             <li key={r.name} className="grid grid-cols-1 items-center gap-8 md:grid-cols-[0.9fr_1.1fr] md:gap-14">
-              <PlotPhoto src={r.src} alt={r.alt} shape={i + 1} walked={r.live} muted={!r.live} sizes="(min-width: 768px) 45vw, 100vw" className="aspect-[4/3] w-full" />
+              <PlotPhoto src={r.src} alt={r.alt} shape={i + 1} muted={!r.live} sizes="(min-width: 768px) 45vw, 100vw" className="aspect-[4/3] w-full" />
               <div>
                 <p className={r.live ? "text-sm font-semibold text-primary" : "text-sm font-medium text-muted-foreground"}>{r.status}</p>
-                <h2 className="mt-2 font-display text-[2rem] font-semibold leading-[1.12] text-[#0E2F22]">{r.name}</h2>
+                <h2 className="mt-2 font-display text-[2rem] font-medium leading-[1.12] tracking-[-0.03em] text-primary">{r.name}</h2>
                 <p className="mt-4 max-w-[52ch] text-[16px] leading-relaxed text-muted-foreground">{r.b}</p>
               </div>
             </li>
@@ -80,14 +80,12 @@ export default function Crops() {
 
       <section className="border-y border-border bg-background">
         <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8">
-          <h2 className="max-w-[24ch] font-display text-[2.1rem] font-semibold leading-[1.1] text-[#0E2F22]">Every crop, and where it stands</h2>
+          <h2 className="max-w-[24ch] font-display text-[2.1rem] font-medium leading-[1.1] tracking-[-0.03em] text-primary">Every crop, and where it stands</h2>
           <div className="mt-10">
             <CropField contactHref={CHECK_HREF} />
           </div>
         </div>
       </section>
-
-      <CtaBand title="Export a crop we haven't listed?" body="Tell us what you grow and where it goes. The crops our exporters ask for come next." />
     </SiteShell>
   );
 }

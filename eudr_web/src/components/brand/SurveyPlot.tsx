@@ -58,7 +58,7 @@ export function SurveyPlot({ className, caption = true }: { className?: string; 
             </text>
           </g>
         ))}
-        <text x="300" y="232" textAnchor="middle" className="fill-[#1e4a3a] font-display" fontSize="17" fontWeight={600}>
+        <text x="300" y="232" textAnchor="middle" className="fill-[#1e4a3a] font-display tracking-[-0.02em]" fontSize="17" fontWeight={600}>
           Idanre North Plot
         </text>
         <text x="300" y="252" textAnchor="middle" className="fill-[#5b5d57]" fontSize="12">

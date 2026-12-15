@@ -7,7 +7,7 @@
 export const GA_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || "";
 
 /** Pages where analytics may run. Everything else (the app, the field kit, buyer links) never loads it. */
-export const TRACKED_PATHS = ["/", "/how-it-works", "/buyers", "/crops", "/about", "/privacy", "/terms", "/login", "/register", "/forgot-password"];
+export const TRACKED_PATHS = ["/", "/how-it-works", "/buyers", "/crops", "/about", "/check", "/privacy", "/terms", "/login", "/register", "/forgot-password"];
 export const isTrackedPath = (p: string) => TRACKED_PATHS.includes(p);
 
 const KEY = "ala-cookie-choice";

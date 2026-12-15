@@ -81,7 +81,7 @@ export function PageHeader({ title, subtitle, actions, back, badge }: { title: R
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="font-display text-[1.75rem] font-semibold leading-tight sm:text-[2rem]">{title}</h1>
+            <h1 className="font-display tracking-[-0.02em] text-[1.75rem] font-medium leading-tight sm:text-[2rem]">{title}</h1>
             {badge}
           </div>
           {subtitle && <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>}
@@ -250,7 +250,7 @@ export function ScoreRing({ score, blocked, size = 120 }: { score: number | null
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   const pct = score == null ? 0 : Math.max(0, Math.min(100, score)) / 100;
-  const color = score == null ? "#D5DFD8" : blocked ? "#B5492F" : score >= 90 ? "#3F7A55" : "#C8962E";
+  const color = score == null ? "#D5DFD8" : blocked ? "#B5492F" : score >= 90 ? "#3F7A55" : "#98C922";
   return (
     <div className="relative" style={{ width: size, height: size }}>
       <svg width={size} height={size} className="-rotate-90">
@@ -269,7 +269,7 @@ export function ScoreRing({ score, blocked, size = 120 }: { score: number | null
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="font-display text-4xl font-medium tabular-nums">{score ?? "—"}</span>
+        <span className="font-display tracking-[-0.02em] text-4xl font-medium tabular-nums">{score ?? "—"}</span>
         <span className="text-xs text-muted-foreground">of 100</span>
       </div>
     </div>

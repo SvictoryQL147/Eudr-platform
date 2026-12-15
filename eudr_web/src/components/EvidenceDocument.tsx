@@ -12,7 +12,7 @@ import type { DocumentType, EvidencePack } from "@/lib/types";
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="mt-8">
-      <h2 className="mb-3 border-b border-border pb-1.5 font-display text-lg font-semibold text-foreground">{title}</h2>
+      <h2 className="mb-3 border-b border-border pb-1.5 font-display tracking-[-0.02em] text-lg font-medium text-foreground">{title}</h2>
       {children}
     </section>
   );
@@ -47,7 +47,7 @@ export function EvidenceDocument({ pack: p }: { pack: EvidencePack }) {
       <header className="flex flex-wrap items-start justify-between gap-4 border-b-2 border-stone-900 pb-4">
         <div>
           <p className="text-sm text-muted-foreground">EUDR supplier evidence pack</p>
-          <h1 className="mt-1 font-display text-3xl font-semibold text-foreground">Shipment {title}</h1>
+          <h1 className="mt-1 font-display tracking-[-0.02em] text-3xl font-medium text-foreground">Shipment {title}</h1>
           <p className="text-sm text-muted-foreground">
             From {p.exporter?.name} to {p.shipment.buyer_name || "—"} ({p.shipment.destination_country || "—"})
           </p>

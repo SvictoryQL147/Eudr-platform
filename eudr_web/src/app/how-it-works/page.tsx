@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { HeroScope } from "@/components/landing/HeroScope";
-import { CtaBand, PageIntro } from "@/components/site/Blocks";
+import { PageIntro } from "@/components/site/Blocks";
 import { PlotPhoto } from "@/components/site/PlotPhoto";
 import { SiteShell } from "@/components/site/SiteShell";
 
@@ -63,7 +63,7 @@ export default function HowItWorks() {
           <PlotPhoto
             src="/photos/cocoa-beans-sack.jpg"
             alt="Dried cocoa beans in an open jute sack"
-            walked
+
             priority
             className="aspect-[4/3] w-full"
           />
@@ -88,7 +88,7 @@ export default function HowItWorks() {
               />
               <div>
                 <p className="text-sm font-semibold text-primary">Step {i + 1}</p>
-                <h2 className="mt-2 font-display text-[2rem] font-semibold leading-[1.12] text-[#0E2F22]">{s.t}</h2>
+                <h2 className="mt-2 font-display text-[2rem] font-medium leading-[1.12] tracking-[-0.03em] text-primary">{s.t}</h2>
                 <p className="mt-4 max-w-[52ch] text-[16px] leading-relaxed text-muted-foreground">{s.b}</p>
                 <ul className="mt-6 space-y-2.5">
                   {s.points.map((p) => (
@@ -107,7 +107,7 @@ export default function HowItWorks() {
       <section className="border-y border-border bg-background">
         <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-14 px-5 py-20 sm:px-8 lg:grid-cols-[0.8fr_1.2fr]">
           <div>
-            <h2 className="font-display text-[2.1rem] font-semibold leading-[1.1] text-[#0E2F22]">Watch one plot get checked.</h2>
+            <h2 className="font-display text-[2.1rem] font-medium leading-[1.1] tracking-[-0.03em] text-primary">Watch one plot get checked.</h2>
             <p className="mt-5 max-w-[46ch] leading-relaxed text-muted-foreground">
               The agent walks the boundary, the loop closes, and the plot is screened against public satellite data with Whisp, an open-source tool from FAO
               and the Forest Data Partnership. The answer is low risk, needs evidence, or high risk. It is a risk indication, not a certificate.
@@ -118,7 +118,7 @@ export default function HowItWorks() {
       </section>
 
       <section className="mx-auto max-w-7xl px-5 py-14 sm:px-8">
-        <h2 className="max-w-[26ch] font-display text-[2.1rem] font-semibold leading-[1.1] text-[#0E2F22]">Records and controls</h2>
+        <h2 className="max-w-[26ch] font-display text-[2.1rem] font-medium leading-[1.1] tracking-[-0.03em] text-primary">Records and controls</h2>
         <dl className="mt-10 grid grid-cols-1 gap-x-16 md:grid-cols-2">
           {FEATURES.map(([t, b]) => (
             <div key={t} className="border-t border-border py-6">
@@ -128,12 +128,6 @@ export default function HowItWorks() {
           ))}
         </dl>
       </section>
-
-      <CtaBand
-        title="See it on one of your own shipments."
-        body="Send us the farmer and plot data behind one shipment. We'll run every check and walk you through what an EU buyer would see."
-        className="pt-0"
-      />
     </SiteShell>
   );
 }

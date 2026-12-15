@@ -1,42 +1,42 @@
-@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600;8..60,700&display=swap");
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
-  /* Daylight: white ground, forest green for action and pass, survey gold
-     for the walked trail and proof only. Status scales read as ink on white.
-     ground #F5F8F6 · card #FFFFFF · ink #10231B · muted #4D5D55
-     forest #14523A · leaf #E8F1EC · gold #C8962E (lines) / #8A6516 (text). */
+  /* Ala Trace brand (Wisdom Asibe, Dec 2026). Cream ground, forest green
+     for action and pass, lime for the proof point: lines, dots, stamps.
+     cream #F6FBE9 · card #FFFFFF · ink #0B1F0F · muted #4F5D4F
+     forest #014B17 · pale lime #D9F0A3 · lime #98C922 (lines) / #4D6B0A (text)
+     border #DCE6D3 · input #C2CCBC · error #B42318. Type: Geist + Geist Mono. */
   :root {
-    --background: 140 20% 97%;
-    --foreground: 154 37% 10%;
+    --background: 77 69% 95%;
+    --foreground: 132 48% 8%;
     --card: 0 0% 100%;
-    --card-foreground: 154 37% 10%;
+    --card-foreground: 132 48% 8%;
     --popover: 0 0% 100%;
-    --popover-foreground: 154 37% 10%;
-    --primary: 156 61% 20%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 145 20% 93%;
-    --secondary-foreground: 154 37% 12%;
-    --muted: 145 18% 94%;
-    --muted-foreground: 150 9% 33%;
-    --accent: 148 30% 92%;
-    --accent-foreground: 156 61% 18%;
-    --destructive: 9 56% 41%;
+    --popover-foreground: 132 48% 8%;
+    --primary: 138 97% 15%;
+    --primary-foreground: 77 69% 95%;
+    --secondary: 84 50% 92%;
+    --secondary-foreground: 138 97% 15%;
+    --muted: 90 48% 92%;
+    --muted-foreground: 120 8% 34%;
+    --accent: 78 72% 79%;
+    --accent-foreground: 138 97% 15%;
+    --destructive: 4 76% 40%;
     --destructive-foreground: 0 0% 100%;
-    --border: 145 15% 88%;
-    --input: 145 12% 78%;
-    --ring: 156 61% 28%;
-    --radius: 0.5rem;
-    --gold: 40 62% 48%;
-    --gold-ink: 40 72% 30%;
+    --border: 92 28% 86%;
+    --input: 98 14% 77%;
+    --ring: 138 97% 15%;
+    --radius: 0.875rem;
+    --gold: 78 71% 46%;
+    --gold-ink: 79 83% 23%;
 
     --sidebar: 0 0% 100%;
-    --sidebar-foreground: 154 37% 12%;
-    --sidebar-muted: 150 9% 36%;
-    --sidebar-accent: 148 30% 92%;
-    --sidebar-border: 145 15% 89%;
+    --sidebar-foreground: 132 48% 8%;
+    --sidebar-muted: 120 8% 34%;
+    --sidebar-accent: 78 72% 79%;
+    --sidebar-border: 92 28% 86%;
     color-scheme: light;
 
     --moss-50: 239 245 240;
@@ -214,13 +214,13 @@
   font: inherit;
 }
 .leaflet-container {
-  background: #e4ece6 !important;
+  background: #E9F0DC !important;
 }
 .leaflet-control-layers,
 .leaflet-bar {
   border-radius: 0.5rem !important;
   border: 1px solid hsl(var(--border)) !important;
-  box-shadow: 0 8px 24px -10px rgba(16, 35, 27, 0.25) !important;
+  box-shadow: 0 8px 24px -10px rgba(11, 31, 15, 0.25) !important;
 }
 .leaflet-control-layers,
 .leaflet-bar a,
@@ -361,7 +361,7 @@
 
 /* Native selects: our own chevron (the browser's grey default is replaced). */
 .select-chevron {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%234D5D55' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%234F5D4F' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-position: right 0.6rem center;
   background-repeat: no-repeat;
   background-size: 16px;

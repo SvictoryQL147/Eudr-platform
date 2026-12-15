@@ -31,10 +31,10 @@ export function LegalPage({ title, intro, children }: { title: string; intro: Re
         </div>
       </header>
       <main className="mx-auto max-w-3xl px-5 py-14">
-        <h1 className="font-display text-4xl font-semibold">{title}</h1>
+        <h1 className="font-display tracking-[-0.02em] text-4xl font-medium">{title}</h1>
         <p className="mt-3 text-sm text-muted-foreground">Last updated {LEGAL_UPDATED}</p>
         <div className="mt-8 text-[17px] leading-relaxed text-muted-foreground">{intro}</div>
-        <div className="legal mt-10 space-y-10 text-[16px] leading-[1.7] text-foreground/90 [&_h2]:font-display [&_h2]:text-2xl [&_h2]:font-semibold [&_h2]:text-foreground [&_li]:mt-2 [&_p]:mt-3 [&_ul]:mt-3 [&_ul]:list-disc [&_ul]:pl-5">
+        <div className="legal mt-10 space-y-10 text-[16px] leading-[1.7] text-foreground/90 [&_h2]:font-display tracking-[-0.02em] [&_h2]:text-2xl [&_h2]:font-medium [&_h2]:text-foreground [&_li]:mt-2 [&_p]:mt-3 [&_ul]:mt-3 [&_ul]:list-disc [&_ul]:pl-5">
           {children}
         </div>
         <p className="mt-16 border-t border-border pt-6 text-sm text-muted-foreground">

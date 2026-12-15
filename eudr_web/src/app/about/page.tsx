@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CtaBand, PageIntro } from "@/components/site/Blocks";
+import { PageIntro } from "@/components/site/Blocks";
 import { PlotPhoto } from "@/components/site/PlotPhoto";
 import { SiteShell } from "@/components/site/SiteShell";
 
@@ -33,7 +33,7 @@ export default function About() {
           <PlotPhoto
             src="/photos/cocoa-farmer-woman.jpg"
             alt="A cocoa farmer seated among her trees, with ripe pods hanging beside her"
-            walked
+
             priority
             className="aspect-[4/3] w-full"
           />
@@ -46,7 +46,7 @@ export default function About() {
       </PageIntro>
 
       <section className="mx-auto grid max-w-7xl grid-cols-1 gap-12 px-5 py-20 sm:px-8 lg:grid-cols-[1fr_1.4fr] lg:gap-20">
-        <h2 className="max-w-[18ch] font-display text-[2.1rem] font-semibold leading-[1.1] text-[#0E2F22]">Why we started with cocoa</h2>
+        <h2 className="max-w-[18ch] font-display text-[2.1rem] font-medium leading-[1.1] tracking-[-0.03em] text-primary">Why we started with cocoa</h2>
         <div className="space-y-5 text-[16px] leading-relaxed text-muted-foreground">
           <p>
             The EU deforestation regulation applies to large and medium operators from 30 December 2026. Cocoa is one of Nigeria&apos;s biggest agricultural
@@ -61,7 +61,7 @@ export default function About() {
 
       <section className="border-y border-border bg-background">
         <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8">
-          <h2 className="font-display text-[2.1rem] font-semibold leading-[1.1] text-[#0E2F22]">What we hold to</h2>
+          <h2 className="font-display text-[2.1rem] font-medium leading-[1.1] tracking-[-0.03em] text-primary">What we hold to</h2>
           <dl className="mt-10 grid grid-cols-1 gap-x-16 md:grid-cols-2">
             {BELIEFS.map(([t, b]) => (
               <div key={t} className="border-t border-border py-6">
@@ -74,7 +74,7 @@ export default function About() {
       </section>
 
       <section className="mx-auto grid max-w-7xl grid-cols-1 gap-12 px-5 py-12 sm:px-8 lg:grid-cols-[1fr_1.4fr] lg:gap-20">
-        <h2 className="font-display text-[2.1rem] font-semibold leading-[1.1] text-[#0E2F22]">Talk to us</h2>
+        <h2 className="font-display text-[2.1rem] font-medium leading-[1.1] tracking-[-0.03em] text-primary">Talk to us</h2>
         <div className="space-y-4 text-[16px] leading-relaxed text-muted-foreground">
           <p>We work from Lagos with exporters, cooperatives, field teams and the EU companies that buy from them.</p>
           {CONTACT && (
@@ -88,12 +88,6 @@ export default function About() {
           )}
         </div>
       </section>
-
-      <CtaBand
-        title="Start with one shipment."
-        body="We check the plot data behind it for free and show you what an EU buyer's system would reject."
-        className="pt-0"
-      />
     </SiteShell>
   );
 }

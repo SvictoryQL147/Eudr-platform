@@ -1,4 +1,4 @@
-import { Seal } from "@/components/landing/ControlRoom";
+import { Stamp } from "@/components/brand/Logo";
 
 /** Sample rows from an evidence pack: what a buyer actually receives. */
 const PLOTS = [
@@ -10,15 +10,15 @@ const PLOTS = [
 /** A printed page from a sample evidence pack: what a buyer actually receives. */
 export function EvidenceSample() {
   return (
-    <figure className="relative rotate-[0.6deg] rounded-md bg-[#FBFBF8] p-7 text-[#1B1C19] border border-border shadow-[0_30px_70px_-34px_rgba(16,35,27,0.45)] sm:p-9">
-      <Seal className="absolute -right-2 -top-7 h-24 w-24 sm:-right-5 rotate-[-12deg] opacity-90 sm:h-32 sm:w-32" />
-      <p className="text-xs text-[#5B5D57]">Evidence pack, version 1</p>
-      <p className="mt-1 font-display text-2xl font-semibold">Shipment ALA-2026-0001</p>
-      <p className="mt-1 text-sm text-[#5B5D57]">1,920 kg cocoa beans, HS 1801, Nigeria to Rotterdam</p>
+    <figure className="relative rounded-[24px] border border-border bg-white p-7 text-foreground shadow-[0_30px_70px_-34px_rgba(1,75,23,0.35)] sm:p-9">
+      <Stamp className="absolute -right-2 -top-8 h-24 w-24 rotate-[-10deg] sm:-right-6 sm:h-28 sm:w-28" />
+      <p className="text-xs text-muted-foreground">Evidence pack, version 1</p>
+      <p className="mt-1 text-2xl font-medium tracking-[-0.02em] text-primary">Shipment ALA-2026-0001</p>
+      <p className="mt-1 text-sm text-muted-foreground">1,920 kg cocoa beans, HS 1801, Nigeria to Rotterdam</p>
       <div className="mt-6 overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-[#1B1C19] text-left">
+            <tr className="border-b border-foreground text-left">
               <th className="py-2 pr-3 font-semibold">Producer</th>
               <th className="hidden px-3 py-2 font-semibold sm:table-cell">Place</th>
               <th className="px-3 py-2 text-right font-semibold">Area (ha)</th>
@@ -27,9 +27,9 @@ export function EvidenceSample() {
           </thead>
           <tbody>
             {PLOTS.map((p) => (
-              <tr key={p.producer} className="border-b border-[#E3E3DE]">
+              <tr key={p.producer} className="border-b border-border">
                 <td className="py-2.5 pr-3">{p.producer}</td>
-                <td className="hidden px-3 py-2.5 text-[#5B5D57] sm:table-cell">{p.place}</td>
+                <td className="hidden px-3 py-2.5 text-muted-foreground sm:table-cell">{p.place}</td>
                 <td className="px-3 py-2.5 text-right tabular-nums">{p.ha}</td>
                 <td className="py-2.5 pl-3 text-right tabular-nums">{p.kg}</td>
               </tr>
@@ -43,13 +43,13 @@ export function EvidenceSample() {
           ["GPS walks", "3 of 3 verified"],
           ["EU plot file", "Passes, 0 errors"],
         ].map(([t, v]) => (
-          <div key={t} className="border-l-2 border-[#1E4A3A] pl-3">
-            <p className="text-[#5B5D57]">{t}</p>
-            <p className="font-semibold text-[#1E4A3A]">{v}</p>
+          <div key={t} className="rounded-xl bg-background px-3 py-2.5">
+            <p className="text-muted-foreground">{t}</p>
+            <p className="font-semibold text-primary">{v}</p>
           </div>
         ))}
       </div>
-      <figcaption className="mt-6 border-t border-[#E3E3DE] pt-4 text-xs text-[#5B5D57]">
+      <figcaption className="mt-6 border-t border-border pt-4 text-xs text-muted-foreground">
         Risk assessment signed 25 Nov 2026, conclusion negligible. Sample data.
       </figcaption>
     </figure>

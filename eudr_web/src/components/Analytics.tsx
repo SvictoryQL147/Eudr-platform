@@ -73,14 +73,14 @@ export function Analytics() {
             <button
               type="button"
               onClick={() => setChoice("accepted")}
-              className="inline-flex h-10 items-center rounded-md bg-primary px-4 font-semibold text-primary-foreground hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E3B04B] focus-visible:ring-offset-2 focus-visible:ring-offset-[#12241D]"
+              className="inline-flex h-10 items-center rounded-md bg-primary px-4 font-semibold text-primary-foreground hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             >
               Allow analytics
             </button>
             <button
               type="button"
               onClick={() => setChoice("declined")}
-              className="inline-flex h-10 items-center rounded-md border border-input px-4 font-medium hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E3B04B]"
+              className="inline-flex h-10 items-center rounded-md border border-input px-4 font-medium hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               No thanks
             </button>

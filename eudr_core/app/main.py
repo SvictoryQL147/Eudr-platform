@@ -16,6 +16,7 @@ from app.api.routes.farmers import router as farmers_router
 from app.api.routes.farms import router as farms_router
 from app.api.routes.harvests import collections_router, harvests_router
 from app.api.routes.imports import router as imports_router
+from app.api.routes.leads import router as leads_router
 from app.api.routes.screening import router as screening_router
 from app.api.routes.walks import router as walks_router
 from app.api.routes.shares import public_router as shares_public_router
@@ -107,6 +108,7 @@ for router in (
     shares_public_router,
     imports_router,
     sync_router,
+    leads_router,
 ):
     app.include_router(router)
 

@@ -68,7 +68,7 @@ export function ConsentPicker({
                     on ? "border-primary bg-primary/10 text-foreground" : "border-border text-muted-foreground hover:bg-accent hover:text-foreground",
                   )}
                 >
-                  <input type="radio" name="consent-method" className="h-4 w-4 accent-[#C8962E]" checked={on} onChange={() => onMethod(c.value)} />
+                  <input type="radio" name="consent-method" className="h-4 w-4 accent-[#98C922]" checked={on} onChange={() => onMethod(c.value)} />
                   {c.label}
                 </label>
               );

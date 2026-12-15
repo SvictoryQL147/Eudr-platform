@@ -220,7 +220,7 @@ export default function DashboardPage() {
           <p className="text-sm text-muted-foreground">
             {greeting()}, {user?.name.split(" ")[0]}
           </p>
-          <h1 className="mt-1 font-display text-[2rem] font-semibold leading-tight">
+          <h1 className="mt-1 font-display tracking-[-0.02em] text-[2rem] font-medium leading-tight">
             {s.organization_name}
           </h1>
           <p className="mt-2 text-sm text-muted-foreground">
@@ -236,7 +236,7 @@ export default function DashboardPage() {
             <CalendarClock className="h-4 w-4" /> EUDR applies from{" "}
             {date(s.eudr_deadline)}
           </p>
-          <p className="mt-1 font-display text-2xl font-medium tabular-nums">
+          <p className="mt-1 font-display tracking-[-0.02em] text-2xl font-medium tabular-nums">
             {s.days_to_deadline > 0
               ? `${s.days_to_deadline} days to go`
               : "In force now"}

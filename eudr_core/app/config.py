@@ -40,6 +40,9 @@ class Settings(BaseSettings):
     email_backend: str = "console"
     resend_api_key: str | None = None
     email_from: str = "Ala Trace <onboarding@resend.dev>"
+    # Where requests from the website's "free shipment check" form go,
+    # e.g. info@alatrace.app. Empty = the form says it can't send.
+    leads_email: str | None = None
 
     # Comma-separated origins allowed to call the API from a browser
     # (the Next.js dashboard). Add your deployed web URL here.

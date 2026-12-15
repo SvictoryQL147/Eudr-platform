@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
    The ground is drawn procedurally (no imagery is loaded), so it is
    seeded, identical on every visit and costs no network. */
 
-const GOLD = "#E3B04B";
+const GOLD = "#98C922";
 const MOSS = "#7CC49A";
 const BRICK = "#E07A66";
 const W = 640;
@@ -324,7 +324,7 @@ export function HeroScope({ className }: { className?: string }) {
       <div className="relative [perspective:1400px]" onPointerMove={onMove} onPointerLeave={onLeave}>
         <div
           ref={frame}
-          className="relative overflow-hidden rounded-xl border border-white/12 bg-[#081410] shadow-[0_40px_90px_-40px_rgba(16,35,27,0.55)] transition-transform duration-700 ease-out [transform-style:preserve-3d] motion-reduce:transition-none"
+          className="relative overflow-hidden rounded-xl border border-white/12 bg-[#0B1F0F] shadow-[0_40px_90px_-40px_rgba(16,35,27,0.55)] transition-transform duration-700 ease-out [transform-style:preserve-3d] motion-reduce:transition-none"
           style={{ transform: reduced ? "none" : "rotateX(var(--rx,14deg)) rotateY(var(--ry,0deg)) rotateZ(-1.5deg) scale(0.97)" }}
         >
           <canvas ref={canvas} aria-hidden className="block aspect-[4/3] w-full" style={{ opacity: reduced ? 1 : groundIn, transition: "opacity 0.2s linear" }} />
@@ -410,11 +410,11 @@ export function HeroScope({ className }: { className?: string }) {
             {walking && (
               <g transform={`translate(${walk.p[0]} ${walk.p[1]})`}>
                 <circle r="14" fill={GOLD} fillOpacity="0.16" />
-                <circle r="6" fill={GOLD} stroke="#081410" strokeWidth="2" />
+                <circle r="6" fill={GOLD} stroke="#0B1F0F" strokeWidth="2" />
               </g>
             )}
             {FOCUS.map(([x, y]) => (
-              <circle key={`${x}-${y}`} cx={x} cy={y} r="3.6" fill="#081410" stroke={screened ? MOSS : GOLD} strokeWidth="2" style={{ transition: "stroke .6s" }} />
+              <circle key={`${x}-${y}`} cx={x} cy={y} r="3.6" fill="#0B1F0F" stroke={screened ? MOSS : GOLD} strokeWidth="2" style={{ transition: "stroke .6s" }} />
             ))}
             <g style={{ opacity: screened ? 1 : 0, transition: "opacity .6s .2s" }}>
               <rect x="274" y="252" width="120" height="36" rx="4" fill="rgba(8,20,16,0.82)" />
@@ -432,7 +432,7 @@ export function HeroScope({ className }: { className?: string }) {
           </svg>
 
           {/* readout: what the phone in the field is reporting */}
-          <div className="pointer-events-none absolute left-3 top-3 rounded-md border border-white/10 bg-[#081410]/80 px-2.5 py-1.5 font-mono text-[10px] leading-relaxed sm:px-3 sm:py-2 sm:text-[11px] text-[#C9D6CF] backdrop-blur-sm sm:left-4 sm:top-4">
+          <div className="pointer-events-none absolute left-3 top-3 rounded-md border border-white/10 bg-[#0B1F0F]/80 px-2.5 py-1.5 font-mono text-[10px] leading-relaxed sm:px-3 sm:py-2 sm:text-[11px] text-[#C9D6CF] backdrop-blur-sm sm:left-4 sm:top-4">
             <p className="hidden text-[#9AAEA3] sm:block">Idanre, Ondo State</p>
             <p className="tabular-nums">
               {lat(walk.p[1]).toFixed(5)} N {lon(walk.p[0]).toFixed(5)} E
@@ -441,9 +441,9 @@ export function HeroScope({ className }: { className?: string }) {
               {!walkF ? (
                 "GPS ±3 m, ready"
               ) : !closed ? (
-                <span className="text-[#E3B04B]">Walking {Math.round(walk.metres)} m</span>
+                <span className="text-[#98C922]">Walking {Math.round(walk.metres)} m</span>
               ) : !screened ? (
-                <span className="text-[#E3B04B]">Loop closed, screening…</span>
+                <span className="text-[#98C922]">Loop closed, screening…</span>
               ) : (
                 <span className="text-[#7CC49A]">{Math.round(geo.totalMetres)} m walked, 98.6% match</span>
               )}
@@ -454,7 +454,7 @@ export function HeroScope({ className }: { className?: string }) {
             <button
               type="button"
               onClick={() => setRun((r) => r + 1)}
-              className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-md border border-white/15 bg-[#081410]/80 px-2.5 py-1.5 text-xs text-[#C9D6CF] backdrop-blur-sm hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E3B04B]"
+              className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-md border border-white/15 bg-[#0B1F0F]/80 px-2.5 py-1.5 text-xs text-[#C9D6CF] backdrop-blur-sm hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#98C922]"
             >
               <RotateCcw className="h-3.5 w-3.5" /> Replay survey
             </button>

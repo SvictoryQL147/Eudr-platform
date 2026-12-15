@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CtaBand, PageIntro } from "@/components/site/Blocks";
+import { PageIntro } from "@/components/site/Blocks";
 import { EvidenceSample } from "@/components/site/EvidenceSample";
 import { PlotPhoto } from "@/components/site/PlotPhoto";
 import { SiteShell } from "@/components/site/SiteShell";
@@ -39,7 +39,7 @@ export default function Buyers() {
           <PlotPhoto
             src="/photos/cocoa-warehouse.jpg"
             alt="Workers loading jute sacks of cocoa onto a pallet in a warehouse"
-            walked
+
             priority
             className="aspect-[4/3] w-full"
           />
@@ -53,7 +53,7 @@ export default function Buyers() {
 
       <section className="mx-auto grid max-w-7xl grid-cols-1 gap-14 px-5 py-14 sm:px-8 lg:grid-cols-[1fr_1.2fr] lg:gap-20">
         <div>
-          <h2 className="font-display text-[2.1rem] font-semibold leading-[1.1] text-[#0E2F22]">What you receive</h2>
+          <h2 className="font-display text-[2.1rem] font-medium leading-[1.1] tracking-[-0.03em] text-primary">What you receive</h2>
           <p className="mt-4 max-w-[44ch] leading-relaxed text-muted-foreground">Your supplier declares the shipment and sends you one link.</p>
         </div>
         <dl className="divide-y divide-border border-y border-border">
@@ -69,7 +69,7 @@ export default function Buyers() {
       <section className="border-y border-border bg-background">
         <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-14 px-5 py-20 sm:px-8 lg:grid-cols-[1fr_1.3fr]">
           <div>
-            <h2 className="font-display text-[2.1rem] font-semibold leading-[1.1] text-[#0E2F22]">Frozen the moment it&apos;s declared.</h2>
+            <h2 className="font-display text-[2.1rem] font-medium leading-[1.1] tracking-[-0.03em] text-primary">Frozen the moment it&apos;s declared.</h2>
             <p className="mt-5 max-w-[46ch] leading-relaxed text-muted-foreground">
               Every plot behind the shipment, its walk, its satellite screening and the signed risk assessment, in one dated record. After declaration nobody can
               edit it, your supplier included, so what you filed is what an authority will see.
@@ -80,7 +80,7 @@ export default function Buyers() {
       </section>
 
       <section className="mx-auto max-w-7xl px-5 py-20 sm:px-8">
-        <h2 className="max-w-[24ch] font-display text-[2.1rem] font-semibold leading-[1.1] text-[#0E2F22]">What the regulation asks you to hold</h2>
+        <h2 className="max-w-[24ch] font-display text-[2.1rem] font-medium leading-[1.1] tracking-[-0.03em] text-primary">What the regulation asks you to hold</h2>
         <p className="mt-4 max-w-[60ch] text-sm text-muted-foreground">
           A summary, not legal advice. Check your obligations under Regulation (EU) 2023/1115 as amended with a qualified adviser.
         </p>
@@ -93,12 +93,6 @@ export default function Buyers() {
           ))}
         </dl>
       </section>
-
-      <CtaBand
-        title="Buying from Nigerian exporters who aren't ready yet?"
-        body="Introduce us. We'll check one of their shipments for free and show both of you what the EU system would reject."
-        className="pt-0"
-      />
     </SiteShell>
   );
 }

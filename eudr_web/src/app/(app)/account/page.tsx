@@ -79,7 +79,7 @@ export default function AccountPage() {
           <Card>
             <CardHeader title="Profile" icon={<UserRound className="h-4 w-4" />} />
             <div className="flex items-center gap-4 p-5">
-              <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-400 to-emerald-800 font-display text-lg font-bold text-white">
+              <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-400 to-emerald-800 font-display tracking-[-0.02em] text-lg font-bold text-white">
                 {user.name
                   .split(/\s+/)
                   .slice(0, 2)
@@ -87,7 +87,7 @@ export default function AccountPage() {
                   .join("")}
               </span>
               <div className="min-w-0">
-                <p className="truncate font-display text-lg font-semibold">{user.name}</p>
+                <p className="truncate font-display tracking-[-0.02em] text-lg font-medium">{user.name}</p>
                 <p className="truncate text-sm text-muted-foreground">{user.email}</p>
                 <div className="mt-1.5 flex flex-wrap gap-1.5">
                   <Badge tone="green">{ROLE_LABELS[user.role]}</Badge>

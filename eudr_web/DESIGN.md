@@ -12,64 +12,56 @@ Farm-to-export traceability for African agriculture, starting with EUDR-ready co
 
 The product's one idea: **every bag leads back to a plot that was mapped, walked and screened.** The visuals carry that idea; nothing is decoration.
 
-## 2. Look: daylight
+## 2. Look: the Ala Trace brand (Wisdom Asibe, December 2026)
 
-A field in daylight: white ground, deep forest green for action and pass, survey gold for the walked trail and proof, and real photographs of Nigerian farms cut to the shape of a plot. Printed and exported evidence uses the same white paper and ink.
+The brand book and the website design are Wisdom's. The public pages render his markup as it is (`components/landing/markup.ts`, `site.css`, `siteFx.ts`); the app follows the same tokens. When his design and this file disagree, his design wins and this file gets updated.
 
 ### Colour
 
 | Role | Value | Use |
 |---|---|---|
-| White | `#FFFFFF` | public pages, cards, sidebar |
-| Ground | `#F5F8F6` · `hsl(140 20% 97%)` | app background, alternate page bands |
-| Ink | `#10231B` | body text; headings `#0E2F22` |
-| Muted text | `#4D5D55` | secondary text, labels (6.9:1 on white) |
-| Border | `hsl(145 15% 88%)` | hairlines |
-| **Forest** | `#14523A` | primary action, links, active nav, the closing CTA band |
-| **Leaf** | `#E8F1EC` | pills, active nav background, the deadline band |
-| **Survey gold** | `#C8962E` lines / `#8A6516` text | the walked boundary, trace line, plot corners, "proof" |
-| **Moss** | scale in globals.css | ready, low risk, done |
-| **Ochre** | scale in globals.css | needs attention, needs evidence |
-| **Brick** | scale in globals.css | blocked, high risk, errors |
+| Cream | `#F6FBE9` | page ground, app background |
+| White | `#FFFFFF` | cards, forms, sidebar |
+| Ink | `#0B1F0F` | body text |
+| **Forest** | `#014B17` | headings, primary buttons, links, active nav, dark bands |
+| **Lime** | `#98C922` | the proof point: the dot in the logo, live dots, the "Check a shipment" pill, trace lines. Lime text on cream fails contrast: use `gold-ink` `#4D6B0A` for lime-coloured text |
+| Pale lime | `#D9F0A3` | active nav background, the live crop card, highlights |
+| Muted text | `#4F5D4F` (6.6:1 on cream), faint `#77846F` for fine print only | |
+| Borders | `#DCE6D3` hairlines, `#C2CCBC` inputs | |
+| Error | `#B42318` | |
+| Moss / ochre / brick | scales in globals.css | status: ready, needs evidence, blocked, always with a word |
 
-Rules:
-- Gold is for **proof only**: walked boundaries, the trace line where the record is complete, plot corners. Gold text uses the darker `gold-ink` so it passes contrast. Actions are forest green.
-- Status always uses moss / ochre / brick with a word ("Ready", "Blocked").
-- The satellite views (map, survey demo) stay dark because they are imagery; their overlays keep the bright status colours.
-- No violet, no neon, no gradient washes.
+In Tailwind the old names stay: `primary` is forest, `gold` is lime, `gold-ink` is dark lime, `accent` is pale lime.
+
+### Logo and marks
+
+- The mark is a solid A (the land; "Ala" is Igbo for land) cut by a route curve, with a lime dot where the route is proven. Wisdom's own vectors live in `components/brand/Logo.tsx` (`MARK_PATH`, `WORD_PATH`) and `public/brand/*.svg`. Never redraw or retype them.
+- `Logo` is the wordmark (forest, or cream on dark with `tone="light"`). `LogoMark tile` is the app icon. `Stamp` is the round "Origin verified" stamp, used on evidence packs and the request-received screen.
+- Icons, favicon and social images are generated from these paths (`src/app/icon.png`, `apple-icon.png`, `favicon.ico`, `public/icons/*`, each route's `opengraph-image.png`).
 
 ### Photographs
 
-- Only real Nigerian farms, farmers, beans and warehouses (`public/photos/`). No stock "agritech" imagery, no other countries' sacks or labels.
-- Every photo sits in a `PlotPhoto` frame: an uneven four-sided field. `walked` adds the gold boundary and corner points; use it on the one photo per section that stands for proof. Roadmap crops use `muted`.
-- No captions that explain the picture, and no place names unless the photo was really taken there. Alt text describes what is in it.
+- Wisdom's photos live in `public/images/` (owned or licensed); older farm photos in `public/photos/`. Real Nigerian farms, farmers and produce only.
+- Photos sit in rounded frames (24–28px), full-bleed with a forest gradient when text sits on them. `PlotPhoto` does the inner pages.
 
 ### Type
 
-| Role | Family | Notes |
-|---|---|---|
-| Display (h1–h2, big numbers) | Source Serif 4, 600 | tight leading (1.05–1.15), `text-wrap: balance` |
-| UI and body | IBM Plex Sans 400/500/600 | 15–16px body, 13px small |
-| Data (coordinates, GPS readouts, IDs) | IBM Plex Mono | only for machine data, never for labels |
-
-- Sentence case everywhere (headings, buttons, labels). No ALL-CAPS eyebrows.
-- Numbers that are compared use `tabular-nums`.
-- Line length under 75 characters for prose.
+- Geist for everything (400/500/600), Geist Mono for machine data (coordinates, IDs, countdowns). Loaded with `next/font` from the `geist` package, no Google Fonts.
+- Headings weight 500 with tight tracking (−0.03em); a second, muted line is the brand's way of giving a heading a lighter half ("Proof of origin, / from the soil up.").
+- Sentence case. No ALL-CAPS labels.
 
 ### Shape and depth
 
-- Radius 8px (`--radius: 0.5rem`) for cards and inputs; 6px for buttons; plots and fields are irregular polygons, never rounded rectangles.
-- Depth comes from hairline borders on white, not shadow stacks. One soft shadow is allowed under a floating card (the proof card over the hero photo, the evidence pack).
+- Buttons and pills are fully rounded. Cards 18–28px on the site, 14px (`--radius`) in the app; inputs 12px.
+- Depth from hairline borders on white over cream; one soft forest-tinted shadow under floating cards.
 
-## 3. The signatures (what makes it Ala Trace)
+## 3. The signatures
 
-Use these; don't invent new decorative motifs.
-
-1. **The walked plot.** An irregular field polygon with a dashed drawn boundary and a solid gold GPS trail walked around it, with corner dots. Used in the landing hero (`HeroScope`), the crop field, WalkProof.
-2. **The trace line** (`components/TraceLine.tsx`). Stations from plot to port on one path: solid gold as far as the record is complete, dashed from the first gap; nodes coloured by status. Used on the dashboard and every shipment.
-3. **The survey scope** (`components/landing/HeroScope.tsx`). A procedurally drawn satellite view under a slight tilt, a live GPS readout, and a scan that clears a plot. Landing only.
-4. **The crop field** (`components/landing/CropField.tsx`). Crops laid out as plots: cocoa walked in gold, ready crops mapped in moss, planned crops as dashed survey outlines.
-5. **The seal.** The locked-declaration stamp on evidence packs.
+1. **The A.** Logo, app icon, stamp, and the crop cards for crops not live yet.
+2. **The lime dot.** The proof point: live status, the step being worked on, the end of a complete trace line.
+3. **The trace line** (`components/TraceLine.tsx`): stations from plot to port, solid as far as the record is complete.
+4. **The stamp**: "Origin verified · Ala Trace", only where something has actually been declared or received.
+5. **The deadline band**: forest band with the live EUDR countdown on the landing page.
 
 ## 4. Layout
 
@@ -83,7 +75,7 @@ Use these; don't invent new decorative motifs.
 - One orchestrated moment per page at most (the landing survey; the first-run route). Everything else moves only in response to the person: hover, press, open, confirm.
 - Animate `transform` and `opacity` only. Never `transition: all`.
 - Always honour `prefers-reduced-motion`: show the finished state, no movement.
-- No carousels, no auto-rotating tabs, no scroll-jacking, no fade-up on every section.
+- The landing page keeps Wisdom's motion (ken-burns hero, words that light up, the auto-advancing how-it-works tabs, which pause on hover and focus). Inside the app: no carousels, no auto-rotating tabs, no fade-up on every section.
 
 ## 6. Words
 
@@ -96,9 +88,9 @@ Use these; don't invent new decorative motifs.
 
 - Visible focus on everything interactive (`focus-visible:ring-2 ring-ring`).
 - Icon-only buttons have `aria-label`; decorative icons `aria-hidden`.
-- Text contrast at least 4.5:1 on the night ground (muted text is the floor).
+- Text contrast at least 4.5:1 on cream (muted text is the floor).
 - Tap targets at least 44px on phones; field-kit buttons larger (outdoor use, gloves, sun).
-- `color-scheme: dark` on `<html>`; `theme-color` `#0D1A15`.
+- `color-scheme: light`; `theme-color` `#014B17`.
 - Run the web interface guidelines audit on changed files before shipping.
 
 ## 8. How to check a change

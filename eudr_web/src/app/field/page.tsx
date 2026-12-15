@@ -60,8 +60,8 @@ function Sketch({ ring, track, live }: { ring?: [number, number][]; track?: GpsP
   return (
     <svg viewBox={`0 0 ${W} ${W}`} className="h-56 w-full rounded-lg border border-border bg-secondary" role="img" aria-label="Sketch of the farm boundary and walk">
       {ring && ring.length > 1 && <path d={path(ring, ring.length > 2)} fill="rgba(16,35,27,0.06)" stroke="rgba(16,35,27,0.85)" strokeWidth="1.6" strokeDasharray="5 4" />}
-      {ring?.map((p, i) => <circle key={i} cx={sx(p[0])} cy={sy(p[1])} r="4" fill="#C8962E" />)}
-      {track && track.length > 1 && <path d={path(track.map((p) => [p.lon, p.lat]), false)} fill="none" stroke="#C8962E" strokeWidth="2.2" strokeLinejoin="round" />}
+      {ring?.map((p, i) => <circle key={i} cx={sx(p[0])} cy={sy(p[1])} r="4" fill="#98C922" />)}
+      {track && track.length > 1 && <path d={path(track.map((p) => [p.lon, p.lat]), false)} fill="none" stroke="#98C922" strokeWidth="2.2" strokeLinejoin="round" />}
       {live && <circle cx={sx(live.lon)} cy={sy(live.lat)} r="6" fill="#3F7A55" stroke="#FFFFFF" strokeWidth="2" />}
     </svg>
   );
@@ -129,7 +129,7 @@ function Header({ title, onBack }: { title: string; onBack: () => void }) {
       <button onClick={onBack} className="flex h-11 w-11 items-center justify-center rounded-md border border-input" aria-label="Back">
         <ArrowLeft className="h-5 w-5" />
       </button>
-      <h1 className="font-display text-2xl font-semibold">{title}</h1>
+      <h1 className="font-display tracking-[-0.02em] text-2xl font-medium">{title}</h1>
     </div>
   );
 }
@@ -340,17 +340,17 @@ function WalkScreen({
       <Sketch ring={farm?.ring} track={track} live={walking ? fix : null} />
       <div className="grid grid-cols-3 gap-2 text-center text-sm">
         <div className="rounded-lg border border-border p-2">
-          <p className="font-display text-xl font-semibold tabular-nums">{Math.round(dist)} m</p>
+          <p className="font-display tracking-[-0.02em] text-xl font-medium tabular-nums">{Math.round(dist)} m</p>
           <p className="text-muted-foreground">walked</p>
         </div>
         <div className="rounded-lg border border-border p-2">
-          <p className="font-display text-xl font-semibold tabular-nums">
+          <p className="font-display tracking-[-0.02em] text-xl font-medium tabular-nums">
             {mins}:{String(secs).padStart(2, "0")}
           </p>
           <p className="text-muted-foreground">time</p>
         </div>
         <div className="rounded-lg border border-border p-2">
-          <p className="font-display text-xl font-semibold tabular-nums">{track.length}</p>
+          <p className="font-display tracking-[-0.02em] text-xl font-medium tabular-nums">{track.length}</p>
           <p className="text-muted-foreground">GPS points</p>
         </div>
       </div>
@@ -561,7 +561,7 @@ export default function FieldKit() {
               {online ? "Online" : "Offline"}
             </span>
           </div>
-          <h1 className="font-display text-3xl font-semibold">Field kit</h1>
+          <h1 className="font-display tracking-[-0.02em] text-3xl font-medium">Field kit</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {cache.user ? `${cache.user.name}, ${cache.user.organization}` : "Works without signal. Records are kept on this phone until they're sent."}
           </p>
