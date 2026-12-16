@@ -316,6 +316,10 @@ export function mountSite(root: HTMLElement, page: Page): () => void {
   if (page === "check") mountForm(root, $, $$, on);
 
   onScroll();
+  // The browser may jump to a saved position or #section after this runs.
+  [150, 600, 1500].forEach((ms) => timers.push(window.setTimeout(onScroll, ms)));
+  on(window, "load", onScroll);
+  on(window, "hashchange", onScroll);
   return () => {
     off.forEach((f) => f());
     observers.forEach((o) => o.disconnect());

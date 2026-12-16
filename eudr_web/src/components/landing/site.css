@@ -89,8 +89,8 @@ html:has(.ds){scroll-behavior:smooth}
 .ds .tb-s{font-size:13px;opacity:.75}
 .ds .tab{flex-direction:row !important;align-items:center !important;gap:12px !important}
 .ds .tbx{display:flex;flex-direction:column;gap:2px;min-width:0}
-.ds .ring{position:relative;width:40px;height:40px;flex:none;display:flex;align-items:center;justify-content:center}
-.ds .ring>svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.ds .tring{position:relative;width:40px;height:40px;flex:none;display:flex;align-items:center;justify-content:center}
+.ds .tring>svg{position:absolute;inset:0;transform:rotate(-90deg)}
 .ds .rb{fill:none;stroke:#DCE6D3;stroke-width:3}
 .ds .rp{fill:none;stroke:#98C922;stroke-width:3;stroke-linecap:round;stroke-dasharray:106.8;stroke-dashoffset:106.8}
 .ds .tab.on .rb{stroke:rgba(246,251,233,.25)}
@@ -267,8 +267,8 @@ html:has(.ds){scroll-behavior:smooth}
 .ds .tab{padding:14px !important;gap:10px !important;flex-direction:column !important;align-items:flex-start !important;text-align:left}
 .ds .tbx{width:100%}
 .ds .tb-s{overflow-wrap:anywhere}
-.ds .ring{width:34px;height:34px}
-.ds .ring>svg{width:34px;height:34px}
+.ds .tring{width:34px;height:34px}
+.ds .tring>svg{width:34px;height:34px}
 .ds .card{padding:24px !important}
 .ds .btn,.ds .btn-g,.ds .btn-o{width:100%;justify-content:center}
 .ds [style*="padding-top: 112px"],.ds [style*="padding-top: 120px"]{padding-top:72px !important;padding-bottom:72px !important}
