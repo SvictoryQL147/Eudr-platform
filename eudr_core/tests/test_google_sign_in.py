@@ -71,6 +71,13 @@ def test_google_sign_up_creates_company_and_admin_then_signs_in_again(google):
     assert body["user"]["role"] == "admin"
     assert body["user"]["name"] == "Gina Google"
     assert body["organization"]["name"] == "Google Cocoa Ltd"
+    with engine.connect() as conn:
+        membership = conn.execute(
+            text("SELECT role, status FROM organization_memberships WHERE user_id = :uid AND organization_id = :oid"),
+            {"uid": body["user"]["id"], "oid": body["organization"]["id"]},
+        ).one()
+    assert membership.role == "admin"
+    assert membership.status == "active"
     assert c.get("/api/v1/auth/me").status_code == 200
 
     # second visit: plain sign-in, same company
