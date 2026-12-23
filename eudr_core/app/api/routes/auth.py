@@ -74,6 +74,22 @@ def _check_password_strength(password: str, settings: Settings, email_addr: str 
         raise HTTPException(status_code=422, detail="Don't use your email as your password")
 
 
+
+def _ensure_primary_membership(db: Session, user: models.User) -> None:
+    """Create the compatibility membership in the same transaction as a new user."""
+    exists = db.query(models.OrganizationMembership.id).filter(
+        models.OrganizationMembership.user_id == user.id,
+        models.OrganizationMembership.organization_id == user.organization_id,
+    ).first()
+    if exists is None:
+        db.add(models.OrganizationMembership(
+            user_id=user.id,
+            organization_id=user.organization_id,
+            role=user.role,
+            status="active",
+        ))
+
+
 def _signed_in(user: models.User, db: Session, settings: Settings, response: Response) -> TokenOut:
     token = create_access_token(user, settings)
     set_session_cookie(response, token, settings)
@@ -379,6 +395,8 @@ def invite_user(payload: InviteIn, admin: models.User = Depends(require("users.m
                          role=role, password_hash=None, is_active=True)
     db.add(target)
     db.flush()
+    _ensure_primary_membership(db, target)
+    db.flush()
     return _send_invite(db, settings, admin, target)
 
 
@@ -415,6 +433,8 @@ def create_user(payload: UserCreate, admin: models.User = Depends(require("users
                        role=role, password_hash=hash_password(payload.password) if payload.password else None,
                        is_active=True)
     db.add(user)
+    db.flush()
+    _ensure_primary_membership(db, user)
     db.commit()
     db.refresh(user)
     return _user_out(user)
