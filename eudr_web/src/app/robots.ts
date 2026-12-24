@@ -18,6 +18,7 @@ export default function robots(): MetadataRoute.Robots {
           "/collections",
           "/batches",
           "/shipments",
+          "/statements",
           "/documents",
           "/team",
           "/activity",

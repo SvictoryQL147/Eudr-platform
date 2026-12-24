@@ -1,7 +1,7 @@
 "use client";
 
 import * as Dialog from "@radix-ui/react-dialog";
-import { Boxes, ChevronsUpDown, FileText, Gauge, History, LogOut, Map, Menu, Scale, Search, Ship, Smartphone, Upload, UserRound, Users, UsersRound } from "lucide-react";
+import { Boxes, ChevronsUpDown, FileCheck2, FileText, Gauge, History, LogOut, Map, Menu, Scale, Search, Ship, Smartphone, Upload, UserRound, Users, UsersRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -30,6 +30,7 @@ export const NAV = [
       { href: "/batches", label: "Batches", icon: Boxes },
       { href: "/shipments", label: "Shipments", icon: Ship },
       { href: "/documents", label: "Documents", icon: FileText },
+      { href: "/statements", label: "Due diligence statements", icon: FileCheck2 },
     ],
   },
   {

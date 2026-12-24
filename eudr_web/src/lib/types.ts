@@ -468,3 +468,49 @@ export interface SharedShipment {
   eu_geojson_check: GeoReport;
   evidence_pack: EvidencePack;
 }
+
+// --- Due diligence statements (one DDS covering many declared shipments) -----
+
+export type DdsState = "active" | "expiring" | "exhausted" | "expired" | "withdrawn";
+export type DdsOperatorRole = "importer" | "exporter" | "trader" | "other";
+
+export interface DdsAllocation {
+  id: string;
+  shipment_id: string;
+  shipment_reference: string | null;
+  shipment_declaration_id: string;
+  declaration_version: number | null;
+  quantity_kg: number;
+  created_by_name: string | null;
+  created_at: string;
+  released_at: string | null;
+  released_by_name: string | null;
+  released_reason: string | null;
+}
+
+export interface DdsStatement {
+  id: string;
+  reference_number: string;
+  verification_number: string | null;
+  operator_name: string | null;
+  operator_role: DdsOperatorRole;
+  commodity: string;
+  declared_quantity_kg: number;
+  allocated_kg: number;
+  remaining_kg: number;
+  submitted_on: string;
+  covers_until: string;
+  days_left: number;
+  state: DdsState;
+  shipment_count: number;
+  notes: string | null;
+  created_by_name: string | null;
+  created_at: string;
+  withdrawn_at: string | null;
+  withdrawn_by_name: string | null;
+  withdrawn_reason: string | null;
+}
+
+export interface DdsStatementDetail extends DdsStatement {
+  allocations: DdsAllocation[];
+}
