@@ -47,6 +47,9 @@ class UserOut(BaseModel):
     has_login: bool = True
     # An unused, unexpired invitation is waiting for this person.
     invite_pending: bool = False
+    # Belongs to this team through a membership; their account was created
+    # in another organisation.
+    member_elsewhere: bool = False
 
     @field_validator("role", mode="before")
     @classmethod
@@ -87,6 +90,16 @@ class OrganizationChoiceOut(BaseModel):
     is_current: bool = False
     # users.organization_id: where the account was created.
     is_home: bool = False
+
+
+class MembershipInvitationOut(BaseModel):
+    """An invitation to join another organisation's team."""
+    id: str
+    organization_id: str
+    organization_name: str
+    role: str
+    role_label: str
+    created_at: datetime | None = None
 
 
 class SwitchOrganizationIn(BaseModel):

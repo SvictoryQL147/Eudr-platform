@@ -87,6 +87,36 @@ def send_invite(settings: Settings, to: str, name: str, inviter: str, org: str, 
                               "Not expecting this? You can ignore this email."), text)
 
 
+def send_membership_invite(settings: Settings, to: str, name: str, inviter: str, org: str, role_label: str,
+                           url: str) -> bool:
+    subject = f"{inviter} added you to {org} on {settings.app_name}"
+    body = (f"<p>Hi {html.escape(name.split()[0] if name else '')},</p>"
+            f"<p><b>{html.escape(inviter)}</b> invited you to join <b>{html.escape(org)}</b> as "
+            f"<b>{html.escape(role_label)}</b>. You keep your existing account; sign in and accept to switch "
+            "between the two from your account menu.</p>")
+    text = f"{inviter} invited you to join {org} on {settings.app_name} as {role_label}.\nSign in to accept:\n{url}"
+    return send_email(settings, to, subject,
+                      _layout(settings, f"Join {org}", body, "See invitation", url,
+                              "Not expecting this? You can ignore this email."), text)
+
+
+def send_relationship_invite(settings: Settings, to: str, inviter: str, org: str, their_side: str,
+                             commodities: list[str], message: str | None, url: str) -> bool:
+    role = "a buyer" if their_side == "buyer" else "a supplier"
+    goods = ", ".join(c.replace("_", " ") for c in commodities)
+    subject = f"{org} wants to connect with you on {settings.app_name}"
+    note = f"<p style=\"border-left:3px solid #C9E36B;padding-left:12px\">{html.escape(message)}</p>" if message else ""
+    body = (f"<p><b>{html.escape(inviter)}</b> at <b>{html.escape(org)}</b> invited your company to connect on "
+            f"{html.escape(settings.app_name)} as {role} of {html.escape(goods)}.</p>{note}"
+            "<p>Accepting links the two companies. It doesn't share any records on its own; each company "
+            "chooses what to share. The link expires in 14 days.</p>")
+    text = (f"{inviter} at {org} invited your company to connect on {settings.app_name} as {role} of {goods}.\n"
+            + (f"\n{message}\n" if message else "") + f"\nOpen the invitation (expires in 14 days):\n{url}")
+    return send_email(settings, to, subject,
+                      _layout(settings, f"Connect with {org}", body, "Open invitation", url,
+                              "Not expecting this? You can ignore this email."), text)
+
+
 def send_lead(settings: Settings, lead: dict, attachment: dict | None) -> bool:
     """A free-check request from the website, sent to the team's inbox.
     Reply goes straight to the person who asked."""

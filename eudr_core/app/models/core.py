@@ -34,7 +34,7 @@ from sqlalchemy import (
     Text,
     func,
 )
-from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.dialects.postgresql import ARRAY, UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
@@ -86,7 +86,50 @@ class Organization(Base):
 
     id: Mapped[str] = mapped_column(UUID(as_uuid=False), primary_key=True, default=_uuid)
     name: Mapped[str] = mapped_column(String(255))
+    # exporter, cooperative, aggregator, processor, importer, trader, other
+    organization_type: Mapped[str] = mapped_column(String(24), default="exporter", server_default="exporter")
+    country_code: Mapped[str | None] = mapped_column(String(2), nullable=True)
+    # Set by the platform team only. "verified" means the company was checked;
+    # it never means anything is EUDR compliant.
+    verification_status: Mapped[str] = mapped_column(String(16), default="unverified", server_default="unverified")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+ORGANIZATION_TYPES = {
+    "exporter": "Exporter",
+    "cooperative": "Cooperative",
+    "aggregator": "Aggregator",
+    "processor": "Processor",
+    "importer": "EU importer",
+    "trader": "Trader",
+    "other": "Other",
+}
+
+
+class OrganizationRelationship(Base):
+    """One organisation supplying another (migration 0010). Rows are never
+    deleted; a relationship ends instead. It shares no records by itself."""
+    __tablename__ = "organization_relationships"
+
+    id: Mapped[str] = mapped_column(UUID(as_uuid=False), primary_key=True, default=_uuid)
+    supplier_organization_id: Mapped[str | None] = mapped_column(ForeignKey("organizations.id"), nullable=True)
+    buyer_organization_id: Mapped[str | None] = mapped_column(ForeignKey("organizations.id"), nullable=True)
+    inviter_organization_id: Mapped[str] = mapped_column(ForeignKey("organizations.id"))
+    invitee_side: Mapped[str] = mapped_column(String(8))
+    invite_email: Mapped[str] = mapped_column(String(255))
+    invite_token_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    invite_expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    commodities: Mapped[list[str]] = mapped_column(ARRAY(String), default=list, server_default="{}")
+    message: Mapped[str | None] = mapped_column(Text, nullable=True)
+    status: Mapped[str] = mapped_column(String(12), default="invited", server_default="invited")
+    invited_by_user_id: Mapped[str | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    invited_by_name: Mapped[str] = mapped_column(String(255))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    responded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    responded_by_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    ended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    ended_by_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    end_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
 
 
 class User(Base):

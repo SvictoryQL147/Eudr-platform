@@ -148,10 +148,22 @@ def test_permissions_come_from_the_membership(two_orgs):
     assert r.status_code == 403, r.text
     assert t["ada"].post("/api/v1/users/invite", json={"name": "Someone", "email": f"y-{t['tag']}@alatrace.test",
                                                        "role": "field_agent"}).status_code == 403
-    # Bola's team list is B's people, and B's admin can't edit a visitor's account.
-    team = {u["id"] for u in t["bola"].get("/api/v1/users").json()}
-    assert t["bola_id"] in team and t["ada_id"] not in team
-    assert t["bola"].patch(f"/api/v1/users/{t['ada_id']}", json={"role": "admin"}).status_code == 404
+    # Bola's team lists Ada as a member who joined from elsewhere. Bola can
+    # change her role here; her own account and home role stay as they are.
+    team = {u["id"]: u for u in t["bola"].get("/api/v1/users").json()}
+    assert team[t["ada_id"]]["member_elsewhere"] and team[t["ada_id"]]["role"] == "exporter_staff"
+    assert not team[t["bola_id"]]["member_elsewhere"]
+    r = t["bola"].patch(f"/api/v1/users/{t['ada_id']}", json={"role": "compliance_reviewer"})
+    assert r.status_code == 200, r.text
+    assert r.json()["role"] == "compliance_reviewer"
+    assert t["ada"].get("/api/v1/auth/me").json()["user"]["role"] == "compliance_reviewer"  # applies at once
+    row = _user_row(t["ada_id"])
+    assert (row.org, row.role) == (t["org_a"], "admin")
+    # Removing her here ends her session here, not her account.
+    assert t["bola"].patch(f"/api/v1/users/{t['ada_id']}", json={"is_active": False}).status_code == 200
+    assert t["ada"].get("/api/v1/farmers").status_code == 401
+    c = TestClient(app, headers=CSRF)
+    assert c.post("/api/v1/auth/login", json={"email": t["ada_email"], "password": PASSWORD}).status_code == 200
 
 
 def test_cannot_switch_into_an_organisation_without_membership(two_orgs):

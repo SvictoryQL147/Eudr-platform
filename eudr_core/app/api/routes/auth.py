@@ -31,6 +31,7 @@ from app.schemas.core import (
     InviteInfoOut,
     InviteOut,
     LoginIn,
+    MembershipInvitationOut,
     MeOut,
     OrganizationChoiceOut,
     OrganizationOut,
@@ -329,6 +330,57 @@ def my_organizations(user: models.User = Depends(get_current_user), db: Session 
     return out
 
 
+@router.get("/invitations", response_model=list[MembershipInvitationOut])
+def my_invitations(user: models.User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """Invitations to join other organisations' teams."""
+    rows = (db.query(models.OrganizationMembership, models.Organization)
+            .join(models.Organization, models.Organization.id == models.OrganizationMembership.organization_id)
+            .filter(models.OrganizationMembership.user_id == str(user.id),
+                    models.OrganizationMembership.status == "invited")
+            .order_by(models.OrganizationMembership.created_at.desc()).all())
+    out = []
+    for m, org in rows:
+        role = models.UserRole(m.role)
+        out.append(MembershipInvitationOut(id=str(m.id), organization_id=str(org.id), organization_name=org.name,
+                                           role=role.value, role_label=ROLE_LABELS[role], created_at=m.created_at))
+    return out
+
+
+def _my_invitation(db: Session, user, membership_id: str) -> models.OrganizationMembership:
+    try:
+        m = db.get(models.OrganizationMembership, membership_id)
+    except Exception:
+        m = None
+    if m is None or str(m.user_id) != str(user.id) or m.status != "invited":
+        raise HTTPException(status_code=404, detail="Invitation not found")
+    return m
+
+
+@router.post("/invitations/{membership_id}/accept", response_model=OrganizationChoiceOut)
+def accept_membership(membership_id: str, user: models.User = Depends(get_current_user), db: Session = Depends(get_db)):
+    m = _my_invitation(db, user, membership_id)
+    m.status = "active"
+    base = user.user if isinstance(user, Actor) else user
+    db.flush()
+    joined = acting_as(db, base, m.organization_id)
+    audit.record(db, "user.invite_accepted", "Accepted the invitation and joined", actor=joined,
+                 entity_type="user", entity_id=str(base.id))
+    db.commit()
+    org = db.get(models.Organization, m.organization_id)
+    role = models.UserRole(m.role)
+    return OrganizationChoiceOut(id=str(org.id), name=org.name, role=role.value, role_label=ROLE_LABELS[role],
+                                 is_current=False, is_home=False)
+
+
+@router.post("/invitations/{membership_id}/decline", status_code=204)
+def decline_membership(membership_id: str, user: models.User = Depends(get_current_user), db: Session = Depends(get_db)):
+    m = _my_invitation(db, user, membership_id)
+    m.status = "revoked"
+    audit.record(db, "user.invite_declined", f"{user.name} declined the invitation", entity_type="user",
+                 entity_id=str(user.id), organization_id=str(m.organization_id))
+    db.commit()
+
+
 @router.post("/switch-organization", response_model=TokenOut)
 def switch_organization(payload: SwitchOrganizationIn, response: Response,
                         user: models.User = Depends(get_current_user), db: Session = Depends(get_db),
@@ -474,7 +526,14 @@ def list_users(user: models.User = Depends(get_current_user), db: Session = Depe
     rows = (db.query(models.User).filter(models.User.organization_id == user.organization_id)
             .order_by(models.User.created_at).all())
     pending = _pending_invites(db, [str(u.id) for u in rows])
-    return [_user_out(u, pending) for u in rows]
+    out = [_user_out(u, pending) for u in rows]
+    visitors = (db.query(models.User, models.OrganizationMembership)
+                .join(models.OrganizationMembership, models.OrganizationMembership.user_id == models.User.id)
+                .filter(models.OrganizationMembership.organization_id == str(user.organization_id),
+                        models.User.organization_id != str(user.organization_id),
+                        models.OrganizationMembership.status != "revoked")
+                .order_by(models.OrganizationMembership.created_at).all())
+    return out + [_member_out(u, m) for u, m in visitors]
 
 
 @users_router.post("/invite", response_model=InviteOut, status_code=status.HTTP_201_CREATED)
@@ -482,8 +541,9 @@ def invite_user(payload: InviteIn, admin: models.User = Depends(require("users.m
                 db: Session = Depends(get_db), settings: Settings = Depends(get_settings)):
     """Adds a team member and emails them a link to set their password."""
     role = _parse_role(payload.role)
-    if db.query(models.User).filter(func.lower(models.User.email) == payload.email).first():
-        raise HTTPException(status_code=409, detail="An account with this email already exists")
+    existing = db.query(models.User).filter(func.lower(models.User.email) == payload.email).first()
+    if existing is not None:
+        return _invite_existing(db, settings, admin, existing, role)
     target = models.User(organization_id=admin.organization_id, name=payload.name.strip(), email=payload.email,
                          role=role, password_hash=None, is_active=True)
     db.add(target)
@@ -493,20 +553,78 @@ def invite_user(payload: InviteIn, admin: models.User = Depends(require("users.m
     return _send_invite(db, settings, admin, target)
 
 
-def _team_member(db: Session, admin: models.User, user_id: str) -> models.User:
+def _membership_in(db: Session, user_id, org_id) -> models.OrganizationMembership | None:
+    return (db.query(models.OrganizationMembership)
+            .filter(models.OrganizationMembership.user_id == str(user_id),
+                    models.OrganizationMembership.organization_id == str(org_id)).first())
+
+
+def _member_out(u: models.User, m: models.OrganizationMembership) -> UserOut:
+    """A person who joined this team from another organisation: role and
+    status come from their membership here, not from their account."""
+    out = _user_out(u)
+    out.organization_id = str(m.organization_id)
+    out.role = m.role
+    out.is_active = m.status == "active"
+    out.invite_pending = m.status == "invited"
+    out.member_elsewhere = True
+    return out
+
+
+def _invite_existing(db: Session, settings: Settings, admin, target: models.User, role: models.UserRole) -> InviteOut:
+    """Someone who already has an account elsewhere joins this team through a
+    membership. Their account, password and home organisation don't change."""
+    if not target.is_active:
+        raise HTTPException(status_code=409, detail="This account is deactivated in its own organisation")
+    m = _membership_in(db, target.id, admin.organization_id)
+    if m is not None and m.status == "revoked":
+        # Declined or withdrawn before: invite again on the same row.
+        m.status = "invited"
+        m.role = role.value
+    elif m is not None:
+        detail = {"active": "This person is already in your team",
+                  "invited": "This person already has an invitation. They can accept it from their account menu.",
+                  }.get(m.status, "This person was removed from your team. Reactivate them from the team list.")
+        raise HTTPException(status_code=409, detail=detail)
+    else:
+        m = models.OrganizationMembership(user_id=str(target.id), organization_id=str(admin.organization_id),
+                                          role=role.value, status="invited")
+        db.add(m)
+    db.flush()
+    audit.record(db, "user.invite", f"Invited {target.email}, who has an account elsewhere, as {ROLE_LABELS[role]}",
+                 actor=admin, entity_type="user", entity_id=str(target.id))
+    db.commit()
+    org = db.get(models.Organization, admin.organization_id)
+    url = f"{settings.app_url.rstrip('/')}/invitations"
+    sent = email.send_membership_invite(settings, target.email, target.name, admin.name, org.name, ROLE_LABELS[role], url)
+    return InviteOut(user=_member_out(target, m), email_sent=sent, invite_url=None if sent else url)
+
+
+def _team_member(db: Session, admin: models.User, user_id: str):
+    """(user, membership) for someone in the admin's active organisation.
+    membership is None for people whose account belongs to this
+    organisation; for people who joined from elsewhere it is their
+    membership here, which is all this team can change."""
     try:
         target = db.get(models.User, user_id)
     except Exception:
         target = None
-    if target is None or str(target.organization_id) != str(admin.organization_id):
+    if target is None:
         raise HTTPException(status_code=404, detail="User not found")
-    return target
+    if str(target.organization_id) == str(admin.organization_id):
+        return target, None
+    m = _membership_in(db, target.id, admin.organization_id)
+    if m is None or m.status == "revoked":
+        raise HTTPException(status_code=404, detail="User not found")
+    return target, m
 
 
 @users_router.post("/{user_id}/resend-invite", response_model=InviteOut)
 def resend_invite(user_id: str, admin: models.User = Depends(require("users.manage")),
                   db: Session = Depends(get_db), settings: Settings = Depends(get_settings)):
-    target = _team_member(db, admin, user_id)
+    target, m = _team_member(db, admin, user_id)
+    if m is not None:
+        raise HTTPException(status_code=422, detail="This person signs in with their own account; there's nothing to resend")
     if target.password_hash is not None:
         raise HTTPException(status_code=422, detail="This person has already set a password")
     return _send_invite(db, settings, admin, target)
@@ -536,8 +654,10 @@ def create_user(payload: UserCreate, admin: models.User = Depends(require("users
 @users_router.patch("/{user_id}", response_model=UserOut)
 def update_user(user_id: str, payload: UserUpdate, admin: models.User = Depends(require("users.manage")),
                 db: Session = Depends(get_db)):
-    target = _team_member(db, admin, user_id)
+    target, m = _team_member(db, admin, user_id)
     is_self = str(target.id) == str(admin.id)
+    if m is not None:
+        return _update_visitor(db, target, m, payload, is_self)
     if payload.role is not None:
         role = _parse_role(payload.role)
         if is_self and role != models.UserRole.ADMIN:
@@ -554,6 +674,34 @@ def update_user(user_id: str, payload: UserUpdate, admin: models.User = Depends(
     db.commit()
     db.refresh(target)
     return _user_out(target, _pending_invites(db, [str(target.id)]))
+
+
+def _update_visitor(db: Session, target: models.User, m: models.OrganizationMembership, payload: UserUpdate,
+                    is_self: bool) -> UserOut:
+    """Changes only the membership in this organisation. Every request
+    reads the membership, so the change applies at once."""
+    if payload.role is not None:
+        role = _parse_role(payload.role)
+        if is_self and role != models.UserRole.ADMIN:
+            raise HTTPException(status_code=422, detail="You can't remove your own admin role")
+        old = m.role
+        m.role = role.value
+        if old != m.role:
+            audit.record(db, "user.update", f"Changed {target.name}'s role here to {ROLE_LABELS[role]}",
+                         entity_type="user", entity_id=str(target.id))
+    if payload.is_active is not None:
+        if is_self and not payload.is_active:
+            raise HTTPException(status_code=422, detail="You can't deactivate yourself")
+        new = ("active" if payload.is_active else "suspended") if m.status != "invited" else (
+            "invited" if payload.is_active else "revoked")
+        if new != m.status:
+            m.status = new
+            audit.record(db, "user.reactivate" if payload.is_active else "user.deactivate",
+                         f"{'Reactivated' if payload.is_active else 'Removed'} {target.name} in this organisation",
+                         entity_type="user", entity_id=str(target.id))
+    db.commit()
+    db.refresh(m)
+    return _member_out(target, m)
 
 
 @users_router.patch("/{user_id}/deactivate", response_model=UserOut)

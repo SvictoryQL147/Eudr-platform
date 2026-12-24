@@ -27,6 +27,8 @@ PERMISSIONS: dict[str, set[UserRole]] = {
     "compliance.withdraw": {A},
     # Team management
     "users.manage": {A},
+    # Company profile, and inviting, accepting or ending buyer and supplier links
+    "organization.manage": {A},
     # Export a farmer's data, or remove their personal details on request
     "personal_data.manage": {A},
     # Full activity history for the organization
