@@ -125,6 +125,7 @@ def register(payload: RegisterIn, request: Request, response: Response, db: Sess
     )
     db.add(user)
     db.flush()
+    _ensure_primary_membership(db, user)
     db.info["actor"] = user
     db.commit()
     db.refresh(user)
@@ -205,6 +206,7 @@ def google_sign_in(payload: GoogleSignInIn, request: Request, response: Response
         )
         db.add(user)
         db.flush()
+        _ensure_primary_membership(db, user)
         db.info["actor"] = user
         db.commit()
         db.refresh(user)
