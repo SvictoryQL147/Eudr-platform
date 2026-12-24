@@ -78,6 +78,21 @@ class MeOut(BaseModel):
     permissions: list[str] = []
 
 
+class OrganizationChoiceOut(BaseModel):
+    """One organisation the signed-in person can act for."""
+    id: str
+    name: str
+    role: str
+    role_label: str
+    is_current: bool = False
+    # users.organization_id: where the account was created.
+    is_home: bool = False
+
+
+class SwitchOrganizationIn(BaseModel):
+    organization_id: str = Field(min_length=1, max_length=64)
+
+
 class ForgotPasswordIn(BaseModel):
     email: str
 

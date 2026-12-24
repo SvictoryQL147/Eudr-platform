@@ -7,6 +7,8 @@ from sqlalchemy.orm import Session
 from app.auth import (
     check_password_or_dummy,
     clear_session_cookie,
+    Actor,
+    acting_as,
     client_ip,
     create_access_token,
     find_token,
@@ -30,9 +32,11 @@ from app.schemas.core import (
     InviteOut,
     LoginIn,
     MeOut,
+    OrganizationChoiceOut,
     OrganizationOut,
     RegisterIn,
     ResetPasswordIn,
+    SwitchOrganizationIn,
     TokenOut,
     UserCreate,
     UserOut,
@@ -110,7 +114,27 @@ def _sync_primary_membership(db: Session, user: models.User) -> None:
         membership.status = "active" if user.is_active else "suspended"
 
 
+def _first_actor(db: Session, user: models.User) -> Actor | None:
+    """Where a fresh sign-in lands: the home organisation if the person is
+    still an active member there, otherwise their oldest active membership."""
+    actor = acting_as(db, user)
+    if actor is not None:
+        return actor
+    other = (db.query(models.OrganizationMembership)
+             .filter(models.OrganizationMembership.user_id == str(user.id),
+                     models.OrganizationMembership.status == "active")
+             .order_by(models.OrganizationMembership.created_at).first())
+    return acting_as(db, user, other.organization_id) if other else None
+
+
 def _signed_in(user: models.User, db: Session, settings: Settings, response: Response) -> TokenOut:
+    """Issues the session. An Actor keeps the organisation it is acting for
+    (password change, switching); a plain User starts at _first_actor."""
+    if not isinstance(user, Actor):
+        actor = _first_actor(db, user)
+        if actor is None:
+            raise HTTPException(status_code=403, detail="Your account isn't active in any organisation. Ask an admin to add you again.")
+        user = actor
     token = create_access_token(user, settings)
     set_session_cookie(response, token, settings)
     org = db.get(models.Organization, user.organization_id)
@@ -281,6 +305,53 @@ def me(user: models.User = Depends(get_current_user), db: Session = Depends(get_
                  permissions=permissions_for(user.role))
 
 
+@router.get("/organizations", response_model=list[OrganizationChoiceOut])
+def my_organizations(user: models.User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """Every organisation this person can act for right now."""
+    rows = (db.query(models.OrganizationMembership, models.Organization)
+            .join(models.Organization, models.Organization.id == models.OrganizationMembership.organization_id)
+            .filter(models.OrganizationMembership.user_id == str(user.id),
+                    models.OrganizationMembership.status == "active")
+            .order_by(models.Organization.name).all())
+    home = str(user.home_organization_id if isinstance(user, Actor) else user.organization_id)
+    out = []
+    for m, org in rows:
+        try:
+            role = models.UserRole(m.role)
+        except ValueError:
+            continue
+        out.append(OrganizationChoiceOut(id=str(org.id), name=org.name, role=role.value, role_label=ROLE_LABELS[role],
+                                         is_current=str(org.id) == str(user.organization_id), is_home=str(org.id) == home))
+    if not out:  # an account from before memberships: only its home organisation
+        org = db.get(models.Organization, user.organization_id)
+        out.append(OrganizationChoiceOut(id=str(org.id), name=org.name, role=_role_value(user.role),
+                                         role_label=ROLE_LABELS[user.role], is_current=True, is_home=True))
+    return out
+
+
+@router.post("/switch-organization", response_model=TokenOut)
+def switch_organization(payload: SwitchOrganizationIn, response: Response,
+                        user: models.User = Depends(get_current_user), db: Session = Depends(get_db),
+                        settings: Settings = Depends(get_settings)):
+    """Acts for another organisation the person belongs to. The new session
+    is issued only after checking an active membership there; the answer is
+    the same 404 whether the organisation doesn't exist or they aren't in it."""
+    base = user.user if isinstance(user, Actor) else user
+    target = acting_as(db, base, payload.organization_id.strip())
+    if target is None:
+        raise HTTPException(status_code=404, detail="You aren't a member of that organisation")
+    if target.organization_id != str(user.organization_id):
+        org_from = db.get(models.Organization, user.organization_id)
+        org_to = db.get(models.Organization, target.organization_id)
+        # One event in each organisation's history, each by its own actor.
+        audit.record(db, "auth.switch_organization", f"Switched to {org_to.name}", actor=user,
+                     entity_type="user", entity_id=str(base.id))
+        audit.record(db, "auth.switch_organization", f"Switched in from {org_from.name}", actor=target,
+                     entity_type="user", entity_id=str(base.id))
+        db.commit()
+    return _signed_in(target, db, settings, response)
+
+
 @router.post("/change-password", response_model=TokenOut)
 def change_password(payload: ChangePasswordIn, response: Response, user: models.User = Depends(get_current_user),
                     db: Session = Depends(get_db), settings: Settings = Depends(get_settings)):
@@ -296,7 +367,7 @@ def change_password(payload: ChangePasswordIn, response: Response, user: models.
     db.info["audit_disabled"] = False
     audit.record(db, "auth.password_change", "Changed their password", entity_type="user", entity_id=str(user.id))
     db.commit()
-    db.refresh(user)
+    db.refresh(user.user if isinstance(user, Actor) else user)
     return _signed_in(user, db, settings, response)  # keep this browser signed in
 
 

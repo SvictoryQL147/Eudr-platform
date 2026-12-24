@@ -17,6 +17,7 @@ someone else's id exists.
 import hashlib
 import os
 import secrets
+import uuid
 from datetime import datetime, timedelta, timezone
 
 import bcrypt
@@ -60,6 +61,8 @@ def check_password_or_dummy(password: str, password_hash: str | None) -> bool:
 
 
 def create_access_token(user: models.User, settings: Settings) -> str:
+    """A session for `user`. Pass an Actor to keep the organisation it is
+    acting for; a plain User gets a session for its home organisation."""
     now = datetime.now(timezone.utc)
     payload = {
         "sub": str(user.id),
@@ -110,6 +113,89 @@ def client_ip(request: Request | None) -> str | None:
     return request.client.host[:64] if request.client else None
 
 
+class Actor:
+    """The signed-in person, acting for one organisation.
+
+    A person can belong to several organisations (organization_memberships).
+    The session names the one they are acting for; `organization_id` and
+    `role` here come from that membership, so every route that scopes by
+    `user.organization_id` or checks `user.role` follows the active
+    organisation without knowing about memberships.
+
+    Everything else reads and writes through to the User row. The two
+    acting fields can't be set: users.organization_id stays the person's
+    home organisation and is never changed by switching.
+    """
+
+    __slots__ = ("user", "organization_id", "role", "membership_id")
+
+    def __init__(self, user: models.User, organization_id: str, role: models.UserRole, membership_id: str | None):
+        object.__setattr__(self, "user", user)
+        object.__setattr__(self, "organization_id", str(organization_id))
+        object.__setattr__(self, "role", role)
+        object.__setattr__(self, "membership_id", membership_id)
+
+    @property
+    def home_organization_id(self) -> str:
+        return str(self.user.organization_id)
+
+    def __getattr__(self, name):
+        return getattr(object.__getattribute__(self, "user"), name)
+
+    def __setattr__(self, name, value):
+        if name in Actor.__slots__:
+            raise AttributeError(f"{name} is fixed for this session; switch organisation instead")
+        setattr(self.user, name, value)
+
+    def __repr__(self) -> str:
+        return f"<Actor user={self.user.id} org={self.organization_id} role={self.role}>"
+
+
+def active_membership(db: Session, user_id: str, organization_id: str) -> models.OrganizationMembership | None:
+    return (
+        db.query(models.OrganizationMembership)
+        .filter(
+            models.OrganizationMembership.user_id == str(user_id),
+            models.OrganizationMembership.organization_id == str(organization_id),
+            models.OrganizationMembership.status == "active",
+        )
+        .first()
+    )
+
+
+def acting_as(db: Session, user: models.User, organization_id: str | None = None) -> Actor | None:
+    """The Actor for `user` in `organization_id` (default: home), or None
+    when they have no active membership there.
+
+    One fallback keeps existing accounts working: a person with no
+    membership row at all in their home organisation acts there with their
+    users.role. A suspended or removed membership never falls back."""
+    org_id = str(organization_id or user.organization_id)
+    try:
+        org_id = str(uuid.UUID(org_id))
+    except ValueError:
+        return None
+    membership = active_membership(db, user.id, org_id)
+    if membership is not None:
+        try:
+            role = models.UserRole(membership.role)
+        except ValueError:
+            return None
+        return Actor(user, org_id, role, str(membership.id))
+    if org_id == str(user.organization_id):
+        any_row = (
+            db.query(models.OrganizationMembership.id)
+            .filter(
+                models.OrganizationMembership.user_id == str(user.id),
+                models.OrganizationMembership.organization_id == org_id,
+            )
+            .first()
+        )
+        if any_row is None:
+            return Actor(user, org_id, user.role, None)
+    return None
+
+
 def get_current_user(
     request: Request,
     credentials: HTTPAuthorizationCredentials | None = Depends(_bearer),
@@ -140,10 +226,16 @@ def get_current_user(
         raise unauthorized
     if from_cookie and request.method not in _SAFE_METHODS and not request.headers.get(CSRF_HEADER):
         raise HTTPException(status_code=403, detail="Missing X-Requested-With header")
+    # The organisation is taken from the signed session and checked against
+    # an active membership on every request; nothing the client sends
+    # outside the token can choose it.
+    actor = acting_as(db, user, payload.get("org"))
+    if actor is None:
+        raise unauthorized
     # The audit log reads the actor from here (see services/audit.py).
-    db.info["actor"] = user
+    db.info["actor"] = actor
     db.info["ip"] = client_ip(request)
-    return user
+    return actor
 
 
 def require_roles(*roles: models.UserRole):

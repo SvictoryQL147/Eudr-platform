@@ -101,7 +101,7 @@ def start_job(
     farms = _farms_for_request(db, payload, user, provider.name)
     commodity = "cocoa"
     if payload.shipment_id:
-        commodity = db.get(models.Shipment, payload.shipment_id).commodity or "cocoa"
+        commodity = get_owned(db, models.Shipment, payload.shipment_id, user, "Shipment").commodity or "cocoa"
     job = models.ScreeningJob(
         organization_id=user.organization_id,
         requested_by=str(user.id),
