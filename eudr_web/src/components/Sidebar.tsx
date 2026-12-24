@@ -1,12 +1,14 @@
 "use client";
 
 import * as Dialog from "@radix-ui/react-dialog";
-import { Boxes, ChevronsUpDown, FileCheck2, FileText, Gauge, History, LogOut, Map, Menu, Scale, Search, Ship, Smartphone, Upload, UserRound, Users, UsersRound } from "lucide-react";
+import { Boxes, Building2, Check, ChevronsUpDown, FileCheck2, FileText, Gauge, History, LogOut, Map, Menu, Scale, Search, Ship, Smartphone, Upload, UserRound, Users, UsersRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Logo } from "@/components/brand/Logo";
 import { useAuth } from "@/lib/auth";
+import type { OrganizationChoice } from "@/lib/types";
+import { useApi } from "@/lib/useApi";
 import { ROLE_LABELS } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "./ui/dropdown-menu";
@@ -92,7 +94,23 @@ function Brand() {
 }
 
 function UserMenu() {
-  const { user, organization, logout } = useAuth();
+  const { user, organization, logout, switchOrganization } = useAuth();
+  const { data: orgs } = useApi<OrganizationChoice[]>(user ? "/api/v1/auth/organizations" : null);
+  const [switching, setSwitching] = useState<string | null>(null);
+  const [switchError, setSwitchError] = useState<string | null>(null);
+  const others = (orgs ?? []).filter((o) => !o.is_current);
+
+  async function choose(o: OrganizationChoice) {
+    setSwitching(o.id);
+    setSwitchError(null);
+    try {
+      await switchOrganization(o.id);
+    } catch (e) {
+      setSwitchError(e instanceof Error ? e.message : "Couldn't switch organisation. Try again.");
+      setSwitching(null);
+    }
+  }
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger className="flex w-full items-center gap-3 rounded-lg border border-sidebar-border p-2 text-left transition hover:bg-sidebar-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
@@ -110,6 +128,32 @@ function UserMenu() {
           <span className="block font-normal">{user ? ROLE_LABELS[user.role] : ""}</span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
+        {others.length > 0 && (
+          <>
+            <DropdownMenuLabel>Organisations</DropdownMenuLabel>
+            <DropdownMenuItem disabled className="opacity-100">
+              <Check /> <span className="truncate">{organization?.name}</span>
+            </DropdownMenuItem>
+            {others.map((o) => (
+              <DropdownMenuItem
+                key={o.id}
+                disabled={switching !== null}
+                onSelect={(e) => {
+                  e.preventDefault();
+                  void choose(o);
+                }}
+              >
+                <Building2 />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate">{o.name}</span>
+                  <span className="block truncate text-xs text-sidebar-muted">{switching === o.id ? "Switching…" : o.role_label}</span>
+                </span>
+              </DropdownMenuItem>
+            ))}
+            {switchError && <p role="alert" className="px-2 py-1 text-xs text-destructive">{switchError}</p>}
+            <DropdownMenuSeparator />
+          </>
+        )}
         <DropdownMenuItem asChild>
           <Link href="/account">
             <UserRound /> Your account

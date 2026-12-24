@@ -13,6 +13,15 @@ export interface User {
   has_login?: boolean;
 }
 export interface Organization { id: string; name: string }
+/** An organisation the signed-in person can act for. */
+export interface OrganizationChoice {
+  id: string;
+  name: string;
+  role: Role;
+  role_label: string;
+  is_current: boolean;
+  is_home: boolean;
+}
 export type Permission =
   | "records.write"
   | "supply_chain.write"

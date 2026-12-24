@@ -17,6 +17,8 @@ interface AuthState {
   /** Google ID token; organization_name only when creating a new company. */
   google: (credential: string, organization_name?: string) => Promise<void>;
   accept: (s: Session) => void;
+  /** Act for another organisation this person belongs to. */
+  switchOrganization: (organizationId: string) => Promise<void>;
   logout: () => Promise<void>;
 }
 
@@ -68,6 +70,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     [accept],
   );
 
+  const switchOrganization = useCallback(
+    async (organizationId: string) => {
+      accept(await api<Session>("/api/v1/auth/switch-organization", { body: { organization_id: organizationId } }));
+      // Ids in the current address belong to the old organisation.
+      window.location.assign("/dashboard");
+    },
+    [accept],
+  );
+
   const logout = useCallback(async () => {
     try {
       await api("/api/v1/auth/logout", { method: "POST" });
@@ -84,7 +95,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const can = useCallback((p: Permission) => permissions.includes(p), [permissions]);
 
   return (
-    <AuthContext.Provider value={{ user, organization, permissions, loading, can, login, register, google, accept, logout }}>
+    <AuthContext.Provider value={{ user, organization, permissions, loading, can, login, register, google, accept, switchOrganization, logout }}>
       {children}
     </AuthContext.Provider>
   );
