@@ -190,6 +190,8 @@ html:has(.ds){scroll-behavior:smooth}
 .ds .bn.e b{color:#B42318}
 .ds .bn.w b{color:#8A5A00}
 .ds .bn p{margin:4px 0 0;font-size:14px;line-height:1.5}
+.ds .bn.w p{color:#5C4300}
+.ds .bn.e p{color:#7A1A12}
 .ds .bn button{flex:none;height:40px;padding:0 16px;border-radius:999px;border:0;background:#014B17;color:#F6FBE9;font:600 14px var(--font-geist-sans),system-ui,sans-serif;cursor:pointer}
 .ds .okin{animation:fu .7s both}
 .ds .okin>svg{animation:pop .8s cubic-bezier(.2,1.4,.4,1) both}

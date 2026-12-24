@@ -18,6 +18,18 @@ log = logging.getLogger("ala.email")
 OUTBOX: list[dict] = []  # console backend only; tests read this
 
 
+
+def clean_from(value: str | None) -> str:
+    """Tidy EUDR_EMAIL_FROM as typed into a hosting dashboard: drop surrounding
+    quotes and spaces, so 'info@alatrace.app ' or "Ala Trace <info@...>" work."""
+    v = (value or "").strip().strip("'\"").strip()
+    if "<" in v and ">" in v:
+        name, addr = v.split("<", 1)
+        name = name.strip().strip("'\"").strip()
+        addr = addr.split(">", 1)[0].strip()
+        return f"{name} <{addr}>" if name else addr
+    return v
+
 def _layout(settings: Settings, heading: str, body_html: str, button_text: str, button_url: str, footer: str) -> str:
     name = html.escape(settings.app_name)
     return f"""<!doctype html><html><body style="margin:0;background:#F6FBE9;font-family:Geist,Segoe UI,Arial,sans-serif;color:#0B1F0F">
@@ -45,7 +57,7 @@ def send_email(settings: Settings, to: str, subject: str, html_body: str, text_b
             r = httpx.post(
                 "https://api.resend.com/emails",
                 headers={"Authorization": f"Bearer {settings.resend_api_key}"},
-                json={"from": settings.email_from, "to": [to], "subject": subject, "html": html_body, "text": text_body,
+                json={"from": clean_from(settings.email_from), "to": [to], "subject": subject, "html": html_body, "text": text_body,
                       **({"attachments": attachments} if attachments else {}),
                       **({"reply_to": reply_to} if reply_to else {})},
                 timeout=15,
