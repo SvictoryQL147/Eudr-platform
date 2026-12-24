@@ -75,19 +75,39 @@ def _check_password_strength(password: str, settings: Settings, email_addr: str 
 
 
 
-def _ensure_primary_membership(db: Session, user: models.User) -> None:
-    """Create the compatibility membership in the same transaction as a new user."""
-    exists = db.query(models.OrganizationMembership.id).filter(
+def _role_value(role) -> str:
+    return role.value if hasattr(role, "value") else str(role)
+
+
+def _primary_membership(db: Session, user: models.User) -> models.OrganizationMembership | None:
+    return db.query(models.OrganizationMembership).filter(
         models.OrganizationMembership.user_id == user.id,
         models.OrganizationMembership.organization_id == user.organization_id,
     ).first()
-    if exists is None:
+
+
+def _ensure_primary_membership(db: Session, user: models.User) -> None:
+    """Create the compatibility membership in the same transaction as a new user."""
+    if _primary_membership(db, user) is None:
         db.add(models.OrganizationMembership(
             user_id=user.id,
             organization_id=user.organization_id,
-            role=user.role,
-            status="active",
+            role=_role_value(user.role),
+            status="active" if user.is_active else "suspended",
         ))
+
+
+def _sync_primary_membership(db: Session, user: models.User) -> None:
+    """Keep the primary membership's role and status in step with the legacy
+    users.role / users.is_active fields, which are still what sign-in and
+    permissions read during the transition (plan section 4)."""
+    membership = _primary_membership(db, user)
+    if membership is None:
+        _ensure_primary_membership(db, user)
+        return
+    membership.role = _role_value(user.role)
+    if membership.status in ("active", "suspended"):
+        membership.status = "active" if user.is_active else "suspended"
 
 
 def _signed_in(user: models.User, db: Session, settings: Settings, response: Response) -> TokenOut:
@@ -459,6 +479,7 @@ def update_user(user_id: str, payload: UserUpdate, admin: models.User = Depends(
         target.is_active = payload.is_active
         if not payload.is_active:
             target.session_version = (target.session_version or 0) + 1
+    _sync_primary_membership(db, target)
     db.commit()
     db.refresh(target)
     return _user_out(target, _pending_invites(db, [str(target.id)]))
