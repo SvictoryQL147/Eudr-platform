@@ -12,7 +12,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const [search, setSearch] = useState(false);
   useEffect(() => {
-    if (!loading && !user) router.replace("/login");
+    // Keep where they were going (an invitation link carries its token in the query).
+    if (!loading && !user) router.replace(`/login?next=${encodeURIComponent(window.location.pathname + window.location.search)}`);
   }, [loading, user, router]);
   if (loading || !user)
     return (

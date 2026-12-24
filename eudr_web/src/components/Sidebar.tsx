@@ -1,13 +1,13 @@
 "use client";
 
 import * as Dialog from "@radix-ui/react-dialog";
-import { Boxes, Building2, Check, ChevronsUpDown, FileCheck2, FileText, Gauge, History, LogOut, Map, Menu, Scale, Search, Ship, Smartphone, Upload, UserRound, Users, UsersRound } from "lucide-react";
+import { Bell, Boxes, Building2, Check, ChevronsUpDown, Handshake, FileCheck2, FileText, Gauge, History, LogOut, Map, Menu, Scale, Search, Ship, Smartphone, Upload, UserRound, Users, UsersRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Logo } from "@/components/brand/Logo";
 import { useAuth } from "@/lib/auth";
-import type { OrganizationChoice } from "@/lib/types";
+import type { IncomingInvitation, MembershipInvitation, OrganizationChoice } from "@/lib/types";
 import { useApi } from "@/lib/useApi";
 import { ROLE_LABELS } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -38,6 +38,7 @@ export const NAV = [
   {
     group: "Organisation",
     items: [
+      { href: "/connections", label: "Buyers & suppliers", icon: Handshake },
       { href: "/team", label: "Team", icon: Users },
       { href: "/activity", label: "Activity", icon: History },
     ],
@@ -99,6 +100,9 @@ function UserMenu() {
   const [switching, setSwitching] = useState<string | null>(null);
   const [switchError, setSwitchError] = useState<string | null>(null);
   const others = (orgs ?? []).filter((o) => !o.is_current);
+  const { data: teamInvites } = useApi<MembershipInvitation[]>(user ? "/api/v1/auth/invitations" : null);
+  const { data: linkInvites } = useApi<IncomingInvitation[]>(user ? "/api/v1/relationships/incoming" : null);
+  const waiting = (teamInvites?.length ?? 0) + (linkInvites?.length ?? 0);
 
   async function choose(o: OrganizationChoice) {
     setSwitching(o.id);
@@ -153,6 +157,13 @@ function UserMenu() {
             {switchError && <p role="alert" className="px-2 py-1 text-xs text-destructive">{switchError}</p>}
             <DropdownMenuSeparator />
           </>
+        )}
+        {waiting > 0 && (
+          <DropdownMenuItem asChild>
+            <Link href="/invitations">
+              <Bell /> {waiting === 1 ? "1 invitation" : `${waiting} invitations`}
+            </Link>
+          </DropdownMenuItem>
         )}
         <DropdownMenuItem asChild>
           <Link href="/account">

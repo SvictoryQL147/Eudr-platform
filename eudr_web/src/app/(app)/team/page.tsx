@@ -247,14 +247,19 @@ export default function TeamPage() {
                       <p className="truncate font-medium text-foreground">
                         {u.name} {u.id === user?.id && <span className="text-xs font-normal text-muted-foreground">(you)</span>}
                       </p>
-                      <p className="truncate text-xs text-muted-foreground">{u.email}</p>
+                      <p className="truncate text-xs text-muted-foreground">
+                        {u.email}
+                        {u.member_elsewhere && " · account with another company"}
+                      </p>
                     </div>
                   </div>
                 </Td>
                 <Td>{ROLE_LABELS[u.role]}</Td>
                 <Td>{u.last_login_at ? timeAgo(u.last_login_at) : "Never"}</Td>
                 <Td>
-                  {!u.is_active ? (
+                  {u.member_elsewhere && u.invite_pending ? (
+                    <Badge tone="amber">Invited</Badge>
+                  ) : !u.is_active ? (
                     <Badge>Deactivated</Badge>
                   ) : u.invite_pending ? (
                     <Badge tone="amber">Invited</Badge>

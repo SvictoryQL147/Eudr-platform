@@ -11,6 +11,12 @@ import { MIN_PASSWORD, PasswordInput, PasswordStrength } from "@/components/auth
 import { Button, ErrorBox, Field, Input } from "@/components/kit";
 import { useAuth } from "@/lib/auth";
 
+/** Where to go after signing up: an invitation link passes ?next=. */
+function nextPath() {
+  const next = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("next");
+  return next && next.startsWith("/") && !next.startsWith("//") && !next.includes("\\") ? next : "/dashboard";
+}
+
 export default function RegisterPage() {
   const { register, google } = useAuth();
   const router = useRouter();
@@ -33,7 +39,7 @@ export default function RegisterPage() {
       try {
         await google(credential, name);
         track("sign_up", { method: "google" });
-        router.replace("/dashboard");
+        router.replace(nextPath());
       } catch (err) {
         setError(err instanceof Error ? err.message : "Google sign-up failed");
       }
@@ -64,7 +70,7 @@ export default function RegisterPage() {
           try {
             await register(form);
             track("sign_up", { method: "email" });
-            router.replace("/dashboard");
+            router.replace(nextPath());
           } catch (err) {
             setError(err instanceof Error ? err.message : "Couldn't create the account");
             setBusy(false);

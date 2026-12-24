@@ -11,6 +11,8 @@ export interface User {
   last_login_at?: string | null;
   invite_pending?: boolean;
   has_login?: boolean;
+  /** In this team through a membership; the account belongs to another company. */
+  member_elsewhere?: boolean;
 }
 export interface Organization { id: string; name: string }
 /** An organisation the signed-in person can act for. */
@@ -31,7 +33,8 @@ export type Permission =
   | "compliance.withdraw"
   | "users.manage"
   | "personal_data.manage"
-  | "audit.view";
+  | "audit.view"
+  | "organization.manage";
 export interface Session { access_token?: string; user: User; organization: Organization; permissions: Permission[] }
 export interface AuditEvent {
   id: string;
@@ -522,4 +525,72 @@ export interface DdsStatement {
 
 export interface DdsStatementDetail extends DdsStatement {
   allocations: DdsAllocation[];
+}
+
+export type OrganizationType = "exporter" | "cooperative" | "aggregator" | "processor" | "importer" | "trader" | "other";
+export type VerificationStatus = "unverified" | "pending" | "verified" | "rejected";
+
+export interface OrganizationProfile {
+  id: string;
+  name: string;
+  organization_type: OrganizationType;
+  organization_type_label: string;
+  country_code: string | null;
+  verification_status: VerificationStatus;
+}
+
+export interface Partner {
+  id: string;
+  name: string;
+  organization_type: OrganizationType;
+  organization_type_label: string;
+  country_code: string | null;
+  verification_status: VerificationStatus;
+}
+
+export type RelationshipStatus = "invited" | "active" | "declined" | "cancelled" | "ended";
+export type Side = "supplier" | "buyer";
+
+export interface Relationship {
+  id: string;
+  status: RelationshipStatus;
+  my_side: Side;
+  partner: Partner | null;
+  commodities: string[];
+  message: string | null;
+  invite_email: string | null;
+  invited_by_name: string;
+  invited_by_my_organization: boolean;
+  created_at: string | null;
+  responded_at: string | null;
+  responded_by_name: string | null;
+  ended_at: string | null;
+  ended_by_name: string | null;
+  end_reason: string | null;
+}
+
+export interface IncomingInvitation {
+  id: string;
+  from_organization: Partner;
+  my_side: Side;
+  commodities: string[];
+  message: string | null;
+  invited_by_name: string;
+  created_at: string | null;
+  expires_at: string | null;
+}
+
+export interface RelationshipInviteResult {
+  relationship: Relationship;
+  email_sent: boolean;
+  invite_url: string | null;
+}
+
+export interface MembershipInvitation {
+  id: string;
+  organization_id: string;
+  organization_name: string;
+  role: Role;
+  role_label: string;
+  created_at: string | null;
 }
