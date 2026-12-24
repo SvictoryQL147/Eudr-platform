@@ -11,6 +11,7 @@ from app.api.routes.auth import users_router
 from app.api.routes.batches import router as batches_router
 from app.api.routes.compliance import router as compliance_router
 from app.api.routes.dashboard import router as dashboard_router
+from app.api.routes.dds import router as dds_router
 from app.api.routes.documents import router as documents_router
 from app.api.routes.farmers import router as farmers_router
 from app.api.routes.farms import router as farms_router
@@ -109,6 +110,7 @@ for router in (
     imports_router,
     sync_router,
     leads_router,
+    dds_router,
 ):
     app.include_router(router)
 

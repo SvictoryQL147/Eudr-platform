@@ -71,6 +71,10 @@ def _label(obj) -> tuple[str, str]:
         return "shipment", f"waiver of {obj.rule_id} on {str(obj.entity_id)[:8]} (reason: {obj.reason})"
     if isinstance(obj, m.ShipmentBatch):
         return "shipment", f"link of batch {str(obj.batch_id)[:8]} to this shipment"
+    if isinstance(obj, m.DdsStatement):
+        return "dds_statement", f"due diligence statement {obj.reference_number} ({float(obj.declared_quantity_kg):,.0f} kg)"
+    if isinstance(obj, m.DdsAllocation):
+        return "dds_statement", f"allocation of {float(obj.quantity_kg):,.0f} kg from shipment {str(obj.shipment_id)[:8]}"
     if isinstance(obj, m.BatchInput):
         return "batch", f"input of {obj.quantity_kg:,.0f} kg from collection {str(obj.collection_event_id)[:8]}"
     return obj.__class__.__name__.lower(), obj.__class__.__name__
@@ -84,7 +88,9 @@ _TRACKED = (m.Farmer, m.Farm, m.Harvest, m.CollectionEvent, m.Batch, m.Shipment,
             # Compliance decisions
             m.ShipmentDeclaration, m.FindingWaiver, m.ShipmentRiskAssessment, m.ShipmentShare,
             # WalkProof boundary walks (logged on the farm)
-            m.BoundaryWalk)
+            m.BoundaryWalk,
+            # Due diligence statements and the shipments counted against them
+            m.DdsStatement, m.DdsAllocation)
 
 
 def _jsonable(v):
@@ -133,6 +139,8 @@ def _entity_id(obj) -> str:
         return str(obj.shipment_id)
     if isinstance(obj, m.BatchInput):
         return str(obj.batch_id)
+    if isinstance(obj, m.DdsAllocation):
+        return str(obj.dds_statement_id)
     if isinstance(obj, m.BoundaryWalk):
         return str(obj.farm_id)
     return str(obj.id)
@@ -216,6 +224,10 @@ def _audit_before_flush(session: Session, flush_context, instances):
                 verb, action = "Received the DDS reference via", "shipment.buyer_reference_received"
             elif isinstance(obj, m.ShipmentShare):
                 continue  # view counts aren't worth an audit line
+            elif isinstance(obj, m.DdsStatement) and "withdrawn_at" in changes:
+                verb, action = "Withdrew", "dds_statement.withdrawn"
+            elif isinstance(obj, m.DdsAllocation) and "released_at" in changes:
+                verb, action = "Released", "dds_statement.allocation_released"
             elif isinstance(obj, m.FindingWaiver) and "revoked_at" in changes:
                 verb, action = "Revoked", "finding.waiver_revoked"
             else:

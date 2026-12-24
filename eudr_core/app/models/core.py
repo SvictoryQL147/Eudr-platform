@@ -21,6 +21,7 @@ from datetime import date, datetime
 
 from geoalchemy2 import Geometry
 from sqlalchemy import (
+    Numeric,
     JSON,
     Boolean,
     Date,
@@ -598,3 +599,59 @@ class ShipmentShare(Base):
     buyer_dds_reference: Mapped[str | None] = mapped_column(String(64), nullable=True)
     buyer_dds_verification_number: Mapped[str | None] = mapped_column(String(64), nullable=True)
     buyer_submitted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+# --- Due diligence statements ------------------------------------------------
+
+
+class DdsStatement(Base):
+    """A due diligence statement filed in the EU Information System, usually by
+    the EU importer. One statement can cover several declared shipments, up to
+    its declared quantity (net mass, kg) and for at most 12 months after it was
+    submitted (Commission EUDR FAQ 5.19). Recording it here does not file it:
+    Ala Trace keeps the reference and counts declared shipments against it.
+    Withdrawing keeps the row; the database refuses deletes (migration 0009)."""
+
+    __tablename__ = "dds_statements"
+
+    id: Mapped[str] = mapped_column(UUID(as_uuid=False), primary_key=True, default=_uuid)
+    organization_id: Mapped[str] = mapped_column(ForeignKey("organizations.id"), index=True)
+    reference_number: Mapped[str] = mapped_column(String(64))
+    verification_number: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    operator_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    operator_role: Mapped[str] = mapped_column(String(24), default="importer")
+    commodity: Mapped[str] = mapped_column(String(64), default="cocoa")
+    declared_quantity_kg: Mapped[float] = mapped_column(Numeric(14, 3, asdecimal=False))
+    submitted_on: Mapped[date] = mapped_column(Date)
+    covers_until: Mapped[date] = mapped_column(Date)
+    notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_by_user_id: Mapped[str | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    created_by_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    withdrawn_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    withdrawn_by_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    withdrawn_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+    allocations: Mapped[list["DdsAllocation"]] = relationship(back_populates="statement", order_by="DdsAllocation.created_at")
+
+
+class DdsAllocation(Base):
+    """One shipment declaration counted against a statement, and how many kg
+    of the statement's quantity it uses. Releasing keeps the row."""
+
+    __tablename__ = "dds_allocations"
+
+    id: Mapped[str] = mapped_column(UUID(as_uuid=False), primary_key=True, default=_uuid)
+    organization_id: Mapped[str] = mapped_column(ForeignKey("organizations.id"), index=True)
+    dds_statement_id: Mapped[str] = mapped_column(ForeignKey("dds_statements.id"), index=True)
+    shipment_declaration_id: Mapped[str] = mapped_column(ForeignKey("shipment_declarations.id"), index=True)
+    shipment_id: Mapped[str] = mapped_column(ForeignKey("shipments.id"), index=True)
+    quantity_kg: Mapped[float] = mapped_column(Numeric(14, 3, asdecimal=False))
+    created_by_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    released_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    released_by_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    released_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+    statement: Mapped[DdsStatement] = relationship(back_populates="allocations")
+
