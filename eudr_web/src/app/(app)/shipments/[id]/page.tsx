@@ -19,6 +19,7 @@ import { RecordHistory } from "@/components/Activity";
 import { DeclarationPanel, RevokeWaiverButton, WaiveButton } from "@/components/Declaration";
 import { RiskAssessmentPanel } from "@/components/RiskAssessment";
 import { GeoCheck, SharePanel } from "@/components/Sharing";
+import { BuyerAccessPanel } from "@/components/BuyerAccess";
 import { Lock, Route } from "lucide-react";
 import { TraceLine, type Station } from "@/components/TraceLine";
 
@@ -297,7 +298,8 @@ export default function ShipmentDetail({ params }: { params: { id: string } }) {
         <DeclarationPanel shipmentId={id} blocked={r?.is_blocked ?? null} checked={!!r} onChanged={refreshAll} />
       </div>
       {declared && (
-        <div className="mt-6">
+        <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <BuyerAccessPanel shipmentId={id} onChanged={refreshAll} />
           <SharePanel shipmentId={id} onChanged={refreshAll} />
         </div>
       )}

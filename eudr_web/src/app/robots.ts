@@ -20,6 +20,7 @@ export default function robots(): MetadataRoute.Robots {
           "/shipments",
           "/statements",
           "/connections",
+          "/buying",
           "/invitations",
           "/documents",
           "/team",

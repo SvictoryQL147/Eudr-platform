@@ -594,3 +594,55 @@ export interface MembershipInvitation {
   role_label: string;
   created_at: string | null;
 }
+
+/** A connected buyer who may open one declared shipment. */
+export interface ShipmentGrant {
+  id: string;
+  shipment_id: string;
+  buyer: Partner;
+  include_documents: boolean;
+  show_producer_names: boolean;
+  granted_by_name: string;
+  granted_at: string | null;
+  from_link: boolean;
+  revoked_at: string | null;
+  revoked_by_name: string | null;
+  revoke_reason: string | null;
+  view_count: number;
+  last_viewed_at: string | null;
+  buyer_dds_reference: string | null;
+  buyer_dds_verification_number: string | null;
+  buyer_submitted_at: string | null;
+  buyer_submitted_by_name: string | null;
+}
+
+export interface BuyerSupplier {
+  relationship_id: string;
+  supplier: Partner;
+  commodities: string[];
+  connected_since: string | null;
+  shipment_count: number;
+}
+
+export interface BuyerShipment {
+  grant_id: string;
+  supplier: Partner;
+  reference: string | null;
+  commodity: string | null;
+  net_mass_kg: number | null;
+  declaration_version: number;
+  declared_at: string | null;
+  granted_at: string | null;
+  include_documents: boolean;
+  show_producer_names: boolean;
+  my_dds_reference: string | null;
+}
+
+export interface BuyerShipmentDetail {
+  grant_id: string;
+  supplier: Partner;
+  declaration: { version: number; declared_at: string | null; declared_by: string | null; readiness_score: number };
+  my_reply: { dds_reference: string | null; dds_verification_number: string | null; submitted_at: string | null; submitted_by: string | null };
+  eu_geojson_check: GeoReport | null;
+  evidence_pack: EvidencePack & { shared_view?: { producer_names: string; documents: string } };
+}

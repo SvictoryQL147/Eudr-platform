@@ -108,7 +108,7 @@ export function useAuth() {
 }
 
 /** Renders children only when the signed-in user holds `perm`. */
-export function Can({ perm, children }: { perm: Permission; children: React.ReactNode }) {
+export function Can({ perm, children, fallback = null }: { perm: Permission; children: React.ReactNode; fallback?: React.ReactNode }) {
   const { can } = useAuth();
-  return can(perm) ? <>{children}</> : null;
+  return can(perm) ? <>{children}</> : <>{fallback}</>;
 }

@@ -1,6 +1,7 @@
 "use client";
 
-import { CheckCircle2, Download, FileJson, Printer, Send } from "lucide-react";
+import { CheckCircle2, Download, FileJson, Handshake, Printer, Send } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Logo } from "@/components/brand/Logo";
@@ -124,6 +125,26 @@ export default function SharedShipmentPage({ params }: { params: { token: string
             <Button loading={busy} disabled={company.trim().length < 2 || ref.trim().length < 4} onClick={send}>
               Send to the exporter
             </Button>
+          </div>
+        </Card>
+
+        <Card className="lg:col-span-3">
+          <div className="flex flex-wrap items-center justify-between gap-4 px-5 py-4">
+            <div className="flex items-start gap-3">
+              <Handshake className="mt-0.5 h-5 w-5 flex-none text-primary" />
+              <div className="text-sm">
+                <p className="font-medium text-foreground">Keep this supplier in your Ala Trace account</p>
+                <p className="text-muted-foreground">
+                  Free for buyers. This shipment and the next ones {data.exporter || "they"} share stay in one place, after this link expires.
+                </p>
+              </div>
+            </div>
+            <Link
+              href={`/buying/keep?token=${encodeURIComponent(params.token)}`}
+              className="inline-flex min-h-[44px] items-center rounded-full border border-border px-4 text-sm font-medium text-foreground hover:bg-muted"
+            >
+              Keep this supplier
+            </Link>
           </div>
         </Card>
       </div>
