@@ -316,6 +316,8 @@ def end(rel_id: str, payload: RelationshipEnd, user: models.User = Depends(requi
     rel.ended_at = _now()
     rel.ended_by_name = user.name
     rel.end_reason = payload.reason.strip()
+    from app.api.routes.buyer import revoke_for_relationship  # buyer imports this module's neighbours
+    revoke_for_relationship(db, rel, user.name, f"Link ended: {rel.end_reason}")
     db.flush()
     my_name = db.get(models.Organization, org_id).name
     _record_both(db, rel, "relationship.ended",

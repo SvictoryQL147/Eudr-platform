@@ -132,6 +132,32 @@ class OrganizationRelationship(Base):
     end_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
 
 
+class ShipmentGrant(Base):
+    """One connected buyer may open one declared shipment (migration 0011).
+    Revoked, never deleted."""
+    __tablename__ = "shipment_grants"
+
+    id: Mapped[str] = mapped_column(UUID(as_uuid=False), primary_key=True, default=_uuid)
+    supplier_organization_id: Mapped[str] = mapped_column(ForeignKey("organizations.id"))
+    buyer_organization_id: Mapped[str] = mapped_column(ForeignKey("organizations.id"))
+    relationship_id: Mapped[str] = mapped_column(ForeignKey("organization_relationships.id"))
+    shipment_id: Mapped[str] = mapped_column(ForeignKey("shipments.id"))
+    include_documents: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true")
+    show_producer_names: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
+    source_share_id: Mapped[str | None] = mapped_column(ForeignKey("shipment_shares.id"), nullable=True)
+    granted_by_name: Mapped[str] = mapped_column(String(255))
+    granted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    revoked_by_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    revoke_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    view_count: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    last_viewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    buyer_dds_reference: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    buyer_dds_verification_number: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    buyer_submitted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    buyer_submitted_by_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
+
+
 class User(Base):
     __tablename__ = "users"
 
