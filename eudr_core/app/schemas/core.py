@@ -342,12 +342,16 @@ class BatchInputCreate(BaseModel):
 class BatchCreate(BaseModel):
     organization_id: str | None = None
     output_kg: float = Field(gt=0)
+    label: str | None = Field(default=None, max_length=64)
     inputs: list[BatchInputCreate] = Field(default_factory=list)
 
 
 class BatchOut(BaseModel):
     id: str
     output_kg: float
+    status: str = "open"
+    label: str | None = None
+    origin: str = "collections"
     model_config = {"from_attributes": True}
 
 

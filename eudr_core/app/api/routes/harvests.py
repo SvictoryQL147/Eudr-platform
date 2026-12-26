@@ -77,7 +77,7 @@ def list_collection_events(
     }
     items = []
     for ce in query.order_by(models.CollectionEvent.created_at.desc()).all():
-        batched = sum(bi.quantity_kg for bi in ce.batch_inputs)
+        batched = sum(bi.quantity_kg for bi in ce.batch_inputs if bi.derived_from_batch_id is None)
         available = max(0.0, round(ce.weight_kg - batched, 3))
         if available_only and available <= 0:
             continue

@@ -132,6 +132,54 @@ class OrganizationRelationship(Base):
     end_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
 
 
+class BatchTransformation(Base):
+    """Split, merge, processing or transit loss (migration 0012). Inputs are
+    fully consumed; inputs = outputs + loss, exactly."""
+    __tablename__ = "batch_transformations"
+
+    id: Mapped[str] = mapped_column(UUID(as_uuid=False), primary_key=True, default=_uuid)
+    organization_id: Mapped[str] = mapped_column(ForeignKey("organizations.id"))
+    kind: Mapped[str] = mapped_column(String(16))
+    input_kg: Mapped[float] = mapped_column(Numeric(14, 3, asdecimal=False))
+    output_kg: Mapped[float] = mapped_column(Numeric(14, 3, asdecimal=False))
+    loss_kg: Mapped[float] = mapped_column(Numeric(14, 3, asdecimal=False), default=0)
+    note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_by_user_id: Mapped[str | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    created_by_name: Mapped[str] = mapped_column(String(255))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class BatchLineage(Base):
+    __tablename__ = "batch_lineage"
+
+    id: Mapped[str] = mapped_column(UUID(as_uuid=False), primary_key=True, default=_uuid)
+    transformation_id: Mapped[str] = mapped_column(ForeignKey("batch_transformations.id"))
+    batch_id: Mapped[str] = mapped_column(ForeignKey("batches.id"))
+    role: Mapped[str] = mapped_column(String(8))  # input | output
+    quantity_kg: Mapped[float] = mapped_column(Numeric(14, 3, asdecimal=False))
+
+
+class CustodyTransfer(Base):
+    """A whole batch handed to a company the sender supplies (migration 0012)."""
+    __tablename__ = "custody_transfers"
+
+    id: Mapped[str] = mapped_column(UUID(as_uuid=False), primary_key=True, default=_uuid)
+    batch_id: Mapped[str] = mapped_column(ForeignKey("batches.id"))
+    from_organization_id: Mapped[str] = mapped_column(ForeignKey("organizations.id"))
+    to_organization_id: Mapped[str] = mapped_column(ForeignKey("organizations.id"))
+    relationship_id: Mapped[str] = mapped_column(ForeignKey("organization_relationships.id"))
+    sent_kg: Mapped[float] = mapped_column(Numeric(14, 3, asdecimal=False))
+    received_kg: Mapped[float | None] = mapped_column(Numeric(14, 3, asdecimal=False), nullable=True)
+    status: Mapped[str] = mapped_column(String(12), default="proposed", server_default="proposed")
+    note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    proposed_by_name: Mapped[str] = mapped_column(String(255))
+    proposed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    responded_by_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    responded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    response_note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    received_batch_id: Mapped[str | None] = mapped_column(ForeignKey("batches.id"), nullable=True)
+
+
 class ShipmentGrant(Base):
     """One connected buyer may open one declared shipment (migration 0011).
     Revoked, never deleted."""
@@ -307,9 +355,15 @@ class Batch(Base):
     id: Mapped[str] = mapped_column(UUID(as_uuid=False), primary_key=True, default=_uuid)
     organization_id: Mapped[str] = mapped_column(ForeignKey("organizations.id"), index=True)
     output_kg: Mapped[float] = mapped_column(Float)
+    # open: can ship, transform or transfer. consumed: used up by a
+    # transformation. in_transfer: offered to another company (migration 0012).
+    status: Mapped[str] = mapped_column(String(16), default="open", server_default="open")
+    label: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    # collections | transformation | transfer
+    origin: Mapped[str] = mapped_column(String(16), default="collections", server_default="collections")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
-    inputs: Mapped[list["BatchInput"]] = relationship(back_populates="batch")
+    inputs: Mapped[list["BatchInput"]] = relationship(back_populates="batch", foreign_keys="BatchInput.batch_id")
     shipment_links: Mapped[list["ShipmentBatch"]] = relationship(back_populates="batch")
 
 
@@ -325,8 +379,12 @@ class BatchInput(Base):
     batch_id: Mapped[str] = mapped_column(ForeignKey("batches.id"), index=True)
     collection_event_id: Mapped[str] = mapped_column(ForeignKey("collection_events.id"), index=True)
     quantity_kg: Mapped[float] = mapped_column(Float)
+    # Set on rows created by a transformation: the kilos attributed to this
+    # collection through a parent batch. They never count against the
+    # collection's unbatched weight (the original allocation already did).
+    derived_from_batch_id: Mapped[str | None] = mapped_column(ForeignKey("batches.id"), nullable=True)
 
-    batch: Mapped["Batch"] = relationship(back_populates="inputs")
+    batch: Mapped["Batch"] = relationship(back_populates="inputs", foreign_keys=[batch_id])
     collection_event: Mapped["CollectionEvent"] = relationship(back_populates="batch_inputs")
 
 

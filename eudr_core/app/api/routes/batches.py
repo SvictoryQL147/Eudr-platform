@@ -30,6 +30,9 @@ def _batch_item(batch: models.Batch) -> BatchListItem:
     return BatchListItem(
         id=str(batch.id),
         output_kg=batch.output_kg,
+        status=batch.status,
+        label=batch.label,
+        origin=batch.origin,
         created_at=batch.created_at,
         input_total_kg=round(sum(i.quantity_kg for i in inputs), 3),
         input_count=len(inputs),
@@ -77,7 +80,7 @@ def create_batch(payload: BatchCreate, user: models.User = Depends(get_current_u
     seen: dict[str, float] = {}
     for item in payload.inputs:
         ce = get_owned_via_farm(db, models.CollectionEvent, item.collection_event_id, user, "Collection event")
-        already = sum(bi.quantity_kg for bi in ce.batch_inputs)
+        already = sum(bi.quantity_kg for bi in ce.batch_inputs if bi.derived_from_batch_id is None)
         seen[item.collection_event_id] = seen.get(item.collection_event_id, 0) + item.quantity_kg
         remaining = ce.weight_kg - already
         if seen[item.collection_event_id] > remaining + 1e-6:
@@ -89,7 +92,8 @@ def create_batch(payload: BatchCreate, user: models.User = Depends(get_current_u
                 ),
             )
 
-    batch = models.Batch(organization_id=user.organization_id, output_kg=payload.output_kg)
+    batch = models.Batch(organization_id=user.organization_id, output_kg=payload.output_kg,
+                         label=(payload.label or "").strip() or None)
     db.add(batch)
     db.flush()
     for item in payload.inputs:

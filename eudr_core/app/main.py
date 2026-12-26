@@ -13,6 +13,7 @@ from app.api.routes.compliance import router as compliance_router
 from app.api.routes.dashboard import router as dashboard_router
 from app.api.routes.dds import router as dds_router
 from app.api.routes.relationships import router as relationships_router
+from app.api.routes.custody import router as custody_router
 from app.api.routes.buyer import router as buyer_router, supplier_router as grants_router
 from app.api.routes.documents import router as documents_router
 from app.api.routes.farmers import router as farmers_router
@@ -116,6 +117,7 @@ for router in (
     relationships_router,
     buyer_router,
     grants_router,
+    custody_router,
 ):
     app.include_router(router)
 

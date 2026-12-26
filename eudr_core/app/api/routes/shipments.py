@@ -75,6 +75,13 @@ def _commit(db: Session):
 def _check_batches(db: Session, batch_ids: list[str], user: models.User, shipment_id: str | None = None):
     for batch_id in batch_ids:
         batch = get_owned(db, models.Batch, batch_id, user, "Batch")
+        if batch.status != "open":
+            raise HTTPException(
+                status_code=422,
+                detail=(f"Batch {batch.label or batch_id} was split, merged or processed into new batches; ship those instead"
+                        if batch.status == "consumed" else
+                        f"Batch {batch.label or batch_id} is being handed to another company; wait for them to answer or cancel"),
+            )
         other = [str(l.shipment_id) for l in batch.shipment_links if str(l.shipment_id) != str(shipment_id)]
         if other:
             raise HTTPException(
