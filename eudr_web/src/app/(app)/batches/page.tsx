@@ -1,7 +1,8 @@
 "use client";
 
 import { toast } from "sonner";
-import { Boxes, ChevronDown, ChevronRight, Plus } from "lucide-react";
+import { Boxes, ChevronDown, ChevronRight, GitFork, Plus, Truck } from "lucide-react";
+import { batchName, Handovers, HandoverDialog, LineageSummary, TransformDialog } from "@/components/Custody";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Fragment, Suspense, useEffect, useMemo, useState } from "react";
@@ -136,6 +137,12 @@ function BatchesInner() {
   const router = useRouter();
   const [creating, setCreating] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
+  const [transforming, setTransforming] = useState<{ start?: Batch } | null>(null);
+  const [handing, setHanding] = useState<Batch | null>(null);
+  const [showUsed, setShowUsed] = useState(false);
+  const all = batches.data ?? [];
+  const used = all.filter((b) => b.status === "consumed").length;
+  const rows = showUsed ? all : all.filter((b) => b.status !== "consumed");
   useEffect(() => {
     if (params.get("new")) setCreating(true);
     if (typeof window !== "undefined" && window.location.hash) setOpen(window.location.hash.slice(1));
@@ -147,24 +154,42 @@ function BatchesInner() {
         title="Batches"
         subtitle="Lots made from weighed collections. Each batch traces back to its farms."
         actions={
-          <Can perm="supply_chain.write"><Button icon={<Plus className="h-4 w-4" />} onClick={() => setCreating(true)}>
-            Create batch
-          </Button></Can>
+          <Can perm="supply_chain.write">
+            <Button variant="secondary" icon={<GitFork className="h-4 w-4" />} onClick={() => setTransforming({})}>
+              Split, merge or process
+            </Button>
+            <Button icon={<Plus className="h-4 w-4" />} onClick={() => setCreating(true)}>
+              Create batch
+            </Button>
+          </Can>
         }
       />
+      <Handovers onChanged={batches.reload} />
+      {used > 0 && (
+        <label className="mb-3 flex items-center gap-2 text-sm text-muted-foreground">
+          <input type="checkbox" checked={showUsed} onChange={(e) => setShowUsed(e.target.checked)} className="accent-[hsl(var(--primary))]" />
+          Show {used} used-up batch{used === 1 ? "" : "es"} (split, merged or processed)
+        </label>
+      )}
       <Card>
         {batches.loading && !batches.data ? (
           <Loading />
-        ) : batches.data && batches.data.length ? (
+        ) : rows.length ? (
           <Table head={["", "Batch", "Created", "Inputs", "Output", "Farms", "Shipment"]}>
-            {batches.data.map((b) => {
+            {rows.map((b) => {
               const mismatch = b.input_total_kg ? Math.abs(b.output_kg - b.input_total_kg) / b.input_total_kg > 0.05 : true;
               const expanded = open === b.id;
               return (
                 <Fragment key={b.id}>
                   <tr id={b.id} className="cursor-pointer hover:bg-secondary" onClick={() => setOpen(expanded ? null : b.id)}>
                     <Td className="w-8">{expanded ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}</Td>
-                    <Td className="font-mono text-xs font-medium text-foreground">{shortId(b.id)}</Td>
+                    <Td>
+                      <span className={b.label ? "font-medium text-foreground" : "font-mono text-xs font-medium text-foreground"}>{batchName(b)}</span>
+                      {b.status === "consumed" && <Badge>Used up</Badge>}
+                      {b.status === "in_transfer" && <Badge tone="amber">Handing over</Badge>}
+                      {b.origin === "transfer" && <span className="block text-xs text-muted-foreground">Received from a supplier</span>}
+                      {b.origin === "transformation" && <span className="block text-xs text-muted-foreground">From a split, merge or processing</span>}
+                    </Td>
                     <Td>{date(b.created_at)}</Td>
                     <Td className="tabular-nums">{kg(b.input_total_kg)}</Td>
                     <Td className="tabular-nums">
@@ -172,7 +197,9 @@ function BatchesInner() {
                     </Td>
                     <Td>{b.farm_count}</Td>
                     <Td>
-                      {b.shipment_ids.length ? (
+                      {b.status === "consumed" ? (
+                        <span className="text-muted-foreground">—</span>
+                      ) : b.shipment_ids.length ? (
                         <Link href={`/shipments/${b.shipment_ids[0]}`} onClick={(e) => e.stopPropagation()} className="text-primary hover:underline">
                           View
                         </Link>
@@ -205,6 +232,19 @@ function BatchesInner() {
                         ) : (
                           <p className="text-sm text-red-700">This batch has no inputs — it can't be traced to any farm.</p>
                         )}
+                        <LineageSummary batchId={b.id} />
+                        {(b.status ?? "open") === "open" && b.shipment_ids.length === 0 && (
+                          <Can perm="supply_chain.write">
+                            <div className="mt-3 flex flex-wrap gap-2">
+                              <Button size="sm" variant="secondary" icon={<GitFork className="h-4 w-4" />} onClick={() => setTransforming({ start: b })}>
+                                Split or process
+                              </Button>
+                              <Button size="sm" variant="secondary" icon={<Truck className="h-4 w-4" />} onClick={() => setHanding(b)}>
+                                Hand over to a buyer
+                              </Button>
+                            </div>
+                          </Can>
+                        )}
                       </td>
                     </tr>
                   )}
@@ -216,6 +256,27 @@ function BatchesInner() {
           <Empty icon={<Boxes className="h-5 w-5" />} title="No batches yet" body="Group collections into a batch, then put batches into a shipment." action={<Button onClick={() => setCreating(true)}>Create batch</Button>} />
         )}
       </Card>
+      {transforming && (
+        <TransformDialog
+          batches={all}
+          start={transforming.start}
+          onClose={() => setTransforming(null)}
+          onDone={() => {
+            setTransforming(null);
+            batches.reload();
+          }}
+        />
+      )}
+      {handing && (
+        <HandoverDialog
+          batch={handing}
+          onClose={() => setHanding(null)}
+          onDone={() => {
+            setHanding(null);
+            batches.reload();
+          }}
+        />
+      )}
       {creating && (
         <CreateBatch
           open

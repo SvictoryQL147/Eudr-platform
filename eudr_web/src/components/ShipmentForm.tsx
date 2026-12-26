@@ -10,7 +10,7 @@ import { Button, ErrorBox, Field, Input, Modal, Select } from "./kit";
 
 export default function ShipmentForm({ open, onClose, onSaved }: { open: boolean; onClose: () => void; onSaved: (s: Shipment) => void }) {
   const batches = useApi<Batch[]>("/api/v1/batches");
-  const free = (batches.data || []).filter((b) => b.shipment_ids.length === 0);
+  const free = (batches.data || []).filter((b) => b.shipment_ids.length === 0 && (b.status ?? "open") === "open");
   const [form, setForm] = useState({ reference: "", buyer_name: "", destination_country: "Netherlands", commodity: "cocoa", hs_code: "1801" });
   const [picked, setPicked] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);

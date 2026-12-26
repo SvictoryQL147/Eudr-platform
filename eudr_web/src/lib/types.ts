@@ -147,9 +147,15 @@ export interface BatchInput {
   farm_name: string | null;
   farmer_name: string | null;
 }
+export type BatchStatus = "open" | "consumed" | "in_transfer";
+
 export interface Batch {
   id: string;
   output_kg: number;
+  /** open: can ship, transform or hand over. consumed: split, merged or processed into new batches. */
+  status?: BatchStatus;
+  label?: string | null;
+  origin?: "collections" | "transformation" | "transfer";
   created_at?: string;
   input_total_kg: number;
   input_count: number;
@@ -645,4 +651,56 @@ export interface BuyerShipmentDetail {
   my_reply: { dds_reference: string | null; dds_verification_number: string | null; submitted_at: string | null; submitted_by: string | null };
   eu_geojson_check: GeoReport | null;
   evidence_pack: EvidencePack & { shared_view?: { producer_names: string; documents: string } };
+}
+
+export type TransformationKind = "split" | "merge" | "process" | "transit_loss";
+
+export interface LineageBatch {
+  id: string;
+  label: string | null;
+  quantity_kg: number;
+  status: BatchStatus | null;
+  visible: boolean;
+}
+
+export interface Transformation {
+  id: string;
+  kind: TransformationKind;
+  input_kg: number;
+  output_kg: number;
+  loss_kg: number;
+  loss_percent: number;
+  note: string | null;
+  created_by_name: string;
+  created_at: string | null;
+  inputs: LineageBatch[];
+  outputs: LineageBatch[];
+}
+
+export type TransferStatus = "proposed" | "accepted" | "rejected" | "cancelled";
+
+export interface CustodyTransfer {
+  id: string;
+  batch_id: string;
+  batch_label: string | null;
+  direction: "outgoing" | "incoming";
+  partner: Partner;
+  sent_kg: number;
+  received_kg: number | null;
+  status: TransferStatus;
+  note: string | null;
+  proposed_by_name: string;
+  proposed_at: string | null;
+  responded_by_name: string | null;
+  responded_at: string | null;
+  response_note: string | null;
+  received_batch_id: string | null;
+  farm_count: number;
+}
+
+export interface BatchLineage {
+  batch_id: string;
+  made_by: Transformation | null;
+  used_in: Transformation | null;
+  transfers: CustodyTransfer[];
 }

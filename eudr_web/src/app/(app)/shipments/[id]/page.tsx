@@ -25,7 +25,7 @@ import { TraceLine, type Station } from "@/components/TraceLine";
 
 function AddBatches({ shipment, onClose, onSaved }: { shipment: Shipment; onClose: () => void; onSaved: () => void }) {
   const batches = useApi<Batch[]>("/api/v1/batches");
-  const free = (batches.data || []).filter((b) => b.shipment_ids.length === 0);
+  const free = (batches.data || []).filter((b) => b.shipment_ids.length === 0 && (b.status ?? "open") === "open");
   const [picked, setPicked] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
